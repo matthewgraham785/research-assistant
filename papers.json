@@ -40,5 +40,12 @@
         "publication_year": 2026,
         "tag": "test",
         "status": "reading"
+    },
+    {
+        "title": "retest",
+        "author": "mg",
+        "publication_year": 2026,
+        "tag": "retest",
+        "status": "read"
     }
 ]

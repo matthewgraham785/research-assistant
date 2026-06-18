@@ -12,11 +12,17 @@ def display_paper(paper):
 def display_library(papers):
     for paper in papers:
         display_paper(paper)    
-    
+def get_publication_year(): 
+    while True:
+        year_text = input("Enter publication year: ").strip()
+        if year_text.isdigit():
+            return int(year_text)
+        else:
+            print("Please enter a valid year.")
 def create_paper():
     new_title = input("Enter paper title: ")
     new_author = input("Enter paper author: ") 
-    new_publication_year = int(input("Enter publication year: "))
+    new_publication_year = get_publication_year()
     new_tag = input("Enter paper tag: ").strip()
     new_status = input("Enter paper status (to read, reading, read): ").strip().lower() 
 
