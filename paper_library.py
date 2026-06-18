@@ -1,3 +1,5 @@
+import json
+
 def display_paper(paper):
     status_message = get_status_message(paper['status'])
     print(f"Paper Title: {paper['title']}")
@@ -32,27 +34,21 @@ def get_status_message(status):
         return "You are currently reading this paper."
     else:
         return "You have not read this paper yet."
+def save_papers(papers):
+    with open('papers.json', 'w') as file:
+        json.dump(papers, file, indent=4)   
+def load_papers():
+    try:
+        with open('papers.json', 'r') as file:
+            return json.load(file)
+    except FileNotFoundError:
+        return []         
 
-papers = [
-    {
-    "title": "The Design of Everyday Things",
-    "author": "Don Norman",
-    "publication_year": 1988,
-    "tag": "human-centered design",
-    "status": "to read"
-    },
-    {
-    "title": "Human-Centered AI",
-    "author": "Ben Shneiderman",
-    "publication_year": 2022,
-    "tag": "artificial intelligence",
-    "status": "reading"
-    }
-]
-
+papers = load_papers()
 
 new_paper = create_paper()
 papers.append(new_paper)
+save_papers(papers)
 
 for paper in papers: 
     display_paper(paper)

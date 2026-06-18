@@ -1,0 +1,30 @@
+[
+    {
+        "title": "The Design of Everyday Things",
+        "author": "Don Norman",
+        "publication_year": 1988,
+        "tag": "human-centered design",
+        "status": "to read"
+    },
+    {
+        "title": "Human-Centered AI",
+        "author": "Ben Shneiderman",
+        "publication_year": 2022,
+        "tag": "artificial intelligence",
+        "status": "reading"
+    },
+    {
+        "title": "test2",
+        "author": "mg",
+        "publication_year": 2026,
+        "tag": "test",
+        "status": "read"
+    },
+    {
+        "title": "test3",
+        "author": "mg",
+        "publication_year": 2026,
+        "tag": "test",
+        "status": "read"
+    }
+]
