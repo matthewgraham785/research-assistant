@@ -9,6 +9,9 @@ def display_paper(paper):
     print(f"Status: {paper['status']}")
     print(f"Reading Message: {status_message}")
     print("-" * 30)
+def display_library(papers):
+    for paper in papers:
+        display_paper(paper)    
     
 def create_paper():
     new_title = input("Enter paper title: ")
@@ -46,9 +49,23 @@ def load_papers():
 
 papers = load_papers()
 
-new_paper = create_paper()
-papers.append(new_paper)
-save_papers(papers)
+while True:
+    print("Research Library Menu:")
+    print("1. Add paper")
+    print("2. View library")
+    print("3. Quit")
+    choice = input("Enter your choice: ").strip()
 
-for paper in papers: 
-    display_paper(paper)
+    if choice == "1":
+        new_paper = create_paper()
+        papers.append(new_paper)
+        save_papers(papers)
+        print("Paper added successfully!")
+    elif choice == "2":
+        display_library(papers)
+    elif choice == "3":
+        print("Exiting the library. Goodbye!")
+        break
+    else:
+        print("Invalid choice. Please try again.")
+

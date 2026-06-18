@@ -26,5 +26,19 @@
         "publication_year": 2026,
         "tag": "test",
         "status": "read"
+    },
+    {
+        "title": "testing",
+        "author": "mg",
+        "publication_year": 2026,
+        "tag": "testing",
+        "status": "to read"
+    },
+    {
+        "title": "testing2",
+        "author": "mg",
+        "publication_year": 2026,
+        "tag": "test",
+        "status": "reading"
     }
 ]
