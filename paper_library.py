@@ -9,22 +9,35 @@ def display_paper(paper):
     print(f"Status: {paper['status']}")
     print(f"Reading Message: {status_message}")
     print("-" * 30)
+
 def display_library(papers):
     for paper in papers:
-        display_paper(paper)    
+        display_paper(paper)  
+
 def get_publication_year(): 
+    
     while True:
         year_text = input("Enter publication year: ").strip()
         if year_text.isdigit():
             return int(year_text)
         else:
             print("Please enter a valid year.")
+
+def get_status():
+    allowed_statuses = ["read", "reading", "to read"]            
+    while True:
+        status = input("Enter paper status (read, reading, to read): ").strip().lower()
+        if status in allowed_statuses:
+            return status
+        else:
+            print("Please enter: to read, reading, or read.")
+
 def create_paper():
     new_title = input("Enter paper title: ")
     new_author = input("Enter paper author: ") 
     new_publication_year = get_publication_year()
     new_tag = input("Enter paper tag: ").strip()
-    new_status = input("Enter paper status (to read, reading, read): ").strip().lower() 
+    new_status = get_status()
 
     new_paper = {    
         "title": new_title,
@@ -43,9 +56,11 @@ def get_status_message(status):
         return "You are currently reading this paper."
     else:
         return "You have not read this paper yet."
+
 def save_papers(papers):
     with open('papers.json', 'w') as file:
         json.dump(papers, file, indent=4)   
+
 def load_papers():
     try:
         with open('papers.json', 'r') as file:
@@ -75,3 +90,4 @@ while True:
     else:
         print("Invalid choice. Please try again.")
 
+1
