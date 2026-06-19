@@ -89,12 +89,36 @@ def search_papers(papers):
         for paper in found_papers:
             display_paper(paper)
 
+def delete_paper(papers):
+    if len(papers) == 0:
+        print("Your library is empty.")
+        return
+
+    for index, paper in enumerate(papers):
+        print(f"{index + 1}. {paper['title']} by {paper['author']}")
+
+    choice_text = input("Enter the number of the paper to delete: ").strip()
+
+    if choice_text.isdigit():
+        choice = int(choice_text)
+        index = choice - 1
+
+        if index >= 0 and index < len(papers):
+            removed_paper = papers.pop(index)
+            save_papers(papers)
+            print(f"Deleted: {removed_paper['title']}")
+        else:
+            print("That paper number does not exist.")
+    else:
+        print("Please enter a number.")                
+
 while True:
     print("Research Library Menu:")
     print("1. Add paper")
     print("2. View library")
     print("3. Search papers")
-    print("4. Quit")
+    print("4. Delete paper")
+    print("5. Quit")
     choice = input("Enter your choice: ").strip()
 
     if choice == "1":
@@ -107,8 +131,11 @@ while True:
     elif choice == "3":
         search_papers(papers)
     elif choice == "4":
+        delete_paper(papers)
+    elif choice == "5":
         print("Goodbye!")
         break
+
     else:
         print("Invalid choice. Please try again.")
 
