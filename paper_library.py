@@ -70,11 +70,31 @@ def load_papers():
 
 papers = load_papers()
 
+def search_papers(papers):
+    search_text = input("Search by title, author, or tag: ").strip().lower()
+
+    found_papers = []
+
+    for paper in papers:
+        title = paper["title"].lower()
+        author = paper["author"].lower()
+        tag = paper["tag"].lower()
+
+        if search_text in title or search_text in author or search_text in tag:
+            found_papers.append(paper)
+
+    if len(found_papers) == 0:
+        print("No papers found matching your search.")
+    else:
+        for paper in found_papers:
+            display_paper(paper)
+
 while True:
     print("Research Library Menu:")
     print("1. Add paper")
     print("2. View library")
-    print("3. Quit")
+    print("3. Search papers")
+    print("4. Quit")
     choice = input("Enter your choice: ").strip()
 
     if choice == "1":
@@ -85,9 +105,10 @@ while True:
     elif choice == "2":
         display_library(papers)
     elif choice == "3":
-        print("Exiting the library. Goodbye!")
+        search_papers(papers)
+    elif choice == "4":
+        print("Goodbye!")
         break
     else:
         print("Invalid choice. Please try again.")
 
-1
