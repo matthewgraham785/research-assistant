@@ -1,3 +1,4 @@
+from ast import List
 import json
 
 def display_paper_list(papers):
@@ -244,7 +245,9 @@ def show_menu():
     print("5. Edit paper")
     print("6. Filter by status")
     print("7. Filter by tag")
-    print("8. Exit")
+    print("8. List all tags")
+    print("9. Exit")
+          
 
 def filter_by_status(papers):
     if len(papers) == 0:
@@ -285,6 +288,23 @@ def filter_by_tag(papers):
     else:
         display_paper_list(matching_papers)
 
+def list_all_tags(papers):
+    all_tags = set()
+
+    for paper in papers:
+        tags = get_paper_tags(paper)
+
+        for tag in tags:
+            if tag !="":
+                all_tags.add(tag)
+
+    if len(all_tags) == 0:
+        print("No tags found.")
+    else:
+        print("Tags in your library:")
+        for tag in sorted(all_tags):
+            print(f"- {tag}")
+
 # Main program Loop
 papers = load_papers()
 migrate_paper_tags(papers)
@@ -311,6 +331,8 @@ while True:
     elif choice == "7":
         filter_by_tag(papers)
     elif choice == "8":
+        list_all_tags(papers)
+    elif choice == "9":
         print("Goodbye!")
         break
 
