@@ -1,5 +1,9 @@
 import json
 
+def display_paper_list(papers):
+    for index, paper in enumerate(papers):
+        print(f"{index + 1}. {paper['title']} by {paper['author']}")
+
 def display_paper(paper):
     status_message = get_status_message(paper['status'])
     notes = paper.get("notes", "")
@@ -13,8 +17,28 @@ def display_paper(paper):
     print("-" * 30)
 
 def display_library(papers):
-    for paper in papers:
-        display_paper(paper)  
+    if len(papers) == 0:
+        print("Your library is empty.")
+        return
+
+    display_paper_list(papers)
+
+    choice_text = input("Enter the number of the paper to view details, or press Enter to return to menu: ").strip()
+
+    if choice_text == "":
+        return
+    
+    if choice_text.isdigit():
+        choice = int(choice_text)
+        index = choice - 1
+
+        if index >= 0 and index < len(papers):
+            display_paper(papers[index])
+        else:
+            print("That paper number does not exist.")
+
+    else:
+        print("Please enter a number.")
 
 def get_publication_year(): 
     
@@ -98,8 +122,7 @@ def delete_paper(papers):
         print("Your library is empty.")
         return
 
-    for index, paper in enumerate(papers):
-        print(f"{index + 1}. {paper['title']} by {paper['author']}")
+    display_paper_list(papers)
 
     choice_text = input("Enter the number of the paper to delete: ").strip()
 
@@ -120,9 +143,9 @@ def edit_paper(papers):
     if len(papers) == 0:
         print("Your library is empty.")
         return
-    for index, paper in enumerate(papers):
-        print(f"{index + 1}. {paper['title']} by {paper['author']}")               
-   
+    
+    display_paper_list(papers)
+
     choice_text = input("Enter the number of the paper to edit: ").strip()
 
     if choice_text.isdigit():
