@@ -2,12 +2,14 @@ import json
 
 def display_paper(paper):
     status_message = get_status_message(paper['status'])
+    notes = paper.get("notes", "")
     print(f"Paper Title: {paper['title']}")
     print(f"Author: {paper['author']}")
     print(f"Publication Year: {paper['publication_year']}")
     print(f"Tag: {paper['tag']}")
     print(f"Status: {paper['status']}")
     print(f"Reading Message: {status_message}")
+    print(f"Notes: {notes}")
     print("-" * 30)
 
 def display_library(papers):
@@ -38,13 +40,15 @@ def create_paper():
     new_publication_year = get_publication_year()
     new_tag = input("Enter paper tag: ").strip()
     new_status = get_status()
+    new_notes = input("Enter notes:").strip()
 
     new_paper = {    
         "title": new_title,
         "author": new_author,
         "publication_year": new_publication_year,
         "tag": new_tag,
-        "status": new_status
+        "status": new_status,
+        "notes": new_notes
     }
 
     return new_paper
@@ -133,6 +137,7 @@ def edit_paper(papers):
             print("3. Publication Year")
             print("4. Tag")
             print("5. Status")
+            print("6. Notes")
 
             field_choice = input("Choose a field: ").strip()
             if field_choice == "1":
@@ -150,6 +155,9 @@ def edit_paper(papers):
             elif field_choice == "5":
                 new_status = get_status()
                 papers[index]['status'] = new_status
+            elif field_choice == "6":
+                new_notes = input("Enter new notes: ").strip()
+                papers[index]['notes'] = new_notes
             else:
                 print("Invalid choice. No changes made.")
                 return
@@ -157,7 +165,7 @@ def edit_paper(papers):
             print("Paper updated successfully!")
 
 def show_menu():
-    print("REsearch Library Menu")
+    print("Research Library Menu")
     print("1. Add paper")
     print("2. View library")
     print("3. Search papers")
