@@ -145,7 +145,7 @@ def migrate_paper_tags(papers):
            
 
 def search_papers(papers):
-    search_text = input("Search by title, author, or tag: ").strip().lower()
+    search_text = input("Search by title, author, tag, or notes: ").strip().lower()
 
     found_papers = []
 
@@ -154,8 +154,9 @@ def search_papers(papers):
         author = paper["author"].lower()
         tags = get_paper_tags(paper)
         tag_text = ", ".join(tags).lower()
+        notes = paper.get("notes", "").lower()
 
-        if search_text in title or search_text in author or search_text in tag_text:
+        if search_text in title or search_text in author or search_text in tag_text or search_text in notes:
             found_papers.append(paper)
 
     if len(found_papers) == 0:
@@ -242,7 +243,8 @@ def show_menu():
     print("4. Delete paper")
     print("5. Edit paper")
     print("6. Filter by status")
-    print("7. Exit")
+    print("7. Filter by tag")
+    print("8. Exit")
 
 def filter_by_status(papers):
     if len(papers) == 0:
@@ -259,6 +261,27 @@ def filter_by_status(papers):
 
     if len(matching_papers) == 0:
         print("No papers found with that status.")
+    else:
+        display_paper_list(matching_papers)
+
+def filter_by_tag(papers):
+    if len(papers) == 0:
+        print("Your library is empty.")
+        return
+    
+    tag_search = input("Enter tag to filter by: ").strip().lower()
+
+    matching_papers = []
+
+    for paper in papers:
+        tags = get_paper_tags(paper)
+
+        for tag in tags:
+            if tag_search == tag.lower():
+                matching_papers.append(paper)
+        
+    if len(matching_papers) == 0:
+        print("No papers found with that tag.")
     else:
         display_paper_list(matching_papers)
 
@@ -286,6 +309,8 @@ while True:
     elif choice == "6":
         filter_by_status(papers)
     elif choice == "7":
+        filter_by_tag(papers)
+    elif choice == "8":
         print("Goodbye!")
         break
 
