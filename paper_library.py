@@ -194,7 +194,26 @@ def show_menu():
     print("3. Search papers")
     print("4. Delete paper")
     print("5. Edit paper")
-    print("6. Exit")
+    print("6. Filter by status")
+    print("7. Exit")
+
+def filter_by_status(papers):
+    if len(papers) == 0:
+        print("Your library is empty.")
+        return
+    
+    status = get_status()
+
+    matching_papers = []
+
+    for paper in papers:
+        if paper['status'] == status:
+            matching_papers.append(paper)
+
+    if len(matching_papers) == 0:
+        print("No papers found with that status.")
+    else:
+        display_paper_list(matching_papers)
 
 # Main program Loop
 papers = load_papers()
@@ -217,6 +236,8 @@ while True:
     elif choice == "5":
         edit_paper(papers)
     elif choice == "6":
+        filter_by_status(papers)
+    elif choice == "7":
         print("Goodbye!")
         break
 
