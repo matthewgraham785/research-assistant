@@ -110,15 +110,61 @@ def delete_paper(papers):
         else:
             print("That paper number does not exist.")
     else:
-        print("Please enter a number.")                
+        print("Please enter a number.") 
 
+def edit_paper(papers):
+    if len(papers) == 0:
+        print("Your library is empty.")
+        return
+    for index, paper in enumerate(papers):
+        print(f"{index + 1}. {paper['title']} by {paper['author']}")               
+   
+    choice_text = input("Enter the number of the paper to edit: ").strip()
+
+    if choice_text.isdigit():
+        choice = int(choice_text)
+        index = choice - 1
+        
+        if index >= 0 and index < len(papers):
+            print(f"Editing: {papers[index]['title']}")
+            print("What would you like to edit? ")
+            print("1. Title")
+            print("2. Author")
+            print("3. Publication Year")
+            print("4. Tag")
+            print("5. Status")
+
+            field_choice = input("Choose a field: ").strip()
+            if field_choice == "1":
+                new_title = input("Enter new title: ")
+                papers[index]['title'] = new_title
+            elif field_choice == "2":
+                new_author = input("Enter new author: ")
+                papers[index]['author'] = new_author
+            elif field_choice == "3":
+                new_publication_year = get_publication_year()
+                papers[index]['publication_year'] = new_publication_year
+            elif field_choice == "4":
+                new_tag = input("Enter new tag: ").strip()
+                papers[index]['tag'] = new_tag
+            elif field_choice == "5":
+                new_status = get_status()
+                papers[index]['status'] = new_status
+            else:
+                print("Invalid choice. No changes made.")
+                return
+            save_papers(papers)
+            print("Paper updated successfully!")
+        
+     
 while True:
     print("Research Library Menu:")
     print("1. Add paper")
     print("2. View library")
     print("3. Search papers")
     print("4. Delete paper")
-    print("5. Quit")
+    print("5. Edit paper")
+    print("6. Exit")
     choice = input("Enter your choice: ").strip()
 
     if choice == "1":
@@ -133,6 +179,8 @@ while True:
     elif choice == "4":
         delete_paper(papers)
     elif choice == "5":
+        edit_paper(papers)
+    elif choice == "6":
         print("Goodbye!")
         break
 
