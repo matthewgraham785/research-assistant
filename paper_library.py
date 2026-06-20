@@ -7,10 +7,11 @@ def display_paper_list(papers):
 def display_paper(paper):
     status_message = get_status_message(paper['status'])
     notes = paper.get("notes", "")
+    tags = get_paper_tags(paper)
     print(f"Paper Title: {paper['title']}")
     print(f"Author: {paper['author']}")
     print(f"Publication Year: {paper['publication_year']}")
-    print(f"Tag: {paper['tag']}")
+    print(f"Tags: {', '.join(tags)}")
     print(f"Status: {paper['status']}")
     print(f"Reading Message: {status_message}")
     print(f"Notes: {notes}")
@@ -62,7 +63,7 @@ def create_paper():
     new_title = input("Enter paper title: ")
     new_author = input("Enter paper author: ") 
     new_publication_year = get_publication_year()
-    new_tag = input("Enter paper tag: ").strip()
+    new_tags = get_tags()
     new_status = get_status()
     new_notes = input("Enter notes:").strip()
 
@@ -70,7 +71,7 @@ def create_paper():
         "title": new_title,
         "author": new_author,
         "publication_year": new_publication_year,
-        "tag": new_tag,
+        "tags": new_tags,
         "status": new_status,
         "notes": new_notes
     }
@@ -84,6 +85,34 @@ def get_status_message(status):
         return "You are currently reading this paper."
     else:
         return "You have not read this paper yet."
+    
+def get_tags():
+    tag_text = input("Enter paper tags (comma separated): ").strip()
+
+    if tag_text == "":
+        return []
+    
+    tags = tag_text.split(",")
+
+    cleaned_tags = []
+
+    for tag in tags:
+        cleaned_tags.append(tag.strip())
+
+    return cleaned_tags
+
+def get_paper_tags(paper):
+    tags = paper.get("tags")
+
+    if tags is None:
+        old_tag = paper.get("tag", "")
+
+        if isinstance(old_tag, list):
+            tags = old_tag
+        else:
+            tags = [old_tag]
+
+    return tags
 
 # Storage funtions
 def save_papers(papers):
@@ -106,9 +135,10 @@ def search_papers(papers):
     for paper in papers:
         title = paper["title"].lower()
         author = paper["author"].lower()
-        tag = paper["tag"].lower()
+        tags = get_paper_tags(paper)
+        tag_text = ", ".join(tags).lower()
 
-        if search_text in title or search_text in author or search_text in tag:
+        if search_text in title or search_text in author or search_text in tag_text:
             found_papers.append(paper)
 
     if len(found_papers) == 0:
@@ -173,8 +203,8 @@ def edit_paper(papers):
                 new_publication_year = get_publication_year()
                 papers[index]['publication_year'] = new_publication_year
             elif field_choice == "4":
-                new_tag = input("Enter new tag: ").strip()
-                papers[index]['tag'] = new_tag
+                new_tags = get_tags()
+                papers[index]['tags'] = new_tags
             elif field_choice == "5":
                 new_status = get_status()
                 papers[index]['status'] = new_status

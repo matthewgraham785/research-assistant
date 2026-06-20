@@ -39,7 +39,12 @@
         "author": "mg",
         "publication_year": 2026,
         "tag": "retest",
-        "status": "read"
+        "status": "read",
+        "tags": [
+            "retest",
+            "ai",
+            "hci"
+        ]
     },
     {
         "title": "rest",
@@ -48,5 +53,29 @@
         "tag": "",
         "status": "read",
         "notes": "New note testing"
+    },
+    {
+        "title": "tag test2",
+        "author": "mg",
+        "publication_year": 2026,
+        "tag": [
+            "tag",
+            "test",
+            "hci"
+        ],
+        "status": "read",
+        "notes": "this is test 2"
+    },
+    {
+        "title": "tag",
+        "author": "mg",
+        "publication_year": 2026,
+        "tag": [
+            "another",
+            "tag",
+            "hci"
+        ],
+        "status": "read",
+        "notes": "another test"
     }
 ]
