@@ -57,6 +57,7 @@ def get_status_message(status):
     else:
         return "You have not read this paper yet."
 
+# Storage funtions
 def save_papers(papers):
     with open('papers.json', 'w') as file:
         json.dump(papers, file, indent=4)   
@@ -66,9 +67,8 @@ def load_papers():
         with open('papers.json', 'r') as file:
             return json.load(file)
     except FileNotFoundError:
-        return []         
-
-papers = load_papers()
+        return []  
+           
 
 def search_papers(papers):
     search_text = input("Search by title, author, or tag: ").strip().lower()
@@ -155,16 +155,21 @@ def edit_paper(papers):
                 return
             save_papers(papers)
             print("Paper updated successfully!")
-        
-     
-while True:
-    print("Research Library Menu:")
+
+def show_menu():
+    print("REsearch Library Menu")
     print("1. Add paper")
     print("2. View library")
     print("3. Search papers")
     print("4. Delete paper")
     print("5. Edit paper")
     print("6. Exit")
+
+# Main program Loop
+papers = load_papers()
+
+while True:
+    show_menu()
     choice = input("Enter your choice: ").strip()
 
     if choice == "1":
