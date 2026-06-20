@@ -3,42 +3,51 @@
         "title": "The Design of Everyday Things",
         "author": "Don Norman",
         "publication_year": 1988,
-        "tag": "human-centered design",
-        "status": "to read"
+        "status": "to read",
+        "tags": [
+            "human-centered design"
+        ]
     },
     {
         "title": "Human-Centered AI",
         "author": "Ben Shneiderman",
         "publication_year": 2022,
-        "tag": "artificial intelligence",
-        "status": "reading"
+        "status": "reading",
+        "tags": [
+            "artificial intelligence"
+        ]
     },
     {
         "title": "test3",
         "author": "mg",
         "publication_year": 2026,
-        "tag": "test",
-        "status": "read"
+        "status": "read",
+        "tags": [
+            "test"
+        ]
     },
     {
         "title": "testing",
         "author": "mg",
         "publication_year": 2026,
-        "tag": "testing",
-        "status": "to read"
+        "status": "to read",
+        "tags": [
+            "testing"
+        ]
     },
     {
         "title": "testing2",
         "author": "mg",
         "publication_year": 2026,
-        "tag": "test",
-        "status": "reading"
+        "status": "reading",
+        "tags": [
+            "test"
+        ]
     },
     {
         "title": "retest",
         "author": "mg",
         "publication_year": 2026,
-        "tag": "retest",
         "status": "read",
         "tags": [
             "retest",
@@ -50,32 +59,32 @@
         "title": "rest",
         "author": "mg",
         "publication_year": 2026,
-        "tag": "",
         "status": "read",
-        "notes": "New note testing"
+        "notes": "New note testing",
+        "tags": []
     },
     {
         "title": "tag test2",
         "author": "mg",
         "publication_year": 2026,
-        "tag": [
+        "status": "read",
+        "notes": "this is test 2",
+        "tags": [
             "tag",
             "test",
             "hci"
-        ],
-        "status": "read",
-        "notes": "this is test 2"
+        ]
     },
     {
         "title": "tag",
         "author": "mg",
         "publication_year": 2026,
-        "tag": [
+        "status": "read",
+        "notes": "another test",
+        "tags": [
             "another",
             "tag",
             "hci"
-        ],
-        "status": "read",
-        "notes": "another test"
+        ]
     }
 ]

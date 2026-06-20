@@ -114,7 +114,7 @@ def get_paper_tags(paper):
 
     return tags
 
-# Storage funtions
+# Storage functions
 def save_papers(papers):
     with open('papers.json', 'w') as file:
         json.dump(papers, file, indent=4)   
@@ -125,6 +125,23 @@ def load_papers():
             return json.load(file)
     except FileNotFoundError:
         return []  
+    
+def migrate_paper_tags(papers):
+    for paper in papers:
+        if "tags" not in paper:
+            old_tag = paper.get("tag", "")
+
+            if isinstance(old_tag, list):
+                paper["tags"] = old_tag
+            elif old_tag == "":
+                paper["tags"] = []
+            else:
+                paper["tags"] = [old_tag]
+
+        if "tag" in paper:
+            del paper["tag"]
+
+    save_papers(papers)
            
 
 def search_papers(papers):
@@ -247,6 +264,7 @@ def filter_by_status(papers):
 
 # Main program Loop
 papers = load_papers()
+migrate_paper_tags(papers)
 
 while True:
     show_menu()
