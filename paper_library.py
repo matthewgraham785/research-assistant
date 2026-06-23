@@ -246,7 +246,8 @@ def show_menu():
     print("7. Filter by tag")
     print("8. List all tags")
     print("9. Library stats")
-    print("10. Exit")
+    print("10. Filter by year")
+    print("11. Exit")
           
 
 def filter_by_status(papers):
@@ -285,6 +286,23 @@ def filter_by_tag(papers):
         
     if len(matching_papers) == 0:
         print("No papers found with that tag.")
+    else:
+        display_paper_list(matching_papers)
+
+def filter_by_year(papers):
+    if len(papers) == 0:
+        print("Your library is empty.")
+        return
+    year = get_publication_year()
+
+    matching_papers = []
+
+    for paper in papers:
+        if paper['publication_year'] == year:
+            matching_papers.append(paper)
+
+    if len(matching_papers) == 0:
+        print("No papers found from that year.")
     else:
         display_paper_list(matching_papers)
 
@@ -355,6 +373,8 @@ while True:
     elif choice == "9":
         show_library_stats(papers)
     elif choice == "10":
+        filter_by_year(papers)
+    elif choice == "11":
         print("Goodbye!")
         break
 
