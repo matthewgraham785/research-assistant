@@ -60,7 +60,7 @@ Possible future AI features include:
 - Store the main finding for each paper
 - Store a one sentence takeaway for each paper
 - Store why each paper matters
-- Search papers by title, author, tags, or notes
+- Search papers by title, author, tags, notes, or research analysis fields
 - Edit existing papers
 - Delete papers
 - Filter papers by reading status
@@ -115,6 +115,7 @@ Each saved paper uses a structure like this:
 - Input validation
 - JSON file storage
 - Basic search and filtering
+- Searching across research notebook fields
 - Comparing saved paper data to user input
 - Adding new fields to dictionaries
 - Displaying optional saved data with `.get()`

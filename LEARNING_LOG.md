@@ -99,7 +99,7 @@ The project is connected to GitHub as a private repository.
 - View a short paper list
 - View details for one paper
 - Organize paper details into paper info and research notes sections
-- Search by title, author, tags, or notes
+- Search by title, author, tags, notes, or research-analysis fields
 - Delete papers
 - Edit papers
 - Save and load papers with JSON
@@ -319,13 +319,22 @@ The paper detail display was also lightly refactored:
 - A Pylance indentation error happened because one `print()` line had fewer spaces than the rest of the function block.
 - The fix reinforced that Python uses indentation to understand which lines belong inside a function.
 
+Search was expanded so it can find text in the new research notebook fields:
+
+- `research_problem`
+- `main_finding`
+- `why_it_matters`
+- `one_sentence_takeaway`
+
+This changed search from mostly bibliographic search into research-thinking search. The useful pattern was reading optional fields with `.get(..., "")`, converting them to lowercase, and checking whether the user's search text appears inside them.
+
 ## Suggested Next Lessons
 
 Good next steps:
 
 - Continue Phase 1 by adding one research-analysis field at a time.
 - Good next fields include `questions`, `ideas_sparked`, or `connection_to_interests`.
-- Do a short code organization pass when the menu or edit function starts feeling too crowded.
+- Refactor the long search condition or edit menu when they start feeling too crowded.
 - Add a `date_added` field later.
 - Add paper file paths for future PDF support.
 

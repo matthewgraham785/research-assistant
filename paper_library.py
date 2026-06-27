@@ -161,7 +161,7 @@ def migrate_paper_tags(papers):
            
 
 def search_papers(papers):
-    search_text = input("Search by title, author, tag, or notes: ").strip().lower()
+    search_text = input("Search by title, author, tag, notes, research problem, or one-sentence takeaway: ").strip().lower()
 
     found_papers = []
 
@@ -171,8 +171,12 @@ def search_papers(papers):
         tags = get_paper_tags(paper)
         tag_text = ", ".join(tags).lower()
         notes = paper.get("notes", "").lower()
+        research_problem = paper.get("research_problem", "").lower()
+        main_finding = paper.get("main_finding", "").lower()
+        why_it_matters = paper.get("why_it_matters", "").lower()
+        one_sentence_takeaway = paper.get("one_sentence_takeaway", "").lower()
 
-        if search_text in title or search_text in author or search_text in tag_text or search_text in notes:
+        if search_text in title or search_text in author or search_text in tag_text or search_text in notes or search_text in research_problem or search_text in one_sentence_takeaway or search_text in why_it_matters or search_text in main_finding:
             found_papers.append(paper)
 
     if len(found_papers) == 0:
