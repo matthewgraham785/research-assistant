@@ -98,6 +98,7 @@ The project is connected to GitHub as a private repository.
 - Add papers
 - View a short paper list
 - View details for one paper
+- Organize paper details into paper info and research notes sections
 - Search by title, author, tags, or notes
 - Delete papers
 - Edit papers
@@ -309,6 +310,14 @@ The `main_finding` field pairs with `research_problem`:
 
 - `research_problem` asks what question or problem the paper addresses.
 - `main_finding` asks what answer, result, or conclusion the paper offers.
+
+The paper detail display was also lightly refactored:
+
+- Paper metadata is grouped under a `Paper Info` heading.
+- Research analysis fields are grouped under a `Research Notes` heading.
+- This was a refactor, not a new feature: the app shows the same saved data, but in a clearer order.
+- A Pylance indentation error happened because one `print()` line had fewer spaces than the rest of the function block.
+- The fix reinforced that Python uses indentation to understand which lines belong inside a function.
 
 ## Suggested Next Lessons
 
