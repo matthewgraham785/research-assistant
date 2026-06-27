@@ -86,5 +86,17 @@
             "tag",
             "hci"
         ]
+    },
+    {
+        "title": "research test",
+        "author": "me",
+        "publication_year": 2026,
+        "tags": [
+            "testing. research"
+        ],
+        "status": "read",
+        "notes": "this is another test",
+        "research_problem": "testing the edit research function",
+        "one_sentence_takeaway": "does this work?"
     }
 ]

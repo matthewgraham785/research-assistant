@@ -51,11 +51,13 @@ Possible future AI features include:
 
 ## Current Features
 
-- Add papers with title, author, publication year, tags, reading status, and notes
+- Add papers with title, author, publication year, tags, reading status, notes, and research analysis fields
 - Save papers to a JSON file
 - Load saved papers when the program starts
 - View the full paper library
 - View details for one paper
+- Store a research problem for each paper
+- Store a one sentence takeaway for each paper
 - Search papers by title, author, tags, or notes
 - Edit existing papers
 - Delete papers
@@ -91,7 +93,9 @@ Each saved paper uses a structure like this:
   "publication_year": 2026,
   "tags": ["hci", "ai", "research"],
   "status": "reading",
-  "notes": "My notes about the paper"
+  "notes": "My notes about the paper",
+  "research_problem": "The problem this paper is trying to address",
+  "one_sentence_takeaway": "The main idea I want to remember"
 }
 ```
 
@@ -108,14 +112,16 @@ Each saved paper uses a structure like this:
 - JSON file storage
 - Basic search and filtering
 - Comparing saved paper data to user input
+- Adding new fields to dictionaries
+- Displaying optional saved data with `.get()`
 - Refactoring with helper functions
 - Data migration
 - Git and GitHub version control
 
 ## Roadmap
 
-- Add research-analysis fields to each paper
-- Start with one field at a time, such as research problem or one sentence takeaway
+- Continue adding research-analysis fields one at a time
+- Add fields such as why it matters, main finding, future research, questions, and ideas sparked
 - Organize the code into clearer sections
 - Add a date-added field
 - Store file paths for paper PDFs

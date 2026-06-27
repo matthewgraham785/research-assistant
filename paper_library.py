@@ -8,6 +8,7 @@ def display_paper(paper):
     status_message = get_status_message(paper['status'])
     notes = paper.get("notes", "")
     tags = get_paper_tags(paper)
+    research_problem = paper.get("research_problem", "")
     print(f"Paper Title: {paper['title']}")
     print(f"Author: {paper['author']}")
     print(f"Publication Year: {paper['publication_year']}")
@@ -15,6 +16,8 @@ def display_paper(paper):
     print(f"Status: {paper['status']}")
     print(f"Reading Message: {status_message}")
     print(f"Notes: {notes}")
+    print(f"Research Problem: {research_problem}")
+    print(f"One-Sentence Takeaway: {paper.get('one_sentence_takeaway', '')}")
     print("-" * 30)
 
 def display_library(papers):
@@ -66,6 +69,8 @@ def create_paper():
     new_tags = get_tags()
     new_status = get_status()
     new_notes = input("Enter notes:").strip()
+    new_research_problem = input("What research problem does this paper address?").strip()
+    new_one_sentence_takeaway = input("What is the one sentence takeaway from this paper?").strip()
 
     new_paper = {    
         "title": new_title,
@@ -73,7 +78,9 @@ def create_paper():
         "publication_year": new_publication_year,
         "tags": new_tags,
         "status": new_status,
-        "notes": new_notes
+        "notes": new_notes,
+        "research_problem": new_research_problem,   
+        "one_sentence_takeaway": new_one_sentence_takeaway
     }
 
     return new_paper
@@ -209,6 +216,8 @@ def edit_paper(papers):
             print("4. Tag")
             print("5. Status")
             print("6. Notes")
+            print("7. Research Problem")
+            print("8. One-Sentence Takeaway")
 
             field_choice = input("Choose a field: ").strip()
             if field_choice == "1":
@@ -229,6 +238,12 @@ def edit_paper(papers):
             elif field_choice == "6":
                 new_notes = input("Enter new notes: ").strip()
                 papers[index]['notes'] = new_notes
+            elif field_choice == "7":
+                new_research_problem = input("Enter new research problem: ").strip()
+                papers[index]['research_problem'] = new_research_problem
+            elif field_choice == "8":
+                new_one_sentence_takeaway = input("Enter new one-sentence takeaway: ").strip()
+                papers[index]['one_sentence_takeaway'] = new_one_sentence_takeaway
             else:
                 print("Invalid choice. No changes made.")
                 return

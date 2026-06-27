@@ -105,6 +105,8 @@ The project is connected to GitHub as a private repository.
 - Validate publication year input
 - Validate reading status input
 - Add notes to papers
+- Add research problem analysis to papers
+- Add one sentence takeaway to papers
 - Support multiple tags per paper
 - Migrate old `tag` fields into new `tags` lists
 - Filter by reading status
@@ -138,30 +140,31 @@ The app menu is currently expected to be close to:
 The most recent completed feature is:
 
 ```text
-Filter by publication year
+Start Phase 1 research notebook fields
 ```
 
 What changed in the app:
 
-- Added a function named `filter_by_year(papers)`.
-- Checked whether the library is empty before filtering.
-- Asked for a year using `get_publication_year()`.
-- Created an empty list named `matching_papers`.
-- Looped through the papers.
-- Checked whether each paper's `publication_year` matches the requested year.
-- Added matching papers to `matching_papers`.
-- Displayed matches with `display_paper_list(matching_papers)`.
-- Added menu option `10. Filter by year`.
-- Moved exit to menu option `11. Exit`.
-- Routed choice `"10"` to `filter_by_year(papers)` in the main loop.
+- Added a `research_problem` field to each new paper.
+- Added a `one_sentence_takeaway` field to each new paper.
+- Displayed both fields when viewing paper details.
+- Used `.get()` when displaying these fields so older saved papers do not crash the app.
+- Added both fields to the edit menu so they can be updated after a paper is created.
+- Practiced the full new-field pattern: ask, store, display, edit.
 
-The key comparison was:
+The key dictionary pattern was:
 
 ```python
-if paper["publication_year"] == year:
+"research_problem": new_research_problem
 ```
 
-This asks Python whether the paper's saved year is the same as the year the user typed.
+and:
+
+```python
+"one_sentence_takeaway": new_one_sentence_takeaway
+```
+
+Those lines add new labeled pieces of information to each paper dictionary.
 
 ## Current Data Shape
 
@@ -174,7 +177,9 @@ Each paper should look roughly like this:
   "publication_year": 2026,
   "tags": ["hci", "ai", "research"],
   "status": "reading",
-  "notes": "My notes about the paper"
+  "notes": "My notes about the paper",
+  "research_problem": "The problem this paper is trying to address",
+  "one_sentence_takeaway": "The main idea I want to remember"
 }
 ```
 
@@ -226,6 +231,9 @@ When adding new features, prefer small helper functions over repeating the same 
 - `if`, `elif`, and `else`
 - The difference between `=` and `==`
 - Comparing dictionary values with user input
+- Adding new fields to dictionaries
+- Reading optional dictionary fields with `.get()`
+- Updating dictionary values through an edit menu
 - User input with `input()`
 - String methods like `.strip()` and `.lower()`
 - Validation with `.isdigit()`
@@ -269,12 +277,20 @@ if paper["publication_year"] == year:
 
 Here, `==` is correct because Python is checking whether two values are the same. It is not changing either value.
 
+The first Phase 1 research notebook fields reinforced a reusable app-building pattern:
+
+- Ask the user for a value with `input()`.
+- Save that value in a variable.
+- Store that variable inside the `new_paper` dictionary.
+- Display the value later with `paper.get(...)`.
+- Let the user update the value in `edit_paper(...)`.
+
 ## Suggested Next Lessons
 
 Good next steps:
 
-- Start Phase 1 by adding one research-analysis field, such as `research_problem`.
-- Practice updating the paper data shape one small field at a time.
+- Continue Phase 1 by adding one research-analysis field at a time.
+- Good next fields include `why_it_matters`, `main_finding`, or `questions`.
 - Do a short code organization pass when the menu or edit function starts feeling too crowded.
 - Add a `date_added` field later.
 - Add paper file paths for future PDF support.
@@ -301,3 +317,4 @@ Eventually introduce AI features:
 - `Migrate paper tags data`
 - `Support multiple paper tags`
 - `Add year filter`
+- `Add research notebook fields`
