@@ -18,6 +18,8 @@ def display_paper(paper):
     print(f"Notes: {notes}")
     print(f"Research Problem: {research_problem}")
     print(f"One-Sentence Takeaway: {paper.get('one_sentence_takeaway', '')}")
+    print(f"Why It Matters: {paper.get('why_it_matters', '')}")
+    print(f"Main Finding: {paper.get('main_finding', '')}")
     print("-" * 30)
 
 def display_library(papers):
@@ -71,6 +73,8 @@ def create_paper():
     new_notes = input("Enter notes:").strip()
     new_research_problem = input("What research problem does this paper address?").strip()
     new_one_sentence_takeaway = input("What is the one sentence takeaway from this paper?").strip()
+    new_why_it_matters = input("Why does this paper matter?").strip()
+    new_main_finding = input("What is the main finding of this paper?").strip()
 
     new_paper = {    
         "title": new_title,
@@ -80,7 +84,9 @@ def create_paper():
         "status": new_status,
         "notes": new_notes,
         "research_problem": new_research_problem,   
-        "one_sentence_takeaway": new_one_sentence_takeaway
+        "one_sentence_takeaway": new_one_sentence_takeaway,
+        "why_it_matters": new_why_it_matters,
+        "main_finding": new_main_finding
     }
 
     return new_paper
@@ -218,7 +224,8 @@ def edit_paper(papers):
             print("6. Notes")
             print("7. Research Problem")
             print("8. One-Sentence Takeaway")
-
+            print("9. Why It Matters")
+            print("10. Main Finding")
             field_choice = input("Choose a field: ").strip()
             if field_choice == "1":
                 new_title = input("Enter new title: ")
@@ -244,6 +251,12 @@ def edit_paper(papers):
             elif field_choice == "8":
                 new_one_sentence_takeaway = input("Enter new one-sentence takeaway: ").strip()
                 papers[index]['one_sentence_takeaway'] = new_one_sentence_takeaway
+            elif field_choice == "9":
+                new_why_it_matters = input("Enter new reason why it matters: ").strip()
+                papers[index]['why_it_matters'] = new_why_it_matters
+            elif field_choice == "10":
+                new_main_finding = input("Enter new main finding: ").strip()
+                papers[index]['main_finding'] = new_main_finding
             else:
                 print("Invalid choice. No changes made.")
                 return

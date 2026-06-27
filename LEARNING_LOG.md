@@ -106,7 +106,9 @@ The project is connected to GitHub as a private repository.
 - Validate reading status input
 - Add notes to papers
 - Add research problem analysis to papers
+- Add main finding analysis to papers
 - Add one sentence takeaway to papers
+- Add why-it-matters analysis to papers
 - Support multiple tags per paper
 - Migrate old `tag` fields into new `tags` lists
 - Filter by reading status
@@ -146,10 +148,12 @@ Start Phase 1 research notebook fields
 What changed in the app:
 
 - Added a `research_problem` field to each new paper.
+- Added a `main_finding` field to each new paper.
 - Added a `one_sentence_takeaway` field to each new paper.
-- Displayed both fields when viewing paper details.
+- Added a `why_it_matters` field to each new paper.
+- Displayed these fields when viewing paper details.
 - Used `.get()` when displaying these fields so older saved papers do not crash the app.
-- Added both fields to the edit menu so they can be updated after a paper is created.
+- Added these fields to the edit menu so they can be updated after a paper is created.
 - Practiced the full new-field pattern: ask, store, display, edit.
 
 The key dictionary pattern was:
@@ -161,7 +165,19 @@ The key dictionary pattern was:
 and:
 
 ```python
+"main_finding": new_main_finding
+```
+
+and:
+
+```python
 "one_sentence_takeaway": new_one_sentence_takeaway
+```
+
+and:
+
+```python
+"why_it_matters": new_why_it_matters
 ```
 
 Those lines add new labeled pieces of information to each paper dictionary.
@@ -179,7 +195,9 @@ Each paper should look roughly like this:
   "status": "reading",
   "notes": "My notes about the paper",
   "research_problem": "The problem this paper is trying to address",
-  "one_sentence_takeaway": "The main idea I want to remember"
+  "main_finding": "The main result or conclusion from the paper",
+  "one_sentence_takeaway": "The main idea I want to remember",
+  "why_it_matters": "Why this paper matters to the research area or to my interests"
 }
 ```
 
@@ -285,12 +303,19 @@ The first Phase 1 research notebook fields reinforced a reusable app-building pa
 - Display the value later with `paper.get(...)`.
 - Let the user update the value in `edit_paper(...)`.
 
+The `why_it_matters` field is especially connected to the project vision because it asks Matthew to explain the importance of a paper in his own words.
+
+The `main_finding` field pairs with `research_problem`:
+
+- `research_problem` asks what question or problem the paper addresses.
+- `main_finding` asks what answer, result, or conclusion the paper offers.
+
 ## Suggested Next Lessons
 
 Good next steps:
 
 - Continue Phase 1 by adding one research-analysis field at a time.
-- Good next fields include `why_it_matters`, `main_finding`, or `questions`.
+- Good next fields include `questions`, `ideas_sparked`, or `connection_to_interests`.
 - Do a short code organization pass when the menu or edit function starts feeling too crowded.
 - Add a `date_added` field later.
 - Add paper file paths for future PDF support.

@@ -98,5 +98,19 @@
         "notes": "this is another test",
         "research_problem": "testing the edit research function",
         "one_sentence_takeaway": "does this work?"
+    },
+    {
+        "title": "matters",
+        "author": "me",
+        "publication_year": 2026,
+        "tags": [
+            "why"
+        ],
+        "status": "read",
+        "notes": "matters",
+        "research_problem": "matters",
+        "one_sentence_takeaway": "matters",
+        "why_it_matters": "matters",
+        "main_finding": "main findings work"
     }
 ]

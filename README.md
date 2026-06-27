@@ -57,7 +57,9 @@ Possible future AI features include:
 - View the full paper library
 - View details for one paper
 - Store a research problem for each paper
+- Store the main finding for each paper
 - Store a one sentence takeaway for each paper
+- Store why each paper matters
 - Search papers by title, author, tags, or notes
 - Edit existing papers
 - Delete papers
@@ -95,7 +97,9 @@ Each saved paper uses a structure like this:
   "status": "reading",
   "notes": "My notes about the paper",
   "research_problem": "The problem this paper is trying to address",
-  "one_sentence_takeaway": "The main idea I want to remember"
+  "main_finding": "The main result or conclusion from the paper",
+  "one_sentence_takeaway": "The main idea I want to remember",
+  "why_it_matters": "Why this paper matters to the research area or to my interests"
 }
 ```
 
@@ -121,7 +125,7 @@ Each saved paper uses a structure like this:
 ## Roadmap
 
 - Continue adding research-analysis fields one at a time
-- Add fields such as why it matters, main finding, future research, questions, and ideas sparked
+- Add fields such as future research, questions, ideas sparked, and connection to interests
 - Organize the code into clearer sections
 - Add a date-added field
 - Store file paths for paper PDFs
