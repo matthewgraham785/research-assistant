@@ -4,9 +4,64 @@ This document is a continuation note for the Python research assistant project. 
 
 ## Project Goal
 
-Matthew is learning Python from the beginning by building a command-line research library manager for academic papers.
+Matthew is learning Python from the beginning by building a command-line research assistant for academic papers.
 
-The long-term goal is to grow this into a human-centered AI research tool that can organize, search, summarize, and eventually analyze academic papers.
+The project started as a paper library manager. That is still the right beginner-friendly foundation, but the long-term vision is broader now: build the research tool Matthew personally wishes existed.
+
+The application should become a research workspace and notebook, not only a place to store bibliographic information.
+
+## Long-Term Vision
+
+The long-term goal is to grow this into a human-centered AI research tool that helps Matthew become a better researcher.
+
+Important design principle:
+
+- The software should encourage Matthew to think first and let AI assist second.
+- AI should help organize, compare, and deepen Matthew's own thinking.
+- The project should not become a tool that simply summarizes papers so the user does not have to think.
+
+## Development Phases
+
+### Phase 1: Research Workspace
+
+The current app should grow from a paper library into a research notebook.
+
+Each paper should eventually store Matthew's own analysis, including:
+
+- Research problem
+- Why it matters
+- Main finding
+- Connection to Matthew's interests
+- Future research
+- Questions it made Matthew ask
+- Ideas it sparked
+- One sentence takeaway
+
+This phase should come before PDF extraction or AI features. The next major design direction is to help Matthew write and organize his own thoughts about each paper.
+
+### Phase 2: PDF Integration
+
+After the research notebook functionality is working, add support for attaching PDFs to papers.
+
+Future PDF features may include:
+
+- Store PDF paths
+- Verify files exist
+- Extract text
+- Associate extracted text with each paper
+
+### Phase 3: AI Research Assistant
+
+Only after the research workspace and PDF integration phases are working, explore AI features that support Matthew's thinking.
+
+Possible future AI features:
+
+- Paper summaries
+- Study question generation
+- Finding recurring themes across papers
+- Comparing papers
+- Semantic search
+- Identifying recurring research questions in Matthew's notes
 
 ## Teaching Approach
 
@@ -218,8 +273,10 @@ Here, `==` is correct because Python is checking whether two values are the same
 
 Good next steps:
 
-- Do a short code organization pass.
-- Add a `date_added` field.
+- Start Phase 1 by adding one research-analysis field, such as `research_problem`.
+- Practice updating the paper data shape one small field at a time.
+- Do a short code organization pass when the menu or edit function starts feeling too crowded.
+- Add a `date_added` field later.
 - Add paper file paths for future PDF support.
 
 Later PDF-related work:

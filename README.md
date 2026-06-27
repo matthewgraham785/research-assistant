@@ -1,12 +1,53 @@
 # Research Assistant
 
-A beginner-friendly Python project for building a research library manager for academic papers.
+A beginner-friendly Python project for building a command-line research workspace for academic papers.
 
 ## Project Goal
 
 This project is part of my journey learning Python and preparing for graduate study in Human-Centered Artificial Intelligence.
 
-The long-term goal is to build a research assistant that can help organize, search, summarize, and eventually analyze academic papers.
+The project began as a paper library manager. The long-term goal is to grow it into a research workspace that helps me organize papers, write my own analysis, notice patterns in my thinking, and eventually use AI as a support tool.
+
+The guiding principle is: think first, let AI assist second.
+
+## Long-Term Vision
+
+### Phase 1: Research Workspace
+
+The next major direction is to turn each paper entry into a research notebook entry. Future paper records should be able to store my own analysis, such as:
+
+- Research problem
+- Why it matters
+- Main finding
+- Connection to my interests
+- Future research
+- Questions it made me ask
+- Ideas it sparked
+- One sentence takeaway
+
+### Phase 2: PDF Integration
+
+After the notebook features are working, the app should support attaching PDFs to papers.
+
+Planned PDF features include:
+
+- Store PDF paths
+- Verify files exist
+- Extract text
+- Associate extracted text with each paper
+
+### Phase 3: AI Research Assistant
+
+After the research workspace and PDF features are working, AI features can help organize and deepen my own thinking.
+
+Possible future AI features include:
+
+- Paper summaries
+- Study question generation
+- Finding recurring themes across papers
+- Comparing papers
+- Semantic search
+- Identifying recurring research questions in my notes
 
 ## Current Features
 
@@ -73,6 +114,8 @@ Each saved paper uses a structure like this:
 
 ## Roadmap
 
+- Add research-analysis fields to each paper
+- Start with one field at a time, such as research problem or one sentence takeaway
 - Organize the code into clearer sections
 - Add a date-added field
 - Store file paths for paper PDFs
