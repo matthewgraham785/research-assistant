@@ -315,8 +315,8 @@ def show_menu():
     print("8. List all tags")
     print("9. Library stats")
     print("10. Filter by year")
-    print("11. Exit")
-          
+    print("11. Review paper")
+    print("12. Exit")          
 
 def filter_by_status(papers):
     if len(papers) == 0:
@@ -411,6 +411,9 @@ def show_library_stats(papers):
     print(f"Reading: {reading_count}")
     print(f"Read: {read_count}")
 
+def review_paper(papers):
+    print("Research Review Wizard coming soon.")
+
 # Main program Loop
 papers = load_papers()
 migrate_paper_tags(papers)
@@ -445,6 +448,8 @@ while True:
     elif choice == "10":
         filter_by_year(papers)
     elif choice == "11":
+        review_paper(papers)
+    elif choice == "12":
         print("Goodbye!")
         break
 
