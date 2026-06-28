@@ -1,0 +1,42 @@
+[
+    {
+        "title": "Designing Human-Centered Research Tools",
+        "author": "Example Author",
+        "publication_year": 2026,
+        "tags": [
+            "hci",
+            "research",
+            "example"
+        ],
+        "status": "to read",
+        "notes": "Example notes about this paper.",
+        "research_problem": "How can software help researchers organize their own thinking?",
+        "main_finding": "Research tools are more useful when they support reflection instead of replacing it.",
+        "connection_to_interests": "This connects to my interest in human-centered AI and learning tools.",
+        "future_research": "Future work could study how guided prompts affect research confidence.",
+        "questions": "How should a tool balance structure with flexibility?",
+        "ideas_sparked": "A guided review wizard could help users think through papers step by step.",
+        "one_sentence_takeaway": "Good research tools should help people think more clearly.",
+        "why_it_matters": "Researchers need systems that preserve their own judgment and curiosity."
+    },
+    {
+        "title": "Reflective Note Taking for Academic Reading",
+        "author": "Sample Researcher",
+        "publication_year": 2025,
+        "tags": [
+            "notes",
+            "learning",
+            "example"
+        ],
+        "status": "reading",
+        "notes": "Example paper used to demonstrate the saved data format.",
+        "research_problem": "What kinds of notes help students move from summary to analysis?",
+        "main_finding": "Prompts that ask why, how, and what next can support deeper reading.",
+        "connection_to_interests": "This relates to building a research workspace for developing academic habits.",
+        "future_research": "Future studies could compare free-form notes with guided review workflows.",
+        "questions": "Which prompts are most helpful for early researchers?",
+        "ideas_sparked": "The app could separate bibliographic information from research reflection.",
+        "one_sentence_takeaway": "Structured reflection can make academic reading more active.",
+        "why_it_matters": "Reading papers well requires interpretation, not just storage."
+    }
+]

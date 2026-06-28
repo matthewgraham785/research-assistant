@@ -90,6 +90,12 @@ The app stores its saved paper library in:
 papers.json
 ```
 
+`papers.json` is local working data and is ignored by Git so personal research notes do not get committed. A public example file is included at:
+
+```text
+sample_papers.json
+```
+
 ## Data Shape
 
 Each saved paper uses a structure like this:
