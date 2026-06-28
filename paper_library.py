@@ -302,7 +302,7 @@ def edit_paper(papers):
                  return
             save_papers(papers)
             print("Paper updated successfully!")
-
+            
 def show_menu():
     print("Research Library Menu")
     print("1. Add paper")
@@ -316,7 +316,10 @@ def show_menu():
     print("9. Library stats")
     print("10. Filter by year")
     print("11. Review paper")
-    print("12. Exit")          
+    print("12. Exit") 
+
+def pause_before_menu():
+    input("Press Enter to return to the menu...")         
 
 def filter_by_status(papers):
     if len(papers) == 0:
@@ -411,6 +414,10 @@ def show_library_stats(papers):
     print(f"Reading: {reading_count}")
     print(f"Read: {read_count}")
 
+def ask_review_question(paper, field_key, question_text):
+    answer = input(question_text).strip()
+    paper[field_key] = answer
+
 def review_paper(papers):
     if len(papers) == 0:
         print("Your library is empty.")
@@ -429,9 +436,22 @@ def review_paper(papers):
 
         if index >= 0 and index < len(papers):
             print(f"Reviewing: {papers[index]['title']}")
-            research_problem = input("What problem is this paper trying to solve?").strip()
-            papers[index]["research_problem"] = research_problem
+            review_questions = [
+                ("research_problem", "What problem is this paper trying to solve? "),
+                ("why_it_matters", "Why does this problem matter? "),
+                ("main_finding", "What is the main finding? "),
+                ("connection_to_interests", "How does this connect to your interests? "),
+                ("future_research", "What future research did the paper mention? "),
+                ("questions", "What questions did this paper make you ask? "),
+                ("ideas_sparked", "What ideas did this paper spark? "),
+                ("one_sentence_takeaway", "What is your one-sentence takeaway? ")
+            ]
+
+            for field_key, question_text in review_questions:
+                ask_review_question(papers[index], field_key, question_text)
+
             save_papers(papers)
+            print("Review answers saved.")
         else:
             print("That paper number does not exist.")
     else:
@@ -454,24 +474,32 @@ while True:
             print("Paper added successfully!")
     elif choice == "2":
         display_library(papers)
+        pause_before_menu()
     elif choice == "3":
         search_papers(papers)
+        pause_before_menu()
     elif choice == "4":
         delete_paper(papers)
     elif choice == "5":
         edit_paper(papers)
     elif choice == "6":
         filter_by_status(papers)
+        pause_before_menu()
     elif choice == "7":
         filter_by_tag(papers)
+        pause_before_menu()
     elif choice == "8":
         list_all_tags(papers)
+        pause_before_menu()
     elif choice == "9":
         show_library_stats(papers)
+        pause_before_menu()
     elif choice == "10":
         filter_by_year(papers)
+        pause_before_menu()
     elif choice == "11":
         review_paper(papers)
+        pause_before_menu()
     elif choice == "12":
         print("Goodbye!")
         break

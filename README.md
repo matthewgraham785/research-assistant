@@ -66,6 +66,7 @@ Possible future AI features include:
 - Store why each paper matters
 - Cancel adding a paper before saving it
 - Search papers by title, author, tags, notes, or research analysis fields
+- Review a paper through a guided research-question workflow
 - Edit existing papers
 - Edit fields through a refactored editable-fields menu
 - Delete papers
@@ -152,7 +153,7 @@ Each saved paper uses a structure like this:
 
 ## Next Steps
 
-- Continue Version 1.1 by expanding the Review paper workflow beyond the first saved review question
+- Continue Version 1.1 by improving the Review paper workflow UX and question handling
 - Clean up display order, prompts, and search field ordering
 - Add a date-added field
 - Begin PDF path support after the review workflow is stable
