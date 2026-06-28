@@ -429,6 +429,9 @@ def review_paper(papers):
 
         if index >= 0 and index < len(papers):
             print(f"Reviewing: {papers[index]['title']}")
+            research_problem = input("What problem is this paper trying to solve?").strip()
+            papers[index]["research_problem"] = research_problem
+            save_papers(papers)
         else:
             print("That paper number does not exist.")
     else:
