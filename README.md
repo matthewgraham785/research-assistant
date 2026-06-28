@@ -56,6 +56,7 @@ Possible future AI features include:
 - Load saved papers when the program starts
 - View the full paper library
 - View organized details for one paper, including paper info and research notes
+- Pause after output-heavy actions so results are easier to read
 - Store a research problem for each paper
 - Store the main finding for each paper
 - Store how each paper connects to my interests
