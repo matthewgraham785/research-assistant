@@ -436,6 +436,8 @@ def review_paper(papers):
 
         if index >= 0 and index < len(papers):
             print(f"Reviewing: {papers[index]['title']}")
+            print("Answer each question to review this paper.")
+            print("Press Enter to leave a question blank.")
             review_questions = [
                 ("research_problem", "What problem is this paper trying to solve? "),
                 ("why_it_matters", "Why does this problem matter? "),
@@ -451,7 +453,7 @@ def review_paper(papers):
                 ask_review_question(papers[index], field_key, question_text)
 
             save_papers(papers)
-            print("Review answers saved.")
+            print("Review complete. Answers saved.")
         else:
             print("That paper number does not exist.")
     else:
