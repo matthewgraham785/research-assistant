@@ -24,6 +24,7 @@ def display_paper(paper):
     print(f"One-Sentence Takeaway: {paper.get('one_sentence_takeaway', '')}")
     print(f"Notes: {notes}")
     print(f"Questions: {paper.get('questions', '')}")
+    print(f"Ideas Sparked: {paper.get('ideas_sparked', '')}")
     print("-" * 30)
 
 def display_library(papers):
@@ -84,7 +85,8 @@ def create_paper():
     new_why_it_matters = input("Why does this paper matter?").strip()
     new_main_finding = input("What is the main finding of this paper?").strip()
     new_questions = input("What questions did this paper make you ask?").strip()
-
+    new_ideas_sparked = input("What ideas did this paper spark?").strip()
+     
     new_paper = {    
         "title": new_title,
         "author": new_author,
@@ -96,7 +98,8 @@ def create_paper():
         "one_sentence_takeaway": new_one_sentence_takeaway,
         "why_it_matters": new_why_it_matters,
         "main_finding": new_main_finding,
-        "questions": new_questions
+        "questions": new_questions,
+        "ideas_sparked": new_ideas_sparked
     }
 
     return new_paper
@@ -168,7 +171,7 @@ def migrate_paper_tags(papers):
            
 
 def search_papers(papers):
-    search_text = input("Search by title, author, tag, notes, research problem, or one-sentence takeaway: ").strip().lower()
+    search_text = input("Search papers: ").strip().lower()
 
     found_papers = []
 
@@ -182,6 +185,8 @@ def search_papers(papers):
         main_finding = paper.get("main_finding", "").lower()
         why_it_matters = paper.get("why_it_matters", "").lower()
         one_sentence_takeaway = paper.get("one_sentence_takeaway", "").lower()
+        questions = paper.get("questions", "").lower(),
+        ideas_sparked = paper.get("ideas_sparked", "").lower()
 
         search_fields = [
             title,
@@ -191,7 +196,10 @@ def search_papers(papers):
             research_problem,
             main_finding,
             why_it_matters,
-            one_sentence_takeaway
+            one_sentence_takeaway,
+            questions,
+            ideas_sparked
+            
         ]
 
         for field in search_fields:
@@ -254,6 +262,7 @@ def edit_paper(papers):
             print("9. Why It Matters")
             print("10. Main Finding")
             print("11. Questions")
+            print("12. Ideas Sparked")
             field_choice = input("Choose a field: ").strip()
             if field_choice == "1":
                 new_title = input("Enter new title: ")
@@ -288,6 +297,9 @@ def edit_paper(papers):
             elif field_choice == "11":
                 new_questions = input("Enter new questions: ").strip()
                 papers[index]['questions'] = new_questions
+            elif field_choice == "12":
+                new_ideas_sparked = input("Enter new ideas sparked: ").strip()
+                papers[index]['ideas_sparked'] = new_ideas_sparked
             else:
                 print("Invalid choice. No changes made.")
                 return

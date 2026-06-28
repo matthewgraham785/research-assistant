@@ -109,6 +109,7 @@ The project is connected to GitHub as a private repository.
 - Add research problem analysis to papers
 - Add main finding analysis to papers
 - Add questions field to papers
+- Add ideas sparked field to papers
 - Add one sentence takeaway to papers
 - Add why-it-matters analysis to papers
 - Cancel adding a paper by pressing Enter at the title prompt
@@ -153,6 +154,7 @@ What changed in the app:
 - Added a `research_problem` field to each new paper.
 - Added a `main_finding` field to each new paper.
 - Added a `questions` field to each new paper.
+- Added an `ideas_sparked` field to each new paper.
 - Added a `one_sentence_takeaway` field to each new paper.
 - Added a `why_it_matters` field to each new paper.
 - Displayed these fields when viewing paper details.
@@ -176,6 +178,12 @@ and:
 
 ```python
 "questions": new_questions
+```
+
+and:
+
+```python
+"ideas_sparked": new_ideas_sparked
 ```
 
 and:
@@ -207,6 +215,7 @@ Each paper should look roughly like this:
   "research_problem": "The problem this paper is trying to address",
   "main_finding": "The main result or conclusion from the paper",
   "questions": "Questions this paper made me ask",
+  "ideas_sparked": "Ideas this paper sparked for my own thinking or future projects",
   "one_sentence_takeaway": "The main idea I want to remember",
   "why_it_matters": "Why this paper matters to the research area or to my interests"
 }
@@ -337,6 +346,8 @@ Search was expanded so it can find text in the new research notebook fields:
 
 - `research_problem`
 - `main_finding`
+- `questions`
+- `ideas_sparked`
 - `why_it_matters`
 - `one_sentence_takeaway`
 
@@ -359,6 +370,8 @@ search_fields = [
 
 The app now loops through that list and uses `break` after finding the first match, so the same paper is not added more than once. This made the search code easier to read and easier to extend later.
 
+The `questions` and `ideas_sparked` fields strengthen the research notebook direction because they capture Matthew's own curiosity and project ideas, not only what the paper says.
+
 The add-paper workflow now supports cancellation:
 
 - At the title prompt, pressing Enter cancels adding a paper.
@@ -373,7 +386,7 @@ This introduced `None`, which means no value or nothing returned.
 Good next steps:
 
 - Continue Phase 1 by adding one research-analysis field at a time.
-- Good next fields include `ideas_sparked`, `connection_to_interests`, or `future_research`.
+- Good next fields include `connection_to_interests` or `future_research`.
 - Refactor the long edit menu when it starts feeling too crowded.
 - Add a `date_added` field later.
 - Add paper file paths for future PDF support.

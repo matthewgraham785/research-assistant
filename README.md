@@ -59,6 +59,7 @@ Possible future AI features include:
 - Store a research problem for each paper
 - Store the main finding for each paper
 - Store questions each paper raises
+- Store ideas each paper sparks
 - Store a one sentence takeaway for each paper
 - Store why each paper matters
 - Cancel adding a paper before saving it
@@ -101,6 +102,7 @@ Each saved paper uses a structure like this:
   "research_problem": "The problem this paper is trying to address",
   "main_finding": "The main result or conclusion from the paper",
   "questions": "Questions this paper made me ask",
+  "ideas_sparked": "Ideas this paper sparked for my own thinking or future projects",
   "one_sentence_takeaway": "The main idea I want to remember",
   "why_it_matters": "Why this paper matters to the research area or to my interests"
 }
@@ -131,7 +133,7 @@ Each saved paper uses a structure like this:
 ## Roadmap
 
 - Continue adding research-analysis fields one at a time
-- Add fields such as future research, questions, ideas sparked, and connection to interests
+- Add fields such as future research and connection to interests
 - Organize the code into clearer sections
 - Add a date-added field
 - Store file paths for paper PDFs
