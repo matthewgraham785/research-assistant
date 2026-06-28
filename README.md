@@ -152,7 +152,7 @@ Each saved paper uses a structure like this:
 
 ## Next Steps
 
+- Continue Version 1.1 by turning the Review paper menu option into a guided review workflow
 - Clean up display order, prompts, and search field ordering
-- Plan and build the Research Review Wizard
 - Add a date-added field
 - Begin PDF path support after the review workflow is stable

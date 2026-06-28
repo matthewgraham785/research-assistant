@@ -412,7 +412,27 @@ def show_library_stats(papers):
     print(f"Read: {read_count}")
 
 def review_paper(papers):
-    print("Research Review Wizard coming soon.")
+    if len(papers) == 0:
+        print("Your library is empty.")
+        return
+    
+    display_paper_list(papers)
+
+    choice_text = input("Enter the number of paper to review, or press Enter to return to menu: ").strip()
+
+    if choice_text == "":
+        return
+    
+    if choice_text.isdigit():
+        choice = int(choice_text)
+        index = choice - 1
+
+        if index >= 0 and index < len(papers):
+            print(f"Reviewing: {papers[index]['title']}")
+        else:
+            print("That paper number does not exist.")
+    else:
+        print("Please enter a number.")
 
 # Main program Loop
 papers = load_papers()
