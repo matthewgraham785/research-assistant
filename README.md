@@ -58,8 +58,10 @@ Possible future AI features include:
 - View organized details for one paper, including paper info and research notes
 - Store a research problem for each paper
 - Store the main finding for each paper
+- Store questions each paper raises
 - Store a one sentence takeaway for each paper
 - Store why each paper matters
+- Cancel adding a paper before saving it
 - Search papers by title, author, tags, notes, or research analysis fields
 - Edit existing papers
 - Delete papers
@@ -98,6 +100,7 @@ Each saved paper uses a structure like this:
   "notes": "My notes about the paper",
   "research_problem": "The problem this paper is trying to address",
   "main_finding": "The main result or conclusion from the paper",
+  "questions": "Questions this paper made me ask",
   "one_sentence_takeaway": "The main idea I want to remember",
   "why_it_matters": "Why this paper matters to the research area or to my interests"
 }
@@ -117,6 +120,7 @@ Each saved paper uses a structure like this:
 - Basic search and filtering
 - Searching across research notebook fields
 - Refactoring long conditions into lists and loops
+- Canceling a workflow with `None`
 - Comparing saved paper data to user input
 - Adding new fields to dictionaries
 - Displaying optional saved data with `.get()`

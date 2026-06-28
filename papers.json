@@ -112,5 +112,35 @@
         "one_sentence_takeaway": "matters",
         "why_it_matters": "matters",
         "main_finding": "main findings work"
+    },
+    {
+        "title": "Question",
+        "author": "mg",
+        "publication_year": 2026,
+        "tags": [
+            "questions"
+        ],
+        "status": "read",
+        "notes": "questions I have",
+        "research_problem": "if I can add questions",
+        "one_sentence_takeaway": "we made questions",
+        "why_it_matters": "because I am learning",
+        "main_finding": "questions",
+        "questions": "If I can fix this typo?"
+    },
+    {
+        "title": "11",
+        "author": "2026",
+        "publication_year": 1,
+        "tags": [
+            "1"
+        ],
+        "status": "read",
+        "notes": "1",
+        "research_problem": "1",
+        "one_sentence_takeaway": "1",
+        "why_it_matters": "1",
+        "main_finding": "1",
+        "questions": "1"
     }
 ]

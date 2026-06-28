@@ -23,6 +23,7 @@ def display_paper(paper):
     print(f"Why It Matters: {paper.get('why_it_matters', '')}")
     print(f"One-Sentence Takeaway: {paper.get('one_sentence_takeaway', '')}")
     print(f"Notes: {notes}")
+    print(f"Questions: {paper.get('questions', '')}")
     print("-" * 30)
 
 def display_library(papers):
@@ -68,7 +69,11 @@ def get_status():
             print("Please enter: to read, reading, or read.")
 
 def create_paper():
-    new_title = input("Enter paper title: ")
+    new_title = input("Enter paper title, or press Enter to cancel: ").strip()
+    if not new_title:
+        print("Paper creation canceled.")
+        return None
+    
     new_author = input("Enter paper author: ") 
     new_publication_year = get_publication_year()
     new_tags = get_tags()
@@ -78,6 +83,7 @@ def create_paper():
     new_one_sentence_takeaway = input("What is the one sentence takeaway from this paper?").strip()
     new_why_it_matters = input("Why does this paper matter?").strip()
     new_main_finding = input("What is the main finding of this paper?").strip()
+    new_questions = input("What questions did this paper make you ask?").strip()
 
     new_paper = {    
         "title": new_title,
@@ -89,7 +95,8 @@ def create_paper():
         "research_problem": new_research_problem,   
         "one_sentence_takeaway": new_one_sentence_takeaway,
         "why_it_matters": new_why_it_matters,
-        "main_finding": new_main_finding
+        "main_finding": new_main_finding,
+        "questions": new_questions
     }
 
     return new_paper
@@ -246,6 +253,7 @@ def edit_paper(papers):
             print("8. One-Sentence Takeaway")
             print("9. Why It Matters")
             print("10. Main Finding")
+            print("11. Questions")
             field_choice = input("Choose a field: ").strip()
             if field_choice == "1":
                 new_title = input("Enter new title: ")
@@ -277,6 +285,9 @@ def edit_paper(papers):
             elif field_choice == "10":
                 new_main_finding = input("Enter new main finding: ").strip()
                 papers[index]['main_finding'] = new_main_finding
+            elif field_choice == "11":
+                new_questions = input("Enter new questions: ").strip()
+                papers[index]['questions'] = new_questions
             else:
                 print("Invalid choice. No changes made.")
                 return
@@ -401,9 +412,11 @@ while True:
 
     if choice == "1":
         new_paper = create_paper()
-        papers.append(new_paper)
-        save_papers(papers)
-        print("Paper added successfully!")
+
+        if new_paper is not None:
+            papers.append(new_paper)
+            save_papers(papers)
+            print("Paper added successfully!")
     elif choice == "2":
         display_library(papers)
     elif choice == "3":

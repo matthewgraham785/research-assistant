@@ -108,8 +108,10 @@ The project is connected to GitHub as a private repository.
 - Add notes to papers
 - Add research problem analysis to papers
 - Add main finding analysis to papers
+- Add questions field to papers
 - Add one sentence takeaway to papers
 - Add why-it-matters analysis to papers
+- Cancel adding a paper by pressing Enter at the title prompt
 - Support multiple tags per paper
 - Migrate old `tag` fields into new `tags` lists
 - Filter by reading status
@@ -150,6 +152,7 @@ What changed in the app:
 
 - Added a `research_problem` field to each new paper.
 - Added a `main_finding` field to each new paper.
+- Added a `questions` field to each new paper.
 - Added a `one_sentence_takeaway` field to each new paper.
 - Added a `why_it_matters` field to each new paper.
 - Displayed these fields when viewing paper details.
@@ -167,6 +170,12 @@ and:
 
 ```python
 "main_finding": new_main_finding
+```
+
+and:
+
+```python
+"questions": new_questions
 ```
 
 and:
@@ -197,6 +206,7 @@ Each paper should look roughly like this:
   "notes": "My notes about the paper",
   "research_problem": "The problem this paper is trying to address",
   "main_finding": "The main result or conclusion from the paper",
+  "questions": "Questions this paper made me ask",
   "one_sentence_takeaway": "The main idea I want to remember",
   "why_it_matters": "Why this paper matters to the research area or to my interests"
 }
@@ -248,6 +258,7 @@ When adding new features, prefer small helper functions over repeating the same 
 - Functions
 - Parameters
 - `return`
+- `None`
 - `if`, `elif`, and `else`
 - The difference between `=` and `==`
 - Comparing dictionary values with user input
@@ -255,6 +266,7 @@ When adding new features, prefer small helper functions over repeating the same 
 - Reading optional dictionary fields with `.get()`
 - Updating dictionary values through an edit menu
 - Grouping searchable values in a list
+- Canceling a function early with `return None`
 - User input with `input()`
 - String methods like `.strip()` and `.lower()`
 - Validation with `.isdigit()`
@@ -347,12 +359,21 @@ search_fields = [
 
 The app now loops through that list and uses `break` after finding the first match, so the same paper is not added more than once. This made the search code easier to read and easier to extend later.
 
+The add-paper workflow now supports cancellation:
+
+- At the title prompt, pressing Enter cancels adding a paper.
+- `create_paper()` returns `None` when the user cancels.
+- The main loop checks `if new_paper is not None:` before appending and saving.
+- This prevents accidental blank papers from being saved.
+
+This introduced `None`, which means no value or nothing returned.
+
 ## Suggested Next Lessons
 
 Good next steps:
 
 - Continue Phase 1 by adding one research-analysis field at a time.
-- Good next fields include `questions`, `ideas_sparked`, or `connection_to_interests`.
+- Good next fields include `ideas_sparked`, `connection_to_interests`, or `future_research`.
 - Refactor the long edit menu when it starts feeling too crowded.
 - Add a `date_added` field later.
 - Add paper file paths for future PDF support.
