@@ -25,7 +25,8 @@ def display_paper(paper):
     print(f"Notes: {notes}")
     print(f"Questions: {paper.get('questions', '')}")
     print(f"Ideas Sparked: {paper.get('ideas_sparked', '')}")
-    print(f"Connection to Interests: {paper.get('connectin_to_interests',)}")
+    print(f"Connection to Interests: {paper.get('connection_to_interests', '')}")
+    print(f"Future Research: {paper.get('future_research', '')}")
     print("-" * 30)
 
 def display_library(papers):
@@ -87,7 +88,8 @@ def create_paper():
     new_main_finding = input("What is the main finding of this paper?").strip()
     new_questions = input("What questions did this paper make you ask?").strip()
     new_ideas_sparked = input("What ideas did this paper spark?").strip()
-    new_connection_to_interests = input("Hoe does this connect to your interest?").strip()
+    new_connection_to_interests = input("How does this connect to your interests? ").strip()
+    new_future_research = input("What future research does this paper suggest? ").strip()
 
     new_paper = {    
         "title": new_title,
@@ -102,7 +104,8 @@ def create_paper():
         "main_finding": new_main_finding,
         "questions": new_questions,
         "ideas_sparked": new_ideas_sparked,
-        "connection_to_interests": new_connection_to_interests
+        "connection_to_interests": new_connection_to_interests,
+        "future_research": new_future_research
     }
 
     return new_paper
@@ -188,23 +191,25 @@ def search_papers(papers):
         main_finding = paper.get("main_finding", "").lower()
         why_it_matters = paper.get("why_it_matters", "").lower()
         one_sentence_takeaway = paper.get("one_sentence_takeaway", "").lower()
-        questions = paper.get("questions", "").lower(),
+        questions = paper.get("questions", "").lower()
         ideas_sparked = paper.get("ideas_sparked", "").lower()
-        connection_to_interests = paper.get(connection_to_interests).lower()
-
+        connection_to_interests = paper.get("connection_to_interests", "").lower()
+        future_research = paper.get("future_research", "").lower()
+        
         search_fields = [
             title,
             author,
             tag_text,
-             notes,
+            notes,
             research_problem,
             main_finding,
             why_it_matters,
             one_sentence_takeaway,
             questions,
             ideas_sparked,
-            connection_to_interests
-            ]
+            connection_to_interests,
+            future_research
+        ]
 
         for field in search_fields:
             if search_text in field:
@@ -255,62 +260,46 @@ def edit_paper(papers):
         if index >= 0 and index < len(papers):
             print(f"Editing: {papers[index]['title']}")
             print("What would you like to edit? ")
-            print("1. Title")
-            print("2. Author")
-            print("3. Publication Year")
-            print("4. Tag")
-            print("5. Status")
-            print("6. Notes")
-            print("7. Research Problem")
-            print("8. One-Sentence Takeaway")
-            print("9. Why It Matters")
-            print("10. Main Finding")
-            print("11. Questions")
-            print("12. Ideas Sparked")
-            print("13. Connection to Interests")
+            editable_fields = {
+                "1": ("title", "Title"),
+                "2": ("author", "Author"),
+                "3": ("publication_year", "Publication Year"),
+                "4": ("tags", "Tags"),
+                "5": ("status", "Status"),
+                "6": ("notes", "Notes"),
+                "7": ("research_problem", "Research Problem"),
+                "8": ("one_sentence_takeaway", "One-Sentence Takeaway"),
+                "9": ("why_it_matters", "Why It Matters"),
+                "10": ("main_finding", "Main Finding"),
+                "11": ("questions", "Questions"),
+                "12": ("ideas_sparked", "Ideas Sparked"),
+                "13": ("connection_to_interests", "Connection to Interests"),
+                "14": ("future_research", "Future Research")
+                }
+
+            for choice_number, field_info in editable_fields.items():
+                field_key = field_info[0]
+                field_label = field_info[1]
+                print(f"{choice_number}. {field_label}")
+                
             field_choice = input("Choose a field: ").strip()
-            if field_choice == "1":
-                new_title = input("Enter new title: ")
-                papers[index]['title'] = new_title
-            elif field_choice == "2":
-                new_author = input("Enter new author: ")
-                papers[index]['author'] = new_author
-            elif field_choice == "3":
-                new_publication_year = get_publication_year()
-                papers[index]['publication_year'] = new_publication_year
-            elif field_choice == "4":
-                new_tags = get_tags()
-                papers[index]['tags'] = new_tags
-            elif field_choice == "5":
-                new_status = get_status()
-                papers[index]['status'] = new_status
-            elif field_choice == "6":
-                new_notes = input("Enter new notes: ").strip()
-                papers[index]['notes'] = new_notes
-            elif field_choice == "7":
-                new_research_problem = input("Enter new research problem: ").strip()
-                papers[index]['research_problem'] = new_research_problem
-            elif field_choice == "8":
-                new_one_sentence_takeaway = input("Enter new one-sentence takeaway: ").strip()
-                papers[index]['one_sentence_takeaway'] = new_one_sentence_takeaway
-            elif field_choice == "9":
-                new_why_it_matters = input("Enter new reason why it matters: ").strip()
-                papers[index]['why_it_matters'] = new_why_it_matters
-            elif field_choice == "10":
-                new_main_finding = input("Enter new main finding: ").strip()
-                papers[index]['main_finding'] = new_main_finding
-            elif field_choice == "11":
-                new_questions = input("Enter new questions: ").strip()
-                papers[index]['questions'] = new_questions
-            elif field_choice == "12":
-                new_ideas_sparked = input("Enter new ideas sparked: ").strip()
-                papers[index]['ideas_sparked'] = new_ideas_sparked
-            elif field_choice == "13":
-                new_connection_to_interests = input("Enter new connection to interests:").strip()
-                papers[index]['connection_to_interests'] = new_connection_to_interests  
+            if field_choice in editable_fields:
+                 field_key = editable_fields[field_choice][0]
+                 field_label = editable_fields[field_choice][1]
+
+                 if field_key == "publication_year":
+                    new_value = get_publication_year()
+                 elif field_key == "tags":
+                    new_value = get_tags()
+                 elif field_key == "status":
+                    new_value = get_status()
+                 else:
+                    new_value = input(f"Enter new {field_label}: ").strip()
+
+                 papers[index][field_key] = new_value
             else:
-                print("Invalid choice. No changes made.")
-                return
+                 print("Invalid choice. No changes made.")
+                 return
             save_papers(papers)
             print("Paper updated successfully!")
 

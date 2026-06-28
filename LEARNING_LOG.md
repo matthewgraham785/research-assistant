@@ -102,6 +102,7 @@ The project is connected to GitHub as a private repository.
 - Search by title, author, tags, notes, or research-analysis fields
 - Delete papers
 - Edit papers
+- Edit fields through a refactored `editable_fields` menu
 - Save and load papers with JSON
 - Validate publication year input
 - Validate reading status input
@@ -109,6 +110,7 @@ The project is connected to GitHub as a private repository.
 - Add research problem analysis to papers
 - Add main finding analysis to papers
 - Add connection-to-interests analysis to papers
+- Add future research analysis to papers
 - Add questions field to papers
 - Add ideas sparked field to papers
 - Add one sentence takeaway to papers
@@ -155,6 +157,7 @@ What changed in the app:
 - Added a `research_problem` field to each new paper.
 - Added a `main_finding` field to each new paper.
 - Added a `connection_to_interests` field to each new paper.
+- Added a `future_research` field to each new paper.
 - Added a `questions` field to each new paper.
 - Added an `ideas_sparked` field to each new paper.
 - Added a `one_sentence_takeaway` field to each new paper.
@@ -180,6 +183,12 @@ and:
 
 ```python
 "connection_to_interests": new_connection_to_interests
+```
+
+and:
+
+```python
+"future_research": new_future_research
 ```
 
 and:
@@ -223,6 +232,7 @@ Each paper should look roughly like this:
   "research_problem": "The problem this paper is trying to address",
   "main_finding": "The main result or conclusion from the paper",
   "connection_to_interests": "How this paper connects to my interests",
+  "future_research": "Future research this paper suggests",
   "questions": "Questions this paper made me ask",
   "ideas_sparked": "Ideas this paper sparked for my own thinking or future projects",
   "one_sentence_takeaway": "The main idea I want to remember",
@@ -356,6 +366,7 @@ Search was expanded so it can find text in the new research notebook fields:
 - `research_problem`
 - `main_finding`
 - `connection_to_interests`
+- `future_research`
 - `questions`
 - `ideas_sparked`
 - `why_it_matters`
@@ -395,6 +406,27 @@ questions = paper.get("questions", "").lower(),
 
 That comma changes the value from a string into a tuple. The fix was to remove the comma so `questions` stays searchable as normal text.
 
+The planned Phase 1 research notebook fields are now complete:
+
+- `research_problem`
+- `why_it_matters`
+- `main_finding`
+- `connection_to_interests`
+- `future_research`
+- `questions`
+- `ideas_sparked`
+- `one_sentence_takeaway`
+
+The edit menu was refactored with an `editable_fields` dictionary. Each menu choice maps to a tuple containing the saved dictionary key and the display label. This replaced many repeated `print()` lines and a long `if`/`elif` editing chain.
+
+Important patterns from that refactor:
+
+- Dictionaries can store menu choices.
+- Tuples can group related values, such as `("title", "Title")`.
+- `field_choice in editable_fields` checks whether a choice exists.
+- `papers[index][field_key] = new_value` uses a variable as a dictionary key.
+- Special fields like publication year, tags, and status still use helper functions.
+
 The add-paper workflow now supports cancellation:
 
 - At the title prompt, pressing Enter cancels adding a paper.
@@ -408,9 +440,7 @@ This introduced `None`, which means no value or nothing returned.
 
 Good next steps:
 
-- Continue Phase 1 by adding one research-analysis field at a time.
-- Good next fields include `future_research`.
-- Refactor the long edit menu when it starts feeling too crowded.
+- Do a short cleanup pass on display order, prompts, and search field ordering.
 - Add a `date_added` field later.
 - Add paper file paths for future PDF support.
 

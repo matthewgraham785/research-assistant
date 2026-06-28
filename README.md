@@ -59,6 +59,7 @@ Possible future AI features include:
 - Store a research problem for each paper
 - Store the main finding for each paper
 - Store how each paper connects to my interests
+- Store future research suggested by each paper
 - Store questions each paper raises
 - Store ideas each paper sparks
 - Store a one sentence takeaway for each paper
@@ -66,6 +67,7 @@ Possible future AI features include:
 - Cancel adding a paper before saving it
 - Search papers by title, author, tags, notes, or research analysis fields
 - Edit existing papers
+- Edit fields through a refactored editable-fields menu
 - Delete papers
 - Filter papers by reading status
 - Filter papers by exact tag
@@ -103,6 +105,7 @@ Each saved paper uses a structure like this:
   "research_problem": "The problem this paper is trying to address",
   "main_finding": "The main result or conclusion from the paper",
   "connection_to_interests": "How this paper connects to my interests",
+  "future_research": "Future research this paper suggests",
   "questions": "Questions this paper made me ask",
   "ideas_sparked": "Ideas this paper sparked for my own thinking or future projects",
   "one_sentence_takeaway": "The main idea I want to remember",
@@ -124,6 +127,7 @@ Each saved paper uses a structure like this:
 - Basic search and filtering
 - Searching across research notebook fields
 - Refactoring long conditions into lists and loops
+- Refactoring repeated menu logic with dictionaries and tuples
 - Canceling a workflow with `None`
 - Comparing saved paper data to user input
 - Adding new fields to dictionaries
@@ -134,8 +138,7 @@ Each saved paper uses a structure like this:
 
 ## Roadmap
 
-- Continue adding research-analysis fields one at a time
-- Add fields such as future research
+- Clean up display order, prompts, and search field ordering
 - Organize the code into clearer sections
 - Add a date-added field
 - Store file paths for paper PDFs
