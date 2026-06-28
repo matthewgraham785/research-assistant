@@ -415,8 +415,15 @@ def show_library_stats(papers):
     print(f"Read: {read_count}")
 
 def ask_review_question(paper, field_key, question_text):
+    current_answer = paper.get(field_key, "")
+
+    if current_answer != "":
+        print(f"Current answer: {current_answer}")
+
     answer = input(question_text).strip()
-    paper[field_key] = answer
+
+    if answer != "":
+        paper[field_key] = answer
 
 def review_paper(papers):
     if len(papers) == 0:
@@ -437,7 +444,7 @@ def review_paper(papers):
         if index >= 0 and index < len(papers):
             print(f"Reviewing: {papers[index]['title']}")
             print("Answer each question to review this paper.")
-            print("Press Enter to leave a question blank.")
+            print("Press Enter to keep the current answer.")
             review_questions = [
                 ("research_problem", "What problem is this paper trying to solve? "),
                 ("why_it_matters", "Why does this problem matter? "),

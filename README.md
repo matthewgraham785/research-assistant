@@ -68,6 +68,7 @@ Possible future AI features include:
 - Cancel adding a paper before saving it
 - Search papers by title, author, tags, notes, or research analysis fields
 - Review a paper through a guided research-question workflow
+- Skip review questions without erasing existing answers
 - Edit existing papers
 - Edit fields through a refactored editable-fields menu
 - Delete papers
