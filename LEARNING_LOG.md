@@ -108,6 +108,7 @@ The project is connected to GitHub as a private repository.
 - Add notes to papers
 - Add research problem analysis to papers
 - Add main finding analysis to papers
+- Add connection-to-interests analysis to papers
 - Add questions field to papers
 - Add ideas sparked field to papers
 - Add one sentence takeaway to papers
@@ -153,6 +154,7 @@ What changed in the app:
 
 - Added a `research_problem` field to each new paper.
 - Added a `main_finding` field to each new paper.
+- Added a `connection_to_interests` field to each new paper.
 - Added a `questions` field to each new paper.
 - Added an `ideas_sparked` field to each new paper.
 - Added a `one_sentence_takeaway` field to each new paper.
@@ -172,6 +174,12 @@ and:
 
 ```python
 "main_finding": new_main_finding
+```
+
+and:
+
+```python
+"connection_to_interests": new_connection_to_interests
 ```
 
 and:
@@ -214,6 +222,7 @@ Each paper should look roughly like this:
   "notes": "My notes about the paper",
   "research_problem": "The problem this paper is trying to address",
   "main_finding": "The main result or conclusion from the paper",
+  "connection_to_interests": "How this paper connects to my interests",
   "questions": "Questions this paper made me ask",
   "ideas_sparked": "Ideas this paper sparked for my own thinking or future projects",
   "one_sentence_takeaway": "The main idea I want to remember",
@@ -346,6 +355,7 @@ Search was expanded so it can find text in the new research notebook fields:
 
 - `research_problem`
 - `main_finding`
+- `connection_to_interests`
 - `questions`
 - `ideas_sparked`
 - `why_it_matters`
@@ -372,6 +382,19 @@ The app now loops through that list and uses `break` after finding the first mat
 
 The `questions` and `ideas_sparked` fields strengthen the research notebook direction because they capture Matthew's own curiosity and project ideas, not only what the paper says.
 
+The `connection_to_interests` field makes the research notebook more personal:
+
+- `why_it_matters` asks why the paper matters generally.
+- `connection_to_interests` asks why the paper matters to Matthew's own academic direction.
+
+A small search bug happened when a comma was accidentally left after `.lower()`:
+
+```python
+questions = paper.get("questions", "").lower(),
+```
+
+That comma changes the value from a string into a tuple. The fix was to remove the comma so `questions` stays searchable as normal text.
+
 The add-paper workflow now supports cancellation:
 
 - At the title prompt, pressing Enter cancels adding a paper.
@@ -386,7 +409,7 @@ This introduced `None`, which means no value or nothing returned.
 Good next steps:
 
 - Continue Phase 1 by adding one research-analysis field at a time.
-- Good next fields include `connection_to_interests` or `future_research`.
+- Good next fields include `future_research`.
 - Refactor the long edit menu when it starts feeling too crowded.
 - Add a `date_added` field later.
 - Add paper file paths for future PDF support.

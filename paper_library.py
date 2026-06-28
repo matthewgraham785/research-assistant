@@ -25,6 +25,7 @@ def display_paper(paper):
     print(f"Notes: {notes}")
     print(f"Questions: {paper.get('questions', '')}")
     print(f"Ideas Sparked: {paper.get('ideas_sparked', '')}")
+    print(f"Connection to Interests: {paper.get('connectin_to_interests',)}")
     print("-" * 30)
 
 def display_library(papers):
@@ -86,7 +87,8 @@ def create_paper():
     new_main_finding = input("What is the main finding of this paper?").strip()
     new_questions = input("What questions did this paper make you ask?").strip()
     new_ideas_sparked = input("What ideas did this paper spark?").strip()
-     
+    new_connection_to_interests = input("Hoe does this connect to your interest?").strip()
+
     new_paper = {    
         "title": new_title,
         "author": new_author,
@@ -99,7 +101,8 @@ def create_paper():
         "why_it_matters": new_why_it_matters,
         "main_finding": new_main_finding,
         "questions": new_questions,
-        "ideas_sparked": new_ideas_sparked
+        "ideas_sparked": new_ideas_sparked,
+        "connection_to_interests": new_connection_to_interests
     }
 
     return new_paper
@@ -187,20 +190,21 @@ def search_papers(papers):
         one_sentence_takeaway = paper.get("one_sentence_takeaway", "").lower()
         questions = paper.get("questions", "").lower(),
         ideas_sparked = paper.get("ideas_sparked", "").lower()
+        connection_to_interests = paper.get(connection_to_interests).lower()
 
         search_fields = [
             title,
             author,
             tag_text,
-            notes,
+             notes,
             research_problem,
             main_finding,
             why_it_matters,
             one_sentence_takeaway,
             questions,
-            ideas_sparked
-            
-        ]
+            ideas_sparked,
+            connection_to_interests
+            ]
 
         for field in search_fields:
             if search_text in field:
@@ -263,6 +267,7 @@ def edit_paper(papers):
             print("10. Main Finding")
             print("11. Questions")
             print("12. Ideas Sparked")
+            print("13. Connection to Interests")
             field_choice = input("Choose a field: ").strip()
             if field_choice == "1":
                 new_title = input("Enter new title: ")
@@ -300,6 +305,9 @@ def edit_paper(papers):
             elif field_choice == "12":
                 new_ideas_sparked = input("Enter new ideas sparked: ").strip()
                 papers[index]['ideas_sparked'] = new_ideas_sparked
+            elif field_choice == "13":
+                new_connection_to_interests = input("Enter new connection to interests:").strip()
+                papers[index]['connection_to_interests'] = new_connection_to_interests  
             else:
                 print("Invalid choice. No changes made.")
                 return
