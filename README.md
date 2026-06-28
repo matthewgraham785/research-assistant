@@ -136,15 +136,17 @@ Each saved paper uses a structure like this:
 - Data migration
 - Git and GitHub version control
 
-## Roadmap
+## Version Roadmap
+
+- Version 1.0: Research Workspace
+- Version 1.1: Research Review Wizard
+- Version 1.2: PDF attachment support
+- Version 1.3: PDF text extraction
+- Version 2.0: AI-assisted research companion
+
+## Next Steps
 
 - Clean up display order, prompts, and search field ordering
-- Organize the code into clearer sections
+- Plan and build the Research Review Wizard
 - Add a date-added field
-- Store file paths for paper PDFs
-- Check whether saved PDF paths exist
-- Extract text from PDFs
-- Add AI-generated paper summaries
-- Add study question generation
-- Add semantic search across papers
-- Build a graphical or web-based interface
+- Begin PDF path support after the review workflow is stable
