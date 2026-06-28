@@ -176,8 +176,21 @@ def search_papers(papers):
         why_it_matters = paper.get("why_it_matters", "").lower()
         one_sentence_takeaway = paper.get("one_sentence_takeaway", "").lower()
 
-        if search_text in title or search_text in author or search_text in tag_text or search_text in notes or search_text in research_problem or search_text in one_sentence_takeaway or search_text in why_it_matters or search_text in main_finding:
-            found_papers.append(paper)
+        search_fields = [
+            title,
+            author,
+            tag_text,
+            notes,
+            research_problem,
+            main_finding,
+            why_it_matters,
+            one_sentence_takeaway
+        ]
+
+        for field in search_fields:
+            if search_text in field:
+                found_papers.append(paper)
+                break
 
     if len(found_papers) == 0:
         print("No papers found matching your search.")

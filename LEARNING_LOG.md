@@ -243,6 +243,7 @@ When adding new features, prefer small helper functions over repeating the same 
 - Lists of dictionaries
 - `for` loops
 - `while` loops
+- `break`
 - Indentation
 - Functions
 - Parameters
@@ -253,6 +254,7 @@ When adding new features, prefer small helper functions over repeating the same 
 - Adding new fields to dictionaries
 - Reading optional dictionary fields with `.get()`
 - Updating dictionary values through an edit menu
+- Grouping searchable values in a list
 - User input with `input()`
 - String methods like `.strip()` and `.lower()`
 - Validation with `.isdigit()`
@@ -328,13 +330,30 @@ Search was expanded so it can find text in the new research notebook fields:
 
 This changed search from mostly bibliographic search into research-thinking search. The useful pattern was reading optional fields with `.get(..., "")`, converting them to lowercase, and checking whether the user's search text appears inside them.
 
+The long search condition was then refactored into a `search_fields` list:
+
+```python
+search_fields = [
+    title,
+    author,
+    tag_text,
+    notes,
+    research_problem,
+    main_finding,
+    why_it_matters,
+    one_sentence_takeaway
+]
+```
+
+The app now loops through that list and uses `break` after finding the first match, so the same paper is not added more than once. This made the search code easier to read and easier to extend later.
+
 ## Suggested Next Lessons
 
 Good next steps:
 
 - Continue Phase 1 by adding one research-analysis field at a time.
 - Good next fields include `questions`, `ideas_sparked`, or `connection_to_interests`.
-- Refactor the long search condition or edit menu when they start feeling too crowded.
+- Refactor the long edit menu when it starts feeling too crowded.
 - Add a `date_added` field later.
 - Add paper file paths for future PDF support.
 

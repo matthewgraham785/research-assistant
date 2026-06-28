@@ -116,6 +116,7 @@ Each saved paper uses a structure like this:
 - JSON file storage
 - Basic search and filtering
 - Searching across research notebook fields
+- Refactoring long conditions into lists and loops
 - Comparing saved paper data to user input
 - Adding new fields to dictionaries
 - Displaying optional saved data with `.get()`
