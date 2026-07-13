@@ -268,16 +268,12 @@ def edit_paper(papers):
                 "3": ("publication_year", "Publication Year"),
                 "4": ("tags", "Tags"),
                 "5": ("status", "Status"),
-                "6": ("notes", "Notes"),
-                "7": ("research_problem", "Research Problem"),
-                "8": ("one_sentence_takeaway", "One-Sentence Takeaway"),
-                "9": ("why_it_matters", "Why It Matters"),
-                "10": ("main_finding", "Main Finding"),
-                "11": ("questions", "Questions"),
-                "12": ("ideas_sparked", "Ideas Sparked"),
-                "13": ("connection_to_interests", "Connection to Interests"),
-                "14": ("future_research", "Future Research")
-                }
+                "6": ("notes", "Notes")
+            }
+            next_choice_number = 7
+            for field_key, field_label in RESEARCH_FIELDS:
+                editable_fields[str(next_choice_number)] = (field_key, field_label)
+                next_choice_number = next_choice_number + 1
 
             for choice_number, field_info in editable_fields.items():
                 field_key = field_info[0]

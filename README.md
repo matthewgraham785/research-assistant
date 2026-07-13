@@ -75,6 +75,7 @@ Possible future AI features include:
 - Skip review questions without erasing existing answers
 - Edit existing papers
 - Edit fields through a refactored editable-fields menu
+- Build research edit options from the shared research-field list
 - Delete papers
 - Filter papers by reading status
 - Filter papers by exact tag
@@ -146,6 +147,7 @@ Each saved paper uses a structure like this:
 - Using a shared constant for reusable project structure
 - Reusing shared field lists to reduce repeated display code
 - Reusing shared field lists to reduce repeated search code
+- Building dictionaries step by step
 - Canceling a workflow with `None`
 - Comparing saved paper data to user input
 - Adding new fields to dictionaries
