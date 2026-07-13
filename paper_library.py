@@ -458,14 +458,9 @@ def review_paper(papers):
             print("Press Enter to keep the current answer.")
             total_questions = len(REVIEW_QUESTIONS)
 
-            for question_number, question_info in enumerate(REVIEW_QUESTIONS, start=1):
-                field_key = question_info[0]
-                question_text = question_info[1]
-
+            for question_number, (field_key, question_text) in enumerate(REVIEW_QUESTIONS, start=1):
                 print(f"Question {question_number} of {total_questions}:")
                 ask_review_question(papers[index], field_key, question_text)
-                
-
             save_papers(papers)
             print("Review complete. Answers saved.")
         else:

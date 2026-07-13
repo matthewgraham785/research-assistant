@@ -140,6 +140,7 @@ Each saved paper uses a structure like this:
 - Refactoring long conditions into lists and loops
 - Refactoring repeated menu logic with dictionaries and tuples
 - Tracking loop progress with `enumerate()`
+- Tuple unpacking in loops
 - Using a shared constant for reusable project structure
 - Canceling a workflow with `None`
 - Comparing saved paper data to user input
