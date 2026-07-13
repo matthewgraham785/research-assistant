@@ -11,6 +11,17 @@ REVIEW_QUESTIONS = [
     ("one_sentence_takeaway", "What is your one-sentence takeaway? ")
 ]
 
+RESEARCH_FIELDS = [
+    ("research_problem", "Research Problem"),
+    ("why_it_matters", "Why It Matters"),
+    ("main_finding", "Main Finding"),
+    ("connection_to_interests", "Connection to Interests"),
+    ("future_research", "Future Research"),
+    ("questions", "Questions"),
+    ("ideas_sparked", "Ideas Sparked"),
+    ("one_sentence_takeaway", "One-Sentence Takeaway")
+]
+
 def display_paper_list(papers):
     for index, paper in enumerate(papers):
         print(f"{index + 1}. {paper['title']} by {paper['author']}")
@@ -19,25 +30,18 @@ def display_paper(paper):
     status_message = get_status_message(paper['status'])
     notes = paper.get("notes", "")
     tags = get_paper_tags(paper)
-    research_problem = paper.get("research_problem", "")
     print("Paper Info")
     print(f"Title: {paper['title']}")
     print(f"Author: {paper['author']}")
     print(f"Publication Year: {paper['publication_year']}")
     print(f"Tags: {', '.join(tags)}")
-    print(f"Status: {paper['status']} - {status_message}")  
+    print(f"Status: {paper['status']} - {status_message}")
     print(f"Reading Message: {status_message}")
     print()
     print("Research Notes")
-    print(f"Research Problem: {research_problem}")
-    print(f"Main Finding: {paper.get('main_finding', '')}")
-    print(f"Why It Matters: {paper.get('why_it_matters', '')}")
-    print(f"One-Sentence Takeaway: {paper.get('one_sentence_takeaway', '')}")
+    for field_key, field_label in RESEARCH_FIELDS:
+        print(f"{field_label}: {paper.get(field_key, '')}")
     print(f"Notes: {notes}")
-    print(f"Questions: {paper.get('questions', '')}")
-    print(f"Ideas Sparked: {paper.get('ideas_sparked', '')}")
-    print(f"Connection to Interests: {paper.get('connection_to_interests', '')}")
-    print(f"Future Research: {paper.get('future_research', '')}")
     print("-" * 30)
 
 def display_library(papers):

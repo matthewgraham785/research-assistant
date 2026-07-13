@@ -56,6 +56,7 @@ Possible future AI features include:
 - Load saved papers when the program starts
 - View the full paper library
 - View organized details for one paper, including paper info and research notes
+- Display research notes from one shared research-field list
 - Pause after output-heavy actions so results are easier to read
 - Store a research problem for each paper
 - Store the main finding for each paper
@@ -142,6 +143,7 @@ Each saved paper uses a structure like this:
 - Tracking loop progress with `enumerate()`
 - Tuple unpacking in loops
 - Using a shared constant for reusable project structure
+- Reusing shared field lists to reduce repeated display code
 - Canceling a workflow with `None`
 - Comparing saved paper data to user input
 - Adding new fields to dictionaries
