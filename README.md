@@ -69,6 +69,7 @@ Possible future AI features include:
 - Search papers by title, author, tags, notes, or research analysis fields
 - Review a paper through a guided research-question workflow
 - Show progress through the review wizard questions
+- Use one shared review-question list for the wizard question order
 - Skip review questions without erasing existing answers
 - Edit existing papers
 - Edit fields through a refactored editable-fields menu
@@ -139,6 +140,7 @@ Each saved paper uses a structure like this:
 - Refactoring long conditions into lists and loops
 - Refactoring repeated menu logic with dictionaries and tuples
 - Tracking loop progress with `enumerate()`
+- Using a shared constant for reusable project structure
 - Canceling a workflow with `None`
 - Comparing saved paper data to user input
 - Adding new fields to dictionaries

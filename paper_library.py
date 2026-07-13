@@ -1,5 +1,16 @@
 import json
 
+REVIEW_QUESTIONS = [
+    ("research_problem", "What problem is this paper trying to solve? "),
+    ("why_it_matters", "Why does this problem matter? "),
+    ("main_finding", "What is the main finding? "),
+    ("connection_to_interests", "How does this connect to your interests? "),
+    ("future_research", "What future research did the paper mention? "),
+    ("questions", "What questions did this paper make you ask? "),
+    ("ideas_sparked", "What ideas did this paper spark? "),
+    ("one_sentence_takeaway", "What is your one-sentence takeaway? ")
+]
+
 def display_paper_list(papers):
     for index, paper in enumerate(papers):
         print(f"{index + 1}. {paper['title']} by {paper['author']}")
@@ -445,20 +456,9 @@ def review_paper(papers):
             print(f"Reviewing: {papers[index]['title']}")
             print("Answer each question to review this paper.")
             print("Press Enter to keep the current answer.")
-            review_questions = [
-                ("research_problem", "What problem is this paper trying to solve? "),
-                ("why_it_matters", "Why does this problem matter? "),
-                ("main_finding", "What is the main finding? "),
-                ("connection_to_interests", "How does this connect to your interests? "),
-                ("future_research", "What future research did the paper mention? "),
-                ("questions", "What questions did this paper make you ask? "),
-                ("ideas_sparked", "What ideas did this paper spark? "),
-                ("one_sentence_takeaway", "What is your one-sentence takeaway? ")
-            ]
+            total_questions = len(REVIEW_QUESTIONS)
 
-            total_questions = len(review_questions)
-
-            for question_number, question_info in enumerate(review_questions, start=1):
+            for question_number, question_info in enumerate(REVIEW_QUESTIONS, start=1):
                 field_key = question_info[0]
                 question_text = question_info[1]
 
