@@ -456,8 +456,15 @@ def review_paper(papers):
                 ("one_sentence_takeaway", "What is your one-sentence takeaway? ")
             ]
 
-            for field_key, question_text in review_questions:
+            total_questions = len(review_questions)
+
+            for question_number, question_info in enumerate(review_questions, start=1):
+                field_key = question_info[0]
+                question_text = question_info[1]
+
+                print(f"Question {question_number} of {total_questions}:")
                 ask_review_question(papers[index], field_key, question_text)
+                
 
             save_papers(papers)
             print("Review complete. Answers saved.")
