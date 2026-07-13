@@ -202,29 +202,16 @@ def search_papers(papers):
         tags = get_paper_tags(paper)
         tag_text = ", ".join(tags).lower()
         notes = paper.get("notes", "").lower()
-        research_problem = paper.get("research_problem", "").lower()
-        main_finding = paper.get("main_finding", "").lower()
-        why_it_matters = paper.get("why_it_matters", "").lower()
-        one_sentence_takeaway = paper.get("one_sentence_takeaway", "").lower()
-        questions = paper.get("questions", "").lower()
-        ideas_sparked = paper.get("ideas_sparked", "").lower()
-        connection_to_interests = paper.get("connection_to_interests", "").lower()
-        future_research = paper.get("future_research", "").lower()
-        
+        research_values = []
+        for field_key, field_label in RESEARCH_FIELDS:
+            research_values.append(paper.get(field_key, "").lower())
         search_fields = [
             title,
             author,
             tag_text,
             notes,
-            research_problem,
-            main_finding,
-            why_it_matters,
-            one_sentence_takeaway,
-            questions,
-            ideas_sparked,
-            connection_to_interests,
-            future_research
         ]
+        search_fields = search_fields + research_values
 
         for field in search_fields:
             if search_text in field:

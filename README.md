@@ -68,6 +68,7 @@ Possible future AI features include:
 - Store why each paper matters
 - Cancel adding a paper before saving it
 - Search papers by title, author, tags, notes, or research analysis fields
+- Search research analysis fields using the shared research-field list
 - Review a paper through a guided research-question workflow
 - Show progress through the review wizard questions
 - Use one shared review-question list for the wizard question order
@@ -144,6 +145,7 @@ Each saved paper uses a structure like this:
 - Tuple unpacking in loops
 - Using a shared constant for reusable project structure
 - Reusing shared field lists to reduce repeated display code
+- Reusing shared field lists to reduce repeated search code
 - Canceling a workflow with `None`
 - Comparing saved paper data to user input
 - Adding new fields to dictionaries
