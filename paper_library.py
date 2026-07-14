@@ -70,28 +70,12 @@ def choose_paper(papers, action_text):
         return None
         
 def display_library(papers):
-    if len(papers) == 0:
-        print("Your library is empty.")
+    paper = choose_paper(papers, "view details for")
+
+    if paper is None:
         return
 
-    display_paper_list(papers)
-
-    choice_text = input("Enter the number of the paper to view details, or press Enter to return to menu: ").strip()
-
-    if choice_text == "":
-        return
-    
-    if choice_text.isdigit():
-        choice = int(choice_text)
-        index = choice - 1
-
-        if index >= 0 and index < len(papers):
-            display_paper(papers[index])
-        else:
-            print("That paper number does not exist.")
-
-    else:
-        print("Please enter a number.")
+    display_paper(paper)
 
 def get_publication_year(): 
     

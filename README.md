@@ -77,6 +77,7 @@ Possible future AI features include:
 - Edit fields through a refactored editable-fields menu
 - Build research edit options from the shared research-field list
 - Reuse paper-selection logic with a helper function
+- Use the paper-selection helper when viewing paper details
 - Delete papers
 - Filter papers by reading status
 - Filter papers by exact tag
