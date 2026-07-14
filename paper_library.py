@@ -234,26 +234,14 @@ def search_papers(papers):
             display_paper(paper)
 
 def delete_paper(papers):
-    if len(papers) == 0:
-        print("Your library is empty.")
+    paper = choose_paper(papers, "delete")
+
+    if paper is None:
         return
 
-    display_paper_list(papers)
-
-    choice_text = input("Enter the number of the paper to delete: ").strip()
-
-    if choice_text.isdigit():
-        choice = int(choice_text)
-        index = choice - 1
-
-        if index >= 0 and index < len(papers):
-            removed_paper = papers.pop(index)
-            save_papers(papers)
-            print(f"Deleted: {removed_paper['title']}")
-        else:
-            print("That paper number does not exist.")
-    else:
-        print("Please enter a number.") 
+    papers.remove(paper)
+    save_papers(papers)
+    print("Paper deleted successfully!")
 
 def edit_paper(papers):
     if len(papers) == 0:

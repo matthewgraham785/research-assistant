@@ -79,6 +79,7 @@ Possible future AI features include:
 - Reuse paper-selection logic with a helper function
 - Use the paper-selection helper when viewing paper details
 - Delete papers
+- Use the paper-selection helper when deleting papers
 - Filter papers by reading status
 - Filter papers by exact tag
 - Filter papers by publication year
@@ -159,6 +160,7 @@ Each saved paper uses a structure like this:
 - Displaying optional saved data with `.get()`
 - Refactoring with helper functions
 - Returning selected data from helper functions
+- Removing selected items from lists
 - Data migration
 - Git and GitHub version control
 
