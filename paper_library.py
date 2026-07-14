@@ -244,57 +244,53 @@ def delete_paper(papers):
     print("Paper deleted successfully!")
 
 def edit_paper(papers):
-    if len(papers) == 0:
-        print("Your library is empty.")
+    paper = choose_paper(papers, "edit")
+
+    if paper is None:
         return
-    
-    display_paper_list(papers)
 
-    choice_text = input("Enter the number of the paper to edit: ").strip()
+    print(f"Editing: {paper['title']}")
+    print("What would you like to edit? ")
+    editable_fields = {
+        "1": ("title", "Title"),
+        "2": ("author", "Author"),
+        "3": ("publication_year", "Publication Year"),
+        "4": ("tags", "Tags"),
+        "5": ("status", "Status"),
+        "6": ("notes", "Notes")
+    }
 
-    if choice_text.isdigit():
-        choice = int(choice_text)
-        index = choice - 1
-        
-        if index >= 0 and index < len(papers):
-            print(f"Editing: {papers[index]['title']}")
-            print("What would you like to edit? ")
-            editable_fields = {
-                "1": ("title", "Title"),
-                "2": ("author", "Author"),
-                "3": ("publication_year", "Publication Year"),
-                "4": ("tags", "Tags"),
-                "5": ("status", "Status"),
-                "6": ("notes", "Notes")
-            }
-            next_choice_number = 7
-            for field_key, field_label in RESEARCH_FIELDS:
-                editable_fields[str(next_choice_number)] = (field_key, field_label)
-                next_choice_number = next_choice_number + 1
+    next_choice_number = 7
 
-            for choice_number, field_info in editable_fields.items():
-                field_key, field_label = field_info
-                print(f"{choice_number}. {field_label}")
-                
-            field_choice = input("Choose a field: ").strip()
-            if field_choice in editable_fields:
-                 field_key, field_label = editable_fields[field_choice]
+    for field_key, field_label in RESEARCH_FIELDS:
+        editable_fields[str(next_choice_number)] = (field_key, field_label)
+        next_choice_number = next_choice_number + 1
 
-                 if field_key == "publication_year":
-                    new_value = get_publication_year()
-                 elif field_key == "tags":
-                    new_value = get_tags()
-                 elif field_key == "status":
-                    new_value = get_status()
-                 else:
-                    new_value = input(f"Enter new {field_label}: ").strip()
+    for choice_number, field_info in editable_fields.items():
+        field_key, field_label = field_info
+        print(f"{choice_number}. {field_label}")
 
-                 papers[index][field_key] = new_value
-            else:
-                 print("Invalid choice. No changes made.")
-                 return
-            save_papers(papers)
-            print("Paper updated successfully!")
+    field_choice = input("Choose a field: ").strip()
+
+    if field_choice in editable_fields:
+        field_key, field_label = editable_fields[field_choice]
+
+        if field_key == "publication_year":
+            new_value = get_publication_year()
+        elif field_key == "tags":
+            new_value = get_tags()
+        elif field_key == "status":
+            new_value = get_status()
+        else:
+            new_value = input(f"Enter new {field_label}: ").strip()
+
+        paper[field_key] = new_value
+    else:
+        print("Invalid choice. No changes made.")
+        return
+
+    save_papers(papers)
+    print("Paper updated successfully!")
             
 def show_menu():
     print("Research Library Menu")
