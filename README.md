@@ -92,6 +92,8 @@ Possible future AI features include:
 python paper_library.py
 ```
 
+When running from VS Code, open the full project folder so the app can find `papers.json`.
+
 The app stores its saved paper library in:
 
 ```text
@@ -144,6 +146,7 @@ Each saved paper uses a structure like this:
 - Refactoring repeated menu logic with dictionaries and tuples
 - Tracking loop progress with `enumerate()`
 - Tuple unpacking in loops
+- Tuple unpacking values from dictionaries
 - Using a shared constant for reusable project structure
 - Reusing shared field lists to reduce repeated display code
 - Reusing shared field lists to reduce repeated search code

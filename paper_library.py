@@ -276,14 +276,12 @@ def edit_paper(papers):
                 next_choice_number = next_choice_number + 1
 
             for choice_number, field_info in editable_fields.items():
-                field_key = field_info[0]
-                field_label = field_info[1]
+                field_key, field_label = field_info
                 print(f"{choice_number}. {field_label}")
                 
             field_choice = input("Choose a field: ").strip()
             if field_choice in editable_fields:
-                 field_key = editable_fields[field_choice][0]
-                 field_label = editable_fields[field_choice][1]
+                 field_key, field_label = editable_fields[field_choice]
 
                  if field_key == "publication_year":
                     new_value = get_publication_year()
