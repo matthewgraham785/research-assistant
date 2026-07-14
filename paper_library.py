@@ -44,6 +44,31 @@ def display_paper(paper):
     print(f"Notes: {notes}")
     print("-" * 30)
 
+def choose_paper(papers, action_text):
+    if len(papers) == 0:
+        print("Your library is empty.")
+        return None
+
+    display_paper_list(papers)
+
+    choice_text = input(f"Enter the number of the paper to {action_text}, or press Enter to return to menu: ").strip()
+
+    if choice_text == "":
+        return None
+    
+    if choice_text.isdigit():
+        choice = int(choice_text)
+        index = choice - 1
+
+        if index >= 0 and index < len(papers):
+            return papers[index]
+        else:
+            print("That paper number does not exist.")
+            return None
+    else:
+        print("Please enter a number.")
+        return None
+        
 def display_library(papers):
     if len(papers) == 0:
         print("Your library is empty.")
@@ -422,37 +447,20 @@ def ask_review_question(paper, field_key, question_text):
         paper[field_key] = answer
 
 def review_paper(papers):
-    if len(papers) == 0:
-        print("Your library is empty.")
+    paper = choose_paper(papers, "review")
+    if paper is None:
         return
-    
-    display_paper_list(papers)
+    print(f"Reviewing: {paper['title']}")
+    print("Answer each question to review this paper.")
+    print("Press Enter to keep the current answer.")
+    total_questions = len(REVIEW_QUESTIONS)
 
-    choice_text = input("Enter the number of paper to review, or press Enter to return to menu: ").strip()
-
-    if choice_text == "":
-        return
-    
-    if choice_text.isdigit():
-        choice = int(choice_text)
-        index = choice - 1
-
-        if index >= 0 and index < len(papers):
-            print(f"Reviewing: {papers[index]['title']}")
-            print("Answer each question to review this paper.")
-            print("Press Enter to keep the current answer.")
-            total_questions = len(REVIEW_QUESTIONS)
-
-            for question_number, (field_key, question_text) in enumerate(REVIEW_QUESTIONS, start=1):
-                print(f"Question {question_number} of {total_questions}:")
-                ask_review_question(papers[index], field_key, question_text)
-            save_papers(papers)
-            print("Review complete. Answers saved.")
-        else:
-            print("That paper number does not exist.")
-    else:
-        print("Please enter a number.")
-
+    for question_number, (field_key, question_text) in enumerate(REVIEW_QUESTIONS, start=1):
+        print(f"Question {question_number} of {total_questions}:")
+        ask_review_question(paper, field_key, question_text)
+    save_papers(papers)
+    print("Review complete. Answers saved.")
+        
 # Main program Loop
 papers = load_papers()
 migrate_paper_tags(papers)

@@ -76,6 +76,7 @@ Possible future AI features include:
 - Edit existing papers
 - Edit fields through a refactored editable-fields menu
 - Build research edit options from the shared research-field list
+- Reuse paper-selection logic with a helper function
 - Delete papers
 - Filter papers by reading status
 - Filter papers by exact tag
@@ -156,6 +157,7 @@ Each saved paper uses a structure like this:
 - Adding new fields to dictionaries
 - Displaying optional saved data with `.get()`
 - Refactoring with helper functions
+- Returning selected data from helper functions
 - Data migration
 - Git and GitHub version control
 
