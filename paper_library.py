@@ -70,7 +70,7 @@ def choose_paper(papers, action_description):
         return None
         
 def display_library(papers):
-    paper = choose_paper(papers, "view details for")
+    paper = choose_paper(papers, "view")
 
     if paper is None:
         return
