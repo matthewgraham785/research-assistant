@@ -68,7 +68,11 @@ def choose_paper(papers, action_description):
     else:
         print("Please enter a number.")
         return None
-        
+
+def confirm_action(message):
+    answer = input(message).strip().lower()
+    return answer == "yes"
+
 def display_library(papers):
     paper = choose_paper(papers, "view")
 
@@ -238,13 +242,11 @@ def delete_paper(papers):
 
     if paper is None:
         return
-    
-    confirm = input(f"Are you sure you want to delete '{paper['title']}'? (yes/no): ").strip().lower()
 
-    if confirm != "yes":
+    if not confirm_action(f"Are you sure you want to delete '{paper['title']}'? (yes/no): "):
         print("Delete canceled.")
         return
-    
+
     papers.remove(paper)
     save_papers(papers)
     print("Paper deleted successfully!")
