@@ -238,7 +238,13 @@ def delete_paper(papers):
 
     if paper is None:
         return
+    
+    confirm = input(f"Are you sure you want to delete '{paper['title']}'? (yes/no): ").strip().lower()
 
+    if confirm != "yes":
+        print("Delete canceled.")
+        return
+    
     papers.remove(paper)
     save_papers(papers)
     print("Paper deleted successfully!")

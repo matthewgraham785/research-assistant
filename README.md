@@ -82,6 +82,7 @@ Possible future AI features include:
 - Use clearer prompt wording when viewing papers
 - Use the paper-selection helper when viewing paper details
 - Delete papers
+- Confirm before deleting a paper
 - Use the paper-selection helper when deleting papers
 - Filter papers by reading status
 - Filter papers by exact tag
@@ -164,6 +165,7 @@ Each saved paper uses a structure like this:
 - Refactoring with helper functions
 - Returning selected data from helper functions
 - Removing selected items from lists
+- Confirming destructive actions before changing saved data
 - Data migration
 - Git and GitHub version control
 
