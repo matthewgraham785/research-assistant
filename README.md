@@ -51,11 +51,12 @@ Possible future AI features include:
 
 ## Current Features
 
-- Add papers with title, author, publication year, tags, reading status, notes, and research analysis fields
+- Add papers with title, author, publication year, tags, reading status, notes, PDF path, and research analysis fields
 - Save papers to a JSON file
 - Load saved papers when the program starts
 - View the full paper library
 - View organized details for one paper, including paper info and research notes
+- View the saved PDF path for a paper
 - Display research notes from one shared research-field list
 - Pause after output-heavy actions so results are easier to read
 - Store a research problem for each paper
@@ -75,6 +76,7 @@ Possible future AI features include:
 - Skip review questions without erasing existing answers
 - Edit existing papers
 - Edit fields through a refactored editable-fields menu
+- Edit a paper's saved PDF path
 - Build research edit options from the shared research-field list
 - Use the paper-selection helper when editing papers
 - Reuse paper-selection logic with a helper function
@@ -126,6 +128,7 @@ Each saved paper uses a structure like this:
   "tags": ["hci", "ai", "research"],
   "status": "reading",
   "notes": "My notes about the paper",
+  "pdf_path": "D:\\research-assistant\\pdfs\\example-paper.pdf",
   "research_problem": "The problem this paper is trying to address",
   "main_finding": "The main result or conclusion from the paper",
   "connection_to_interests": "How this paper connects to my interests",
@@ -162,6 +165,7 @@ Each saved paper uses a structure like this:
 - Canceling a workflow with `None`
 - Comparing saved paper data to user input
 - Adding new fields to dictionaries
+- Adding a first PDF attachment field
 - Displaying optional saved data with `.get()`
 - Refactoring with helper functions
 - Returning selected data from helper functions
@@ -182,7 +186,6 @@ Each saved paper uses a structure like this:
 
 ## Next Steps
 
-- Continue Version 1.1 by improving the Review paper workflow UX and question handling
-- Clean up display order, prompts, and search field ordering
+- Check whether saved PDF paths exist
 - Add a date-added field
-- Begin PDF path support after the review workflow is stable
+- Continue PDF attachment support

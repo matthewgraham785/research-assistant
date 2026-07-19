@@ -37,6 +37,7 @@ def display_paper(paper):
     print(f"Tags: {', '.join(tags)}")
     print(f"Status: {paper['status']} - {status_message}")
     print(f"Reading Message: {status_message}")
+    print(f"PDF Path: {paper.get('pdf_path', '')}")
     print()
     print("Research Notes")
     for field_key, field_label in RESEARCH_FIELDS:
@@ -110,6 +111,7 @@ def create_paper():
     new_tags = get_tags()
     new_status = get_status()
     new_notes = input("Enter notes:").strip()
+    new_pdf_path = input("Enter PDF file path, or press Enter to skip: ").strip()
     new_research_problem = input("What research problem does this paper address?").strip()
     new_one_sentence_takeaway = input("What is the one sentence takeaway from this paper?").strip()
     new_why_it_matters = input("Why does this paper matter?").strip()
@@ -126,6 +128,7 @@ def create_paper():
         "tags": new_tags,
         "status": new_status,
         "notes": new_notes,
+        "pdf_path": new_pdf_path,
         "research_problem": new_research_problem,   
         "one_sentence_takeaway": new_one_sentence_takeaway,
         "why_it_matters": new_why_it_matters,
@@ -265,10 +268,11 @@ def edit_paper(papers):
         "3": ("publication_year", "Publication Year"),
         "4": ("tags", "Tags"),
         "5": ("status", "Status"),
-        "6": ("notes", "Notes")
+        "6": ("notes", "Notes"),
+        "7": ("pdf_path", "PDF Path")
     }
 
-    next_choice_number = 7
+    next_choice_number = 8
 
     for field_key, field_label in RESEARCH_FIELDS:
         editable_fields[str(next_choice_number)] = (field_key, field_label)
