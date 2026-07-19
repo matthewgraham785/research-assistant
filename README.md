@@ -79,6 +79,7 @@ Possible future AI features include:
 - Use the paper-selection helper when editing papers
 - Reuse paper-selection logic with a helper function
 - Use clearer helper parameter names and prompts
+- Use clearer prompt wording when viewing papers
 - Use the paper-selection helper when viewing paper details
 - Delete papers
 - Use the paper-selection helper when deleting papers
