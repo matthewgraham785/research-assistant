@@ -44,14 +44,14 @@ def display_paper(paper):
     print(f"Notes: {notes}")
     print("-" * 30)
 
-def choose_paper(papers, action_text):
+def choose_paper(papers, action_description):
     if len(papers) == 0:
         print("Your library is empty.")
         return None
 
     display_paper_list(papers)
 
-    choice_text = input(f"Enter the number of the paper to {action_text}, or press Enter to return to menu: ").strip()
+    choice_text = input(f"Enter the number of the paper you want to {action_description}, or press Enter to return to menu: ").strip()
 
     if choice_text == "":
         return None
