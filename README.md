@@ -58,6 +58,7 @@ Possible future AI features include:
 - View organized details for one paper, including paper info and research notes
 - View the saved PDF path for a paper
 - Show whether a saved PDF path exists on the local computer
+- List papers with missing or invalid PDF paths
 - Display research notes from one shared research-field list
 - Pause after output-heavy actions so results are easier to read
 - Store a research problem for each paper
@@ -168,6 +169,7 @@ Each saved paper uses a structure like this:
 - Adding new fields to dictionaries
 - Adding a first PDF attachment field
 - Checking local file paths with `os.path.exists()`
+- Filtering records based on file path checks
 - Displaying optional saved data with `.get()`
 - Refactoring with helper functions
 - Returning selected data from helper functions
@@ -188,6 +190,6 @@ Each saved paper uses a structure like this:
 
 ## Next Steps
 
-- Continue PDF attachment support
-- Add a date-added field
 - Prepare for PDF text extraction
+- Add a date-added field
+- Continue improving the research review workflow

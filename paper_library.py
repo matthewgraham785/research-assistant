@@ -329,7 +329,8 @@ def show_menu():
     print("9. Library stats")
     print("10. Filter by year")
     print("11. Review paper")
-    print("12. Exit") 
+    print("12. List missing PDFs")
+    print("13. Exit") 
 
 def pause_before_menu():
     input("Press Enter to return to the menu...")         
@@ -438,6 +439,25 @@ def ask_review_question(paper, field_key, question_text):
     if answer != "":
         paper[field_key] = answer
 
+def list_missing_pdfs(papers):
+    if len(papers) == 0:
+        print("Your library is empty.")
+        return
+
+    missing_pdfs = []
+
+    for paper in papers:
+        pdf_path = paper.get("pdf_path", "")
+
+        if not pdf_file_exists(pdf_path):
+            missing_pdfs.append(paper)
+
+    if len(missing_pdfs) == 0:
+        print("All papers have valid PDF paths.")
+    else:
+        print("Papers with missing PDF files:")
+        display_paper_list(missing_pdfs)
+
 def review_paper(papers):
     paper = choose_paper(papers, "review")
     if paper is None:
@@ -497,6 +517,9 @@ while True:
         review_paper(papers)
         pause_before_menu()
     elif choice == "12":
+        list_missing_pdfs(papers)
+        pause_before_menu()
+    elif choice == "13":
         print("Goodbye!")
         break
 
