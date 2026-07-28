@@ -1,4 +1,5 @@
 import json
+import os
 
 REVIEW_QUESTIONS = [
     ("research_problem", "What problem is this paper trying to solve? "),
@@ -37,7 +38,13 @@ def display_paper(paper):
     print(f"Tags: {', '.join(tags)}")
     print(f"Status: {paper['status']} - {status_message}")
     print(f"Reading Message: {status_message}")
-    print(f"PDF Path: {paper.get('pdf_path', '')}")
+    pdf_path = paper.get("pdf_path", "")
+    print(f"PDF Path: {pdf_path}")
+
+    if pdf_file_exists(pdf_path):
+        print("PDF File: Found")
+    else:
+        print("PDF File: Not Found")
     print()
     print("Research Notes")
     for field_key, field_label in RESEARCH_FIELDS:
@@ -73,6 +80,11 @@ def choose_paper(papers, action_description):
 def confirm_action(message):
     answer = input(message).strip().lower()
     return answer == "yes"
+
+def pdf_file_exists(pdf_path):
+    if pdf_path == "":
+        return False
+    return os.path.exists(pdf_path)
 
 def display_library(papers):
     paper = choose_paper(papers, "view")
