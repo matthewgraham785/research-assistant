@@ -118,6 +118,14 @@ papers.json
 sample_papers.json
 ```
 
+Local PDF files can be stored in:
+
+```text
+pdfs/
+```
+
+The `pdfs/` folder is included in the repository with a placeholder file, but actual PDF files inside it are ignored by Git.
+
 ## Data Shape
 
 Each saved paper uses a structure like this:

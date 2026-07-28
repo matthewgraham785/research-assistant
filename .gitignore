@@ -7,3 +7,7 @@ papers.json
 
 # Python cache files
 __pycache__/
+
+# Local PDF files
+pdfs/*
+!pdfs/.gitkeep
