@@ -123,7 +123,7 @@ def create_paper():
     new_tags = get_tags()
     new_status = get_status()
     new_notes = input("Enter notes:").strip()
-    new_pdf_path = input("Enter PDF file path, or press Enter to skip: ").strip()
+    new_pdf_path = input("Enter PDF file path, such as pdfs/example-paper.pdf, or press Enter to skip: ").strip()
     new_research_problem = input("What research problem does this paper address?").strip()
     new_one_sentence_takeaway = input("What is the one sentence takeaway from this paper?").strip()
     new_why_it_matters = input("Why does this paper matter?").strip()

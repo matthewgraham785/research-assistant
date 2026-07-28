@@ -126,6 +126,12 @@ pdfs/
 
 The `pdfs/` folder is included in the repository with a placeholder file, but actual PDF files inside it are ignored by Git.
 
+When adding or editing a paper, a project-relative PDF path such as this is recommended:
+
+```text
+pdfs/example-paper.pdf
+```
+
 ## Data Shape
 
 Each saved paper uses a structure like this:
