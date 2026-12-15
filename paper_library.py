@@ -1,5 +1,6 @@
 import json
 import os
+from pypdf import PdfReader
 
 PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -343,7 +344,8 @@ def show_menu():
     print("11. Review paper")
     print("12. List missing PDFs")
     print("13. Open PDF")
-    print("14. Exit") 
+    print("14. Preview PDF text")
+    print("15. Exit") 
 
 def pause_before_menu():
     input("Press Enter to return to the menu...")         
@@ -451,6 +453,42 @@ def ask_review_question(paper, field_key, question_text):
 
     if answer != "":
         paper[field_key] = answer
+
+def extract_pdf_text(pdf_path):
+    full_path = os.path.join(PROJECT_DIR, pdf_path)
+    reader = PdfReader(full_path)
+
+    extracted_text = ""
+
+    for page in reader.pages:
+        extracted_text += (page.extract_text() or "") + "\n"
+
+    return extracted_text.strip() 
+
+def preview_pdf_text(papers):
+    paper = choose_paper(papers, "preview text from")
+
+    if paper is None:
+        return
+
+    pdf_path = paper.get("pdf_path", "")
+
+    if not pdf_file_exists(pdf_path):
+        print("PDF file not found.")
+        return
+
+    try:
+        text = extract_pdf_text(pdf_path)
+
+        if not text:
+            print("No extractable text found.")
+            return
+
+        print(f"Text Preview: {paper['title']}")
+        print(text[:1000])
+
+    except Exception as error:
+        print(f"Unable to extract PDF text: {error}")       
 
 def open_pdf(papers):
     paper = choose_paper(papers, "open a PDF for")
@@ -564,6 +602,9 @@ while True:
         open_pdf(papers)
         pause_before_menu()
     elif choice == "14":
+        preview_pdf_text(papers)
+        pause_before_menu()
+    elif choice == "15":
         print("Goodbye!")
         break
 

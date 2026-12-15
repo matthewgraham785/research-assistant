@@ -27,14 +27,7 @@ The next major direction is to turn each paper entry into a research notebook en
 
 ### Phase 2: PDF Integration
 
-After the notebook features are working, the app should support attaching PDFs to papers.
-
-Planned PDF features include:
-
-- Store PDF paths
-- Verify files exist
-- Extract text
-- Associate extracted text with each paper
+The app links papers to local PDFs, checks file paths, and previews extracted text. Saving the extracted text for later searches is planned.
 
 ### Phase 3: AI Research Assistant
 
@@ -101,6 +94,14 @@ Possible future AI features include:
 
 ## How To Run
 
+Install `pypdf` once using the same Python environment you use to run the app.
+
+```bash
+python -m pip install pypdf
+```
+
+Start the app from the project folder.
+
 ```bash
 python paper_library.py
 ```
@@ -140,6 +141,12 @@ The app resolves relative PDF paths from the folder containing `paper_library.py
 1. Place the PDF in `pdfs/`. Copying a file there does not create a library entry.
 2. Enter the path during **1. Add paper**, or use **5. Edit paper** and select **7. PDF Path**. You can type a relative path such as `pdfs/Test Paper.pdf` or paste the result of **Copy as path** from Windows File Explorer. Both options remove surrounding double quotes and preserve spaces in filenames.
 3. Choose **13. Open PDF** and select the paper. Windows opens the file in your default PDF reader.
+
+### Preview PDF Text
+
+Choose **14. Preview PDF text** and select a paper. The app reads the linked PDF and displays up to the first 1,000 characters in the terminal. It leaves your notes unchanged and does not save the extracted text.
+
+Image-only scans may have no extractable text. The preview does not perform optical character recognition (OCR).
 
 ## Data Shape
 
@@ -213,6 +220,6 @@ Each saved paper uses a structure like this:
 
 ## Next Steps
 
-- Prepare for PDF text extraction
+- Save extracted PDF text separately from research notes for later searches
 - Add a date-added field
 - Continue improving the research review workflow
