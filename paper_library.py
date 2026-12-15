@@ -320,6 +320,9 @@ def edit_paper(papers):
             new_value = clean_pdf_path(input("Enter new PDF path: "))
         else:
             new_value = input(f"Enter new {field_label}: ").strip()
+        if field_key == "pdf_path" and new_value != paper.get("pdf_path", ""):
+            paper.pop("extracted_text", None)
+
 
         paper[field_key] = new_value
     else:
@@ -486,6 +489,13 @@ def preview_pdf_text(papers):
 
         print(f"Text Preview: {paper['title']}")
         print(text[:1000])
+
+        if confirm_action("Would you like to save the extracted text? (yes/no): "):
+            paper["extracted_text"] = text
+            save_papers(papers)
+            print("Extracted text saved successfully!")
+        else:
+            print("Extracted text was not saved.")
 
     except Exception as error:
         print(f"Unable to extract PDF text: {error}")       

@@ -27,7 +27,7 @@ The next major direction is to turn each paper entry into a research notebook en
 
 ### Phase 2: PDF Integration
 
-The app links papers to local PDFs, checks file paths, and previews extracted text. Saving the extracted text for later searches is planned.
+The app links papers to local PDFs, checks file paths, and lets you preview and save extracted text separately from your notes.
 
 ### Phase 3: AI Research Assistant
 
@@ -144,7 +144,9 @@ The app resolves relative PDF paths from the folder containing `paper_library.py
 
 ### Preview PDF Text
 
-Choose **14. Preview PDF text** and select a paper. The app reads the linked PDF and displays up to the first 1,000 characters in the terminal. It leaves your notes unchanged and does not save the extracted text.
+Choose **14. Preview PDF text** and select a paper. The terminal displays up to 1,000 characters. Enter `yes` to save the full extraction in the paper's `extracted_text` field in `papers.json`, replacing any earlier extraction. Any other response leaves the saved text unchanged. Your research notes stay separate.
+
+Changing or clearing a paper's PDF path removes its saved extraction and keeps your notes. Use option 14 to save text from the new PDF. If you replace a file at the same path, use option 14 again to refresh the saved text.
 
 Image-only scans may have no extractable text. The preview does not perform optical character recognition (OCR).
 
@@ -220,6 +222,6 @@ Each saved paper uses a structure like this:
 
 ## Next Steps
 
-- Save extracted PDF text separately from research notes for later searches
+- Search saved PDF text and identify matches from papers and personal notes
 - Add a date-added field
 - Continue improving the research review workflow
