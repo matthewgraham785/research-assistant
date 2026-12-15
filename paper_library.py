@@ -4,6 +4,18 @@ from pypdf import PdfReader
 
 PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
 
+DISCOVERY_QUESTIONS = [
+    ("discovery_interest", "Why are you interested in this paper? "),
+    ("discovery_expectations", "What do you hope to learn? "),
+    ("discovery_connection", "How might this connect to your research interests? ")
+]
+
+DISCOVERY_FIELDS = [
+    ("discovery_interest", "Initial Interest"),
+    ("discovery_expectations", "Learning Expectations"),
+    ("discovery_connection", "Potential Research Connection")
+]
+
 REVIEW_QUESTIONS = [
     ("research_problem", "What problem is this paper trying to solve? "),
     ("why_it_matters", "Why does this problem matter? "),
@@ -49,6 +61,11 @@ def display_paper(paper):
     else:
         print("PDF File: Not Found")
     print()
+    print("Paper Discovery")
+    for field_key, field_label in DISCOVERY_FIELDS:
+        print(f"{field_label}: {paper.get(field_key, '')}")
+    print()
+    
     print("Research Notes")
     for field_key, field_label in RESEARCH_FIELDS:
         print(f"{field_label}: {paper.get(field_key, '')}")
@@ -229,7 +246,7 @@ def search_papers(papers):
         notes = paper.get("notes", "").lower()
         extracted_text = paper.get("extracted_text", "").lower()
         research_values = []
-        for field_key, field_label in RESEARCH_FIELDS:
+        for field_key, field_label in DISCOVERY_FIELDS + RESEARCH_FIELDS:
             research_values.append(paper.get(field_key, "").lower())
         search_fields = [
             title,
@@ -285,7 +302,7 @@ def edit_paper(papers):
 
     next_choice_number = 8
 
-    for field_key, field_label in RESEARCH_FIELDS:
+    for field_key, field_label in DISCOVERY_FIELDS + RESEARCH_FIELDS:
         editable_fields[str(next_choice_number)] = (field_key, field_label)
         next_choice_number = next_choice_number + 1
 
@@ -539,12 +556,20 @@ def review_paper(papers):
     paper = choose_paper(papers, "review")
     if paper is None:
         return
+        
     print(f"Reviewing: {paper['title']}")
-    print("Answer each question to review this paper.")
-    print("Press Enter to keep the current answer.")
-    total_questions = len(REVIEW_QUESTIONS)
 
-    for question_number, (field_key, question_text) in enumerate(REVIEW_QUESTIONS, start=1):
+    if paper["status"] == "to read":
+        questions = DISCOVERY_QUESTIONS
+        print("Paper Discovery")
+    else:
+        questions = REVIEW_QUESTIONS
+        print("Research Review")
+
+    print("Press Enter to keep the current answer.")
+    total_questions = len(questions)
+
+    for question_number, (field_key, question_text) in enumerate(questions, start=1):
         print(f"Question {question_number} of {total_questions}:")
         ask_review_question(paper, field_key, question_text)
     save_papers(papers)

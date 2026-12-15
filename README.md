@@ -44,7 +44,8 @@ Possible future AI features include:
 
 ## Current Features
 
-- Use **1. Add paper** to enter the title, author, year, tags, and reading status. Notes and PDF paths are optional. For any reading status, you can answer the eight research questions later with **11. Review paper**.
+- Use **1. Add paper** to enter the title, author, year, tags, and reading status. Notes and PDF paths are optional.
+- Choose **11. Review paper** for three discovery questions when a paper is marked `to read`. Papers marked `reading` or `read` get eight research questions. You can still view, search, and edit discovery answers after changing status.
 - Save papers to a JSON file
 - Load saved papers when the program starts
 - View the full paper library
@@ -218,7 +219,7 @@ Quick Add saves only the basic fields through `pdf_path`. This example also incl
 - Version 1.1: Research Review Wizard
 - Version 1.2: PDF attachment support
 - Version 1.3: PDF text extraction
-- Version 1.4: Research lifecycle (Quick Add available)
+- Version 1.4: Research lifecycle (Quick Add and Paper Discovery available)
 - Version 2.0: AI-assisted research companion
 
 ## Next Steps
