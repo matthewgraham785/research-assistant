@@ -138,7 +138,7 @@ The app resolves relative PDF paths from the folder containing `paper_library.py
 ### Open a PDF on Windows
 
 1. Place the PDF in `pdfs/`. Copying a file there does not create a library entry.
-2. Choose **1. Add paper** or **5. Edit paper** followed by **7. PDF Path**. Enter the path without surrounding quotes, even when it contains spaces, such as `pdfs/Test Paper.pdf`.
+2. Enter the path during **1. Add paper**, or use **5. Edit paper** and select **7. PDF Path**. You can type a relative path such as `pdfs/Test Paper.pdf` or paste the result of **Copy as path** from Windows File Explorer. Both options remove surrounding double quotes and preserve spaces in filenames.
 3. Choose **13. Open PDF** and select the paper. Windows opens the file in your default PDF reader.
 
 ## Data Shape

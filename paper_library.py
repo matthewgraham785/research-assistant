@@ -83,6 +83,9 @@ def confirm_action(message):
     answer = input(message).strip().lower()
     return answer == "yes"
 
+def clean_pdf_path(pdf_path):
+    return pdf_path.strip().strip('"')      
+
 def pdf_file_exists(pdf_path):
     if pdf_path == "":
         return False
@@ -129,7 +132,8 @@ def create_paper():
     new_tags = get_tags()
     new_status = get_status()
     new_notes = input("Enter notes:").strip()
-    new_pdf_path = input("Enter PDF file path, such as pdfs/example-paper.pdf, or press Enter to skip: ").strip()
+    new_pdf_path = input("Enter PDF file path, or press Enter to skip: ")
+    new_pdf_path = clean_pdf_path(new_pdf_path)
     new_research_problem = input("What research problem does this paper address?").strip()
     new_one_sentence_takeaway = input("What is the one sentence takeaway from this paper?").strip()
     new_why_it_matters = input("Why does this paper matter?").strip()
@@ -311,6 +315,8 @@ def edit_paper(papers):
             new_value = get_tags()
         elif field_key == "status":
             new_value = get_status()
+        elif field_key == "pdf_path":
+            new_value = clean_pdf_path(input("Enter new PDF path: "))
         else:
             new_value = input(f"Enter new {field_label}: ").strip()
 
