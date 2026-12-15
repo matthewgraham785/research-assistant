@@ -44,7 +44,7 @@ Possible future AI features include:
 
 ## Current Features
 
-- Add papers with title, author, publication year, tags, reading status, notes, PDF path, and research analysis fields
+- Use **1. Add paper** to enter the title, author, year, tags, and reading status. Notes and PDF paths are optional. For any reading status, you can answer the eight research questions later with **11. Review paper**.
 - Save papers to a JSON file
 - Load saved papers when the program starts
 - View the full paper library
@@ -152,7 +152,7 @@ Image-only scans may have no extractable text. The preview does not perform opti
 
 ## Data Shape
 
-Each saved paper uses a structure like this:
+Quick Add saves only the basic fields through `pdf_path`. This example also includes research fields added later through review or editing.
 
 ```json
 {
@@ -218,6 +218,7 @@ Each saved paper uses a structure like this:
 - Version 1.1: Research Review Wizard
 - Version 1.2: PDF attachment support
 - Version 1.3: PDF text extraction
+- Version 1.4: Research lifecycle (Quick Add available)
 - Version 2.0: AI-assisted research companion
 
 ## Next Steps

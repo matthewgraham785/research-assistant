@@ -132,17 +132,10 @@ def create_paper():
     new_publication_year = get_publication_year()
     new_tags = get_tags()
     new_status = get_status()
-    new_notes = input("Enter notes:").strip()
+    new_notes = input("Enter notes, or press Enter to skip: ").strip()
     new_pdf_path = input("Enter PDF file path, or press Enter to skip: ")
     new_pdf_path = clean_pdf_path(new_pdf_path)
-    new_research_problem = input("What research problem does this paper address?").strip()
-    new_one_sentence_takeaway = input("What is the one sentence takeaway from this paper?").strip()
-    new_why_it_matters = input("Why does this paper matter?").strip()
-    new_main_finding = input("What is the main finding of this paper?").strip()
-    new_questions = input("What questions did this paper make you ask?").strip()
-    new_ideas_sparked = input("What ideas did this paper spark?").strip()
-    new_connection_to_interests = input("How does this connect to your interests? ").strip()
-    new_future_research = input("What future research does this paper suggest? ").strip()
+    
 
     new_paper = {    
         "title": new_title,
@@ -152,14 +145,7 @@ def create_paper():
         "status": new_status,
         "notes": new_notes,
         "pdf_path": new_pdf_path,
-        "research_problem": new_research_problem,   
-        "one_sentence_takeaway": new_one_sentence_takeaway,
-        "why_it_matters": new_why_it_matters,
-        "main_finding": new_main_finding,
-        "questions": new_questions,
-        "ideas_sparked": new_ideas_sparked,
-        "connection_to_interests": new_connection_to_interests,
-        "future_research": new_future_research
+        
     }
 
     return new_paper
