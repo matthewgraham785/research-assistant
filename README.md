@@ -58,7 +58,8 @@ Possible future AI features include:
 - View organized details for one paper, including paper info and research notes
 - View the saved PDF path for a paper
 - Show whether a saved PDF path exists on the local computer
-- List papers with missing or invalid PDF paths
+- List papers with blank or missing PDF paths
+- Open a linked PDF in the default Windows reader
 - Display research notes from one shared research-field list
 - Pause after output-heavy actions so results are easier to read
 - Store a research problem for each paper
@@ -104,7 +105,7 @@ Possible future AI features include:
 python paper_library.py
 ```
 
-When running from VS Code, open the full project folder so the app can find `papers.json`.
+Run the command above from the project folder. The app loads and saves `papers.json` beside `paper_library.py` regardless of the launch folder.
 
 The app stores its saved paper library in:
 
@@ -134,7 +135,11 @@ pdfs/example-paper.pdf
 
 The app resolves relative PDF paths from the folder containing `paper_library.py`. Absolute paths still work. A "Found" result means the path points to a file. The app does not check its PDF contents yet.
 
-Keep running the app from the project folder because it still looks for `papers.json` in the terminal's working directory.
+### Open a PDF on Windows
+
+1. Place the PDF in `pdfs/`. Copying a file there does not create a library entry.
+2. Choose **1. Add paper** or **5. Edit paper** followed by **7. PDF Path**. Enter the path without surrounding quotes, even when it contains spaces, such as `pdfs/Test Paper.pdf`.
+3. Choose **13. Open PDF** and select the paper. Windows opens the file in your default PDF reader.
 
 ## Data Shape
 

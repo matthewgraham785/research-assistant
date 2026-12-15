@@ -197,12 +197,12 @@ def get_paper_tags(paper):
 
 # Storage functions
 def save_papers(papers):
-    with open('papers.json', 'w') as file:
+    with open(os.path.join(PROJECT_DIR, 'papers.json'), 'w') as file:
         json.dump(papers, file, indent=4)   
 
 def load_papers():
     try:
-        with open('papers.json', 'r') as file:
+        with open(os.path.join(PROJECT_DIR, 'papers.json'), 'r') as file:
             return json.load(file)
     except FileNotFoundError:
         return []  
@@ -336,7 +336,8 @@ def show_menu():
     print("10. Filter by year")
     print("11. Review paper")
     print("12. List missing PDFs")
-    print("13. Exit") 
+    print("13. Open PDF")
+    print("14. Exit") 
 
 def pause_before_menu():
     input("Press Enter to return to the menu...")         
@@ -445,6 +446,34 @@ def ask_review_question(paper, field_key, question_text):
     if answer != "":
         paper[field_key] = answer
 
+def open_pdf(papers):
+    paper = choose_paper(papers, "open a PDF for")
+
+    if paper is None:
+        return
+
+    pdf_path = paper.get("pdf_path", "")
+
+    if not pdf_path:
+        print("No PDF is attached to this paper.")
+        return
+
+    if not pdf_path.lower().endswith(".pdf"):
+        print("The selected file must be a PDF.")
+        return
+
+    if not pdf_file_exists(pdf_path):
+        print("PDF file not found.")
+        return
+
+    full_path = os.path.join(PROJECT_DIR, pdf_path)
+
+    try:
+        os.startfile(full_path)
+        print("Opening PDF...")
+    except OSError as error:
+        print(f"Unable to open PDF: {error}")        
+
 def list_missing_pdfs(papers):
     if len(papers) == 0:
         print("Your library is empty.")
@@ -526,6 +555,9 @@ while True:
         list_missing_pdfs(papers)
         pause_before_menu()
     elif choice == "13":
+        open_pdf(papers)
+        pause_before_menu()
+    elif choice == "14":
         print("Goodbye!")
         break
 
