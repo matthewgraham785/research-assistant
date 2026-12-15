@@ -132,6 +132,10 @@ When adding or editing a paper, a project-relative PDF path such as this is reco
 pdfs/example-paper.pdf
 ```
 
+The app resolves relative PDF paths from the folder containing `paper_library.py`. Absolute paths still work. A "Found" result means the path points to a file. The app does not check its PDF contents yet.
+
+Keep running the app from the project folder because it still looks for `papers.json` in the terminal's working directory.
+
 ## Data Shape
 
 Each saved paper uses a structure like this:
@@ -182,7 +186,7 @@ Each saved paper uses a structure like this:
 - Comparing saved paper data to user input
 - Adding new fields to dictionaries
 - Adding a first PDF attachment field
-- Checking local file paths with `os.path.exists()`
+- Resolving relative paths with `os.path.join()` and checking files with `os.path.isfile()`
 - Filtering records based on file path checks
 - Displaying optional saved data with `.get()`
 - Refactoring with helper functions

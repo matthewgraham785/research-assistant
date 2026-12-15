@@ -1,6 +1,8 @@
 import json
 import os
 
+PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
+
 REVIEW_QUESTIONS = [
     ("research_problem", "What problem is this paper trying to solve? "),
     ("why_it_matters", "Why does this problem matter? "),
@@ -84,7 +86,11 @@ def confirm_action(message):
 def pdf_file_exists(pdf_path):
     if pdf_path == "":
         return False
-    return os.path.exists(pdf_path)
+
+    if not os.path.isabs(pdf_path):
+        pdf_path = os.path.join(PROJECT_DIR, pdf_path)
+
+    return os.path.isfile(pdf_path)
 
 def display_library(papers):
     paper = choose_paper(papers, "view")
