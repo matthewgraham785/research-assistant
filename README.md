@@ -64,7 +64,7 @@ Possible future AI features include:
 - Store a one sentence takeaway for each paper
 - Store why each paper matters
 - Cancel adding a paper before saving it
-- Search papers by title, author, tags, notes, or research analysis fields
+- Search titles, authors, tags, notes, research analysis, and saved PDF text with **3. Search papers**. Use option 14 to extract and save the text first.
 - Search research analysis fields using the shared research-field list
 - Review a paper through a guided research-question workflow
 - Show progress through the review wizard questions
@@ -222,6 +222,6 @@ Each saved paper uses a structure like this:
 
 ## Next Steps
 
-- Search saved PDF text and identify matches from papers and personal notes
+- Show whether a search matched PDF text or personal notes
 - Add a date-added field
 - Continue improving the research review workflow

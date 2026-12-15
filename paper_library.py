@@ -241,6 +241,7 @@ def search_papers(papers):
         tags = get_paper_tags(paper)
         tag_text = ", ".join(tags).lower()
         notes = paper.get("notes", "").lower()
+        extracted_text = paper.get("extracted_text", "").lower()
         research_values = []
         for field_key, field_label in RESEARCH_FIELDS:
             research_values.append(paper.get(field_key, "").lower())
@@ -249,6 +250,7 @@ def search_papers(papers):
             author,
             tag_text,
             notes,
+            extracted_text,
         ]
         search_fields = search_fields + research_values
 
