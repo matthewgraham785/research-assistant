@@ -104,7 +104,15 @@ Backups include notes, journal entries, saved PDF text, and PDF paths. Keep sepa
 2. Check the filename and paper count. The app rejects unreadable files and invalid records before asking for confirmation.
 3. Type `yes` to **replace the entire library**, not merge it. A backup with zero papers will empty the library. Any other answer cancels.
 
-The app backs up the current library before replacing it. After a successful restore, press Enter and choose **2. View library** to check the result. Choose **16. Exit** to quit.
+The app backs up the current library before replacing it. After a successful restore, press Enter and choose **2. View library** to check the result. Choose **17. Exit** to quit.
+
+### Export for ChatGPT
+
+1. Choose **16. Export for ChatGPT**. Enter one paper number, several separated by commas (for example, `3, 1, 5`), or `all`. Press Enter without a selection to cancel.
+2. Open the timestamped Markdown file in `exports/`. Papers appear in selection order, with duplicates removed. In VS Code, press **Ctrl+Shift+V** to preview it.
+3. Review the file for private material before sharing it. To discuss your analysis, attach the file to a ChatGPT conversation yourself. No API key is needed, and the app uploads nothing.
+
+Each paper includes its title, author, publication year, reading status, tags, discovery responses, reading journal, research answers, and personal notes. The export skips unanswered questions and excludes PDF files, paths, and extracted PDF text. Git ignores `exports/` by default.
 
 ## How To Run
 
@@ -234,6 +242,7 @@ Quick Add saves only the basic fields through `pdf_path`. This example also incl
 - Version 1.3: PDF text extraction
 - Version 1.4: Research lifecycle (Quick Add, Paper Discovery, Active Reading Journal, and final review)
 - Version 1.5: Data reliability, automatic backups, and restoration
+- Version 1.6: Export selected papers and research notes to Markdown for ChatGPT
 - Version 2.0: AI-assisted research companion
 
 ## Next Steps

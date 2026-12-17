@@ -130,6 +130,45 @@ def choose_paper(papers, action_description):
         print("Please enter a number.")
         return None
 
+def choose_papers_for_export(papers):
+    if not papers:
+        print("Your library is empty.")
+        return []
+
+    display_paper_list(papers)
+
+    choice_text = input(
+        "Enter paper numbers separated by commas, 'all', or press Enter to cancel: "
+    ).strip().lower()
+
+    if not choice_text:
+        return []
+
+    if choice_text == "all":
+        return papers.copy()
+
+    selected_papers = []
+    selected_indexes = set()
+
+    for choice in choice_text.split(","):
+        choice = choice.strip()
+
+        try:
+            index = int(choice) - 1
+        except ValueError:
+            print("Please enter valid paper numbers.")
+            return []
+
+        if index < 0 or index >= len(papers):
+            print("That paper number does not exist.")
+            return []
+
+        if index not in selected_indexes:
+            selected_papers.append(papers[index])
+            selected_indexes.add(index)
+
+    return selected_papers    
+
 def confirm_action(message):
     answer = input(message).strip().lower()
     return answer == "yes"
@@ -237,6 +276,109 @@ def get_paper_tags(paper):
     return tags
 
 # Storage functions
+
+def format_paper_for_export(paper):
+    tags = get_paper_tags(paper)
+
+    lines = [
+        f"## {paper['title']}",
+        "",
+        f"- **Author:** {paper['author']}",
+        f"- **Publication Year:** {paper['publication_year']}",
+        f"- **Reading Status:** {paper['status']}",
+        f"- **Tags:** {', '.join(tags)}",
+        ""
+    ]
+
+    lines.append("### Paper Discovery")
+    lines.append("")
+
+    for field_key, field_label in DISCOVERY_FIELDS:
+        answer = paper.get(field_key, "")
+
+        if answer:
+            lines.append(f"- **{field_label}:** {answer}")
+
+    journal = paper.get("reading_journal", [])
+
+    if journal:
+        lines.append("")
+        lines.append("### Reading Journal")
+
+        for number, entry in enumerate(journal, start=1):
+            timestamp = entry.get("timestamp", "Unknown")
+
+            lines.append("")
+            lines.append(f"#### Entry {number} - {timestamp.replace('T', ' ')}")
+            lines.append("")
+
+            for field_key, question_text in READING_QUESTIONS:
+                answer = entry.get(field_key, "")
+
+                if answer:
+                    label = field_key.replace("_", " ").title()
+                    lines.append(f"- **{label}:** {answer}")
+
+    lines.append("")
+    lines.append("### Research Notes")
+    lines.append("")
+
+    for field_key, field_label in RESEARCH_FIELDS:
+        answer = paper.get(field_key, "")
+
+        if answer:
+            lines.append(f"- **{field_label}:** {answer}")
+
+    notes = paper.get("notes", "")
+
+    if notes:
+        lines.append(f"- **Personal Notes:** {notes}")
+
+    lines.append("")
+
+    return "\n".join(lines)
+
+def export_for_chatgpt(papers):
+    selected_papers = choose_papers_for_export(papers)
+
+    if not selected_papers:
+        return
+
+    export_dir = os.path.join(PROJECT_DIR, "exports")
+
+    timestamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+    filename = f"research-{timestamp}.md"
+    export_path = os.path.join(export_dir, filename)
+    temp_path = export_path + ".tmp"
+    temp_created = False
+
+    try:
+        os.makedirs(export_dir, exist_ok=True)
+
+        with open(temp_path, "x", encoding="utf-8") as file:
+            temp_created = True
+            file.write("# Research Workspace Export\n\n")
+            file.write(f"Total papers: {len(selected_papers)}\n\n")
+
+            for paper in selected_papers:
+                file.write(format_paper_for_export(paper))
+                file.write("\n---\n\n")
+
+        os.rename(temp_path, export_path)
+
+    except OSError as error:
+        print(f"Export failed: {error}")
+
+        if temp_created:
+            try:
+                os.remove(temp_path)
+            except OSError:
+                print("Unable to remove the temporary export file.")
+
+        return
+
+    print(f"Successfully exported {len(selected_papers)} papers.")
+    print(f"Saved to: {export_path}")
 
 def backup_library():
     library_path = os.path.join(PROJECT_DIR, "papers.json")
@@ -584,7 +726,8 @@ def show_menu():
     print("13. Open PDF")
     print("14. Preview PDF text")
     print("15. Restore backup")
-    print("16. Exit") 
+    print("16. Export for ChatGPT")
+    print("17. Exit") 
 
 def pause_before_menu():
     input("Press Enter to return to the menu...")         
@@ -893,6 +1036,9 @@ while True:
         restore_backup(papers)
         pause_before_menu()
     elif choice == "16":
+        export_for_chatgpt(papers)
+        pause_before_menu()
+    elif choice == "17":
         print("Goodbye!")
         break
 

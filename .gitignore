@@ -6,6 +6,7 @@ LEARNING_LOG.md
 papers.json
 papers.json.tmp
 backups/
+exports/
 
 # Python cache files
 __pycache__/
