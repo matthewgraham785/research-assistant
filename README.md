@@ -6,7 +6,7 @@ A beginner-friendly Python project for building a command-line research workspac
 
 This project is part of my journey learning Python and preparing for graduate study in Human-Centered Artificial Intelligence.
 
-The project began as a paper library manager. The long-term goal is to grow it into a research workspace that helps me organize papers, write my own analysis, notice patterns in my thinking, and eventually use AI as a support tool.
+The project began as a paper library manager. It now helps me organize papers, write my own analysis, and revisit questions across reading sessions. I can choose what to share with ChatGPT using a Markdown export. Direct AI integration is not planned.
 
 The guiding principle is: think first, let AI assist second.
 
@@ -14,7 +14,7 @@ The guiding principle is: think first, let AI assist second.
 
 ### Phase 1: Research Workspace
 
-The next major direction is to turn each paper entry into a research notebook entry. Future paper records should be able to store my own analysis, such as:
+Each paper has space for my own analysis:
 
 - Research problem
 - Why it matters
@@ -29,20 +29,13 @@ The next major direction is to turn each paper entry into a research notebook en
 
 The app links papers to local PDFs, checks file paths, and lets you preview and save extracted text separately from your notes.
 
-### Phase 3: AI Research Assistant
+### Phase 3: Windows Desktop Workspace
 
-After the research workspace and PDF features are working, AI features can help organize and deepen my own thinking.
-
-Possible future AI features include:
-
-- Paper summaries
-- Study question generation
-- Finding recurring themes across papers
-- Comparing papers
-- Semantic search
-- Identifying recurring research questions in my notes
+Use real papers to refine the workflow, then build and test a graphical interface with a searchable paper list and forms for reading notes. Reuse the existing Python logic and local files. Once the interface works, package the app so it launches on Windows with a double-click.
 
 ## Current Features
+
+New papers automatically record the local date they were added (`YYYY-MM-DD`). Paper details and Markdown exports show this separately from the publication year. Older records without a date show `Unknown`.
 
 - Use **1. Add paper** to enter the title, author, year, tags, and reading status. Notes and PDF paths are optional.
 - Choose **11. Review paper** for three discovery questions (`to read`), a new Active Reading Journal entry (`reading`), or eight final review questions (`read`).
@@ -112,7 +105,7 @@ The app backs up the current library before replacing it. After a successful res
 2. Open the timestamped Markdown file in `exports/`. Papers appear in selection order, with duplicates removed. In VS Code, press **Ctrl+Shift+V** to preview it.
 3. Review the file for private material before sharing it. To discuss your analysis, attach the file to a ChatGPT conversation yourself. No API key is needed, and the app uploads nothing.
 
-Each paper includes its title, author, publication year, reading status, tags, discovery responses, reading journal, research answers, and personal notes. The export skips unanswered questions and excludes PDF files, paths, and extracted PDF text. Git ignores `exports/` by default.
+Each paper includes its title, author, publication year, date added, reading status, tags, discovery responses, reading journal, research answers, and personal notes. The export skips unanswered questions and excludes PDF files, paths, and extracted PDF text. Git ignores `exports/` by default.
 
 ## How To Run
 
@@ -181,6 +174,7 @@ Quick Add saves only the basic fields through `pdf_path`. This example also incl
   "title": "Example Paper",
   "author": "Author Name",
   "publication_year": 2026,
+  "date_added": "2026-12-17",
   "tags": ["hci", "ai", "research"],
   "status": "reading",
   "notes": "My notes about the paper",
@@ -243,10 +237,10 @@ Quick Add saves only the basic fields through `pdf_path`. This example also incl
 - Version 1.4: Research lifecycle (Quick Add, Paper Discovery, Active Reading Journal, and final review)
 - Version 1.5: Data reliability, automatic backups, and restoration
 - Version 1.6: Export selected papers and research notes to Markdown for ChatGPT
-- Version 2.0: AI-assisted research companion
+- Version 1.7 (in progress): Track when papers were added and improve the research workflow
+- Version 1.8 (planned): Separate reusable logic from terminal prompts, then build and test the GUI
+- Version 2.0 (planned): Package the tested GUI as a Windows desktop application
 
 ## Next Steps
 
-- Show whether a search matched PDF text or personal notes
-- Add a date-added field
-- Continue improving the research review workflow
+Try the app with real papers to prioritize DOI and source links, duplicate detection, search match context, and a reading dashboard.

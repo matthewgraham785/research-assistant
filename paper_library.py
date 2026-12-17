@@ -83,6 +83,7 @@ def display_paper(paper):
     print(f"Title: {paper['title']}")
     print(f"Author: {paper['author']}")
     print(f"Publication Year: {paper['publication_year']}")
+    print(f"Date Added: {paper.get('date_added', 'Unknown')}")
     print(f"Tags: {', '.join(tags)}")
     print(f"Status: {paper['status']} - {status_message}")
     print(f"Reading Message: {status_message}")
@@ -230,6 +231,7 @@ def create_paper():
         "title": new_title,
         "author": new_author,
         "publication_year": new_publication_year,
+        "date_added": datetime.now().date().isoformat(),
         "tags": new_tags,
         "status": new_status,
         "notes": new_notes,
@@ -285,6 +287,7 @@ def format_paper_for_export(paper):
         "",
         f"- **Author:** {paper['author']}",
         f"- **Publication Year:** {paper['publication_year']}",
+        f"- **Date Added:** {paper.get('date_added', 'Unknown')}",
         f"- **Reading Status:** {paper['status']}",
         f"- **Tags:** {', '.join(tags)}",
         ""
@@ -444,7 +447,7 @@ def choose_backup():
     return None
 
 def validate_optional_fields(paper):
-    text_fields = ["notes", "pdf_path", "extracted_text"]
+    text_fields = ["notes", "pdf_path", "extracted_text", "date_added"]
 
     for field_key, field_label in DISCOVERY_FIELDS + RESEARCH_FIELDS:
         text_fields.append(field_key)
