@@ -94,6 +94,9 @@ Possible future AI features include:
 - Support multiple tags per paper
 - Upgrade older tag records at startup. Migration saves the library once if any records change and skips saving otherwise.
 - Save changes to `papers.json.tmp` before replacing `papers.json`. If writing or replacing fails, the previous library stays intact. The next successful save overwrites any leftover temporary file.
+- Before replacing an existing library, save a timestamped copy of the previous `papers.json` in `backups/`. If copying fails, the original stays in place. The first save has no previous version to copy.
+
+Backups include notes, journal entries, saved PDF text, and PDF paths. Keep separate copies of the PDF files themselves. Git ignores `backups/`, and the app currently keeps all copies.
 
 ## How To Run
 

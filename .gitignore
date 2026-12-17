@@ -5,6 +5,7 @@ LEARNING_LOG.md
 # Local research data
 papers.json
 papers.json.tmp
+backups/
 
 # Python cache files
 __pycache__/

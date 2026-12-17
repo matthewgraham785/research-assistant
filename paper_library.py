@@ -1,5 +1,6 @@
 import json
 import os
+import shutil
 from datetime import datetime
 from pypdf import PdfReader
 
@@ -236,6 +237,22 @@ def get_paper_tags(paper):
     return tags
 
 # Storage functions
+
+def backup_library():
+    library_path = os.path.join(PROJECT_DIR, "papers.json")
+
+    if not os.path.isfile(library_path):
+        return
+
+    backup_dir = os.path.join(PROJECT_DIR, "backups")
+    os.makedirs(backup_dir, exist_ok=True)
+
+    timestamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+    backup_name = f"papers-{timestamp}.json"
+    backup_path = os.path.join(backup_dir, backup_name)
+
+    shutil.copy2(library_path, backup_path)
+
 def save_papers(papers):
     library_path = os.path.join(PROJECT_DIR, "papers.json")
     temp_path = os.path.join(PROJECT_DIR, "papers.json.tmp")
@@ -243,7 +260,8 @@ def save_papers(papers):
     with open(temp_path, "w") as file:
         json.dump(papers, file, indent=4)
 
-    os.replace(temp_path, library_path)  
+    backup_library()
+    os.replace(temp_path, library_path) 
 
 def load_papers():
     try:
