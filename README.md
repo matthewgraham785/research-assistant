@@ -98,6 +98,14 @@ Possible future AI features include:
 
 Backups include notes, journal entries, saved PDF text, and PDF paths. Keep separate copies of the PDF files themselves. Git ignores `backups/`, and the app currently keeps all copies.
 
+### Restore a backup
+
+1. Choose **15. Restore backup** and select a numbered file, newest first. Press Enter without a number to cancel.
+2. Check the filename and paper count. The app rejects unreadable files and invalid records before asking for confirmation.
+3. Type `yes` to **replace the entire library**, not merge it. A backup with zero papers will empty the library. Any other answer cancels.
+
+The app backs up the current library before replacing it. After a successful restore, press Enter and choose **2. View library** to check the result. Choose **16. Exit** to quit.
+
 ## How To Run
 
 Install `pypdf` once using the same Python environment you use to run the app.
@@ -225,7 +233,7 @@ Quick Add saves only the basic fields through `pdf_path`. This example also incl
 - Version 1.2: PDF attachment support
 - Version 1.3: PDF text extraction
 - Version 1.4: Research lifecycle (Quick Add, Paper Discovery, Active Reading Journal, and final review)
-- Version 1.5: Data reliability and backups (in progress)
+- Version 1.5: Data reliability, automatic backups, and restoration
 - Version 2.0: AI-assisted research companion
 
 ## Next Steps

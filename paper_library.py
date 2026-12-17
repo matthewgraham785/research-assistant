@@ -253,6 +253,170 @@ def backup_library():
 
     shutil.copy2(library_path, backup_path)
 
+def get_available_backups():
+    backup_dir = os.path.join(PROJECT_DIR, "backups")
+
+    if not os.path.isdir(backup_dir):
+        return []
+
+    backups = []
+
+    for filename in os.listdir(backup_dir):
+        if filename.startswith("papers-") and filename.endswith(".json"):
+            backup_path = os.path.join(backup_dir, filename)
+
+            if os.path.isfile(backup_path):
+                backups.append(filename)
+
+    backups.sort(reverse=True)
+
+    return backups
+
+def choose_backup():
+    backups = get_available_backups()
+
+    if not backups:
+        print("No backups available.")
+        return None
+
+    print("Available Backups:")
+
+    for index, filename in enumerate(backups, start=1):
+        print(f"{index}. {filename}")
+
+    choice = input("Select a backup, or press Enter to cancel: ").strip()
+
+    if not choice:
+        return None
+
+    try:
+        index = int(choice) - 1
+    except ValueError:
+        print("Please enter a valid number.")
+        return None
+
+    if 0 <= index < len(backups):
+        return backups[index]
+
+    print("Invalid backup number.")
+    return None
+
+def validate_optional_fields(paper):
+    text_fields = ["notes", "pdf_path", "extracted_text"]
+
+    for field_key, field_label in DISCOVERY_FIELDS + RESEARCH_FIELDS:
+        text_fields.append(field_key)
+
+    for field in text_fields:
+        if field in paper and not isinstance(paper[field], str):
+            return False
+
+    return True
+
+def validate_reading_journal(paper):
+    journal = paper.get("reading_journal", [])
+
+    if not isinstance(journal, list):
+        return False
+
+    for entry in journal:
+        if not isinstance(entry, dict):
+            return False
+
+        if not isinstance(entry.get("timestamp"), str):
+            return False
+
+        for field_key, question_text in READING_QUESTIONS:
+            if field_key in entry and not isinstance(entry[field_key], str):
+                return False
+
+    return True
+
+def validate_tags(paper):
+    for field in ("tags", "tag"):
+        if field not in paper:
+            continue
+
+        tags = paper[field]
+
+        if field == "tag" and isinstance(tags, str):
+            continue
+
+        if not isinstance(tags, list):
+            return False
+
+        for tag in tags:
+            if not isinstance(tag, str):
+                return False
+
+    return True
+
+def validate_backup(papers):
+    if not isinstance(papers, list):
+        return False
+
+    for paper in papers:
+        if not isinstance(paper, dict):
+            return False
+
+        if not isinstance(paper.get("title"), str):
+            return False
+
+        if not isinstance(paper.get("author"), str):
+            return False
+
+        if type(paper.get("publication_year")) is not int:
+            return False
+
+        if paper.get("status") not in ["read", "reading", "to read"]:
+            return False
+
+        if not validate_optional_fields(paper):
+            return False
+
+        if not validate_reading_journal(paper):
+            return False
+
+        if not validate_tags(paper):
+            return False
+
+    return True
+
+def restore_backup(papers):
+    filename = choose_backup()
+
+    if filename is None:
+        return
+
+    backup_path = os.path.join(PROJECT_DIR, "backups", filename)
+
+    try:
+        with open(backup_path, "r") as file:
+            restored_papers = json.load(file)
+    except (OSError, ValueError):
+        print("Unable to read the backup file.")
+        return
+
+    if not validate_backup(restored_papers):
+        print("Invalid backup. Your library was not changed.")
+        return
+
+    print(f"Selected backup: {filename}")
+    print(f"Papers in backup: {len(restored_papers)}")
+
+    if not confirm_action("Replace your current library with this backup? (yes/no): "):
+        print("Restoration canceled.")
+        return
+
+    try:
+        save_papers(restored_papers)
+    except (OSError, ValueError):
+        print("Restoration failed. Your library was not changed.")
+        return
+
+    papers[:] = restored_papers
+    print("Library restored successfully!")
+
 def save_papers(papers):
     library_path = os.path.join(PROJECT_DIR, "papers.json")
     temp_path = os.path.join(PROJECT_DIR, "papers.json.tmp")
@@ -419,7 +583,8 @@ def show_menu():
     print("12. List missing PDFs")
     print("13. Open PDF")
     print("14. Preview PDF text")
-    print("15. Exit") 
+    print("15. Restore backup")
+    print("16. Exit") 
 
 def pause_before_menu():
     input("Press Enter to return to the menu...")         
@@ -725,6 +890,9 @@ while True:
         preview_pdf_text(papers)
         pause_before_menu()
     elif choice == "15":
+        restore_backup(papers)
+        pause_before_menu()
+    elif choice == "16":
         print("Goodbye!")
         break
 
