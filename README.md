@@ -92,7 +92,7 @@ Possible future AI features include:
 - Show basic library stats
 - Validate publication year and reading status input
 - Support multiple tags per paper
-- Migrate older single-tag paper data to the newer multiple-tags format
+- Upgrade older tag records at startup. Migration saves the library once if any records change and skips saving otherwise.
 
 ## How To Run
 
@@ -221,6 +221,7 @@ Quick Add saves only the basic fields through `pdf_path`. This example also incl
 - Version 1.2: PDF attachment support
 - Version 1.3: PDF text extraction
 - Version 1.4: Research lifecycle (Quick Add, Paper Discovery, Active Reading Journal, and final review)
+- Version 1.5: Data reliability and backups (in progress)
 - Version 2.0: AI-assisted research companion
 
 ## Next Steps

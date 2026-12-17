@@ -248,6 +248,8 @@ def load_papers():
         return []  
     
 def migrate_paper_tags(papers):
+    changes_made = False
+
     for paper in papers:
         if "tags" not in paper:
             old_tag = paper.get("tag", "")
@@ -259,10 +261,14 @@ def migrate_paper_tags(papers):
             else:
                 paper["tags"] = [old_tag]
 
+            changes_made = True
+
         if "tag" in paper:
             del paper["tag"]
+            changes_made = True
 
-    save_papers(papers)
+    if changes_made:
+        save_papers(papers)
            
 
 def search_papers(papers):
