@@ -237,8 +237,13 @@ def get_paper_tags(paper):
 
 # Storage functions
 def save_papers(papers):
-    with open(os.path.join(PROJECT_DIR, 'papers.json'), 'w') as file:
-        json.dump(papers, file, indent=4)   
+    library_path = os.path.join(PROJECT_DIR, "papers.json")
+    temp_path = os.path.join(PROJECT_DIR, "papers.json.tmp")
+
+    with open(temp_path, "w") as file:
+        json.dump(papers, file, indent=4)
+
+    os.replace(temp_path, library_path)  
 
 def load_papers():
     try:

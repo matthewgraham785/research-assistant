@@ -93,6 +93,7 @@ Possible future AI features include:
 - Validate publication year and reading status input
 - Support multiple tags per paper
 - Upgrade older tag records at startup. Migration saves the library once if any records change and skips saving otherwise.
+- Save changes to `papers.json.tmp` before replacing `papers.json`. If writing or replacing fails, the previous library stays intact. The next successful save overwrites any leftover temporary file.
 
 ## How To Run
 
