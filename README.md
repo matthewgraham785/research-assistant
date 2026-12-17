@@ -37,7 +37,18 @@ Use real papers to refine the workflow, then build and test a graphical interfac
 
 New papers automatically record the local date they were added (`YYYY-MM-DD`). Paper details and Markdown exports show this separately from the publication year. Older records without a date show `Unknown`.
 
-- Use **1. Add paper** to enter the title, author, year, tags, and reading status. Notes and PDF paths are optional.
+### DOI and source URL
+
+Both fields are optional. Enter them when adding a paper, or use **5. Edit paper** and choose **8. DOI** or **9. Source URL**. Press Enter at the value prompt to leave a field blank or clear its current value.
+
+- **DOI:** The app stores `DOI: 10.1234/Example` and `https://doi.org/10.1234/Example` as `10.1234/example`. It also accepts HTTP and older `dx.doi.org` links. This standardizes the text without checking whether the DOI exists.
+- **Source URL:** Paste the page where you found the paper. The app trims surrounding spaces and preserves capitalization.
+
+Paper details and Markdown exports show `Not provided` for blank or missing values. Older backups still work. When present, both fields must be strings.
+
+### Library workflow
+
+- Use **1. Add paper** to enter the title, author, year, tags, and reading status. Notes, PDF paths, DOIs, and source URLs are optional.
 - Choose **11. Review paper** for three discovery questions (`to read`), a new Active Reading Journal entry (`reading`), or eight final review questions (`read`).
 - Each reading session adds a dated entry. Skip any prompt with Enter. Skipping all six leaves the journal unchanged. Use **2. View library** to revisit entries even after finishing the paper.
 - Save papers to a JSON file
@@ -105,7 +116,7 @@ The app backs up the current library before replacing it. After a successful res
 2. Open the timestamped Markdown file in `exports/`. Papers appear in selection order, with duplicates removed. In VS Code, press **Ctrl+Shift+V** to preview it.
 3. Review the file for private material before sharing it. To discuss your analysis, attach the file to a ChatGPT conversation yourself. No API key is needed, and the app uploads nothing.
 
-Each paper includes its title, author, publication year, date added, reading status, tags, discovery responses, reading journal, research answers, and personal notes. The export skips unanswered questions and excludes PDF files, paths, and extracted PDF text. Git ignores `exports/` by default.
+Each paper includes its title, author, publication year, date added, DOI, source URL, reading status, tags, discovery responses, reading journal, research answers, and personal notes. The export skips unanswered questions and excludes PDF files, paths, and extracted PDF text. Git ignores `exports/` by default.
 
 ## How To Run
 
@@ -175,6 +186,8 @@ Quick Add saves only the basic fields through `pdf_path`. This example also incl
   "author": "Author Name",
   "publication_year": 2026,
   "date_added": "2026-12-17",
+  "doi": "10.1234/example",
+  "source_url": "https://example.org/Article",
   "tags": ["hci", "ai", "research"],
   "status": "reading",
   "notes": "My notes about the paper",
@@ -237,10 +250,10 @@ Quick Add saves only the basic fields through `pdf_path`. This example also incl
 - Version 1.4: Research lifecycle (Quick Add, Paper Discovery, Active Reading Journal, and final review)
 - Version 1.5: Data reliability, automatic backups, and restoration
 - Version 1.6: Export selected papers and research notes to Markdown for ChatGPT
-- Version 1.7 (in progress): Track when papers were added and improve the research workflow
+- Version 1.7 (in progress): Track dates added, DOIs, and source URLs
 - Version 1.8 (planned): Separate reusable logic from terminal prompts, then build and test the GUI
 - Version 2.0 (planned): Package the tested GUI as a Windows desktop application
 
 ## Next Steps
 
-Try the app with real papers to prioritize DOI and source links, duplicate detection, search match context, and a reading dashboard.
+Add duplicate detection, then use real papers to prioritize search match context and a reading dashboard.

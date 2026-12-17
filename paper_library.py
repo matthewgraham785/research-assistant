@@ -84,6 +84,8 @@ def display_paper(paper):
     print(f"Author: {paper['author']}")
     print(f"Publication Year: {paper['publication_year']}")
     print(f"Date Added: {paper.get('date_added', 'Unknown')}")
+    print(f"DOI: {paper.get('doi') or 'Not provided'}")
+    print(f"Source URL: {paper.get('source_url') or 'Not provided'}")
     print(f"Tags: {', '.join(tags)}")
     print(f"Status: {paper['status']} - {status_message}")
     print(f"Reading Message: {status_message}")
@@ -174,6 +176,24 @@ def confirm_action(message):
     answer = input(message).strip().lower()
     return answer == "yes"
 
+def normalize_doi(doi):
+    doi = doi.strip().lower()
+
+    prefixes = (
+        "https://doi.org/",
+        "http://doi.org/",
+        "https://dx.doi.org/",
+        "http://dx.doi.org/",
+        "doi:"
+    )
+
+    for prefix in prefixes:
+        if doi.startswith(prefix):
+            doi = doi.removeprefix(prefix)
+            break
+
+    return doi.strip()
+
 def clean_pdf_path(pdf_path):
     return pdf_path.strip().strip('"')      
 
@@ -225,6 +245,8 @@ def create_paper():
     new_notes = input("Enter notes, or press Enter to skip: ").strip()
     new_pdf_path = input("Enter PDF file path, or press Enter to skip: ")
     new_pdf_path = clean_pdf_path(new_pdf_path)
+    new_doi = normalize_doi(input("Enter DOI, or press Enter to skip: "))
+    new_source_url = input("Enter source URL, or press Enter to skip: ").strip()
     
 
     new_paper = {    
@@ -236,7 +258,8 @@ def create_paper():
         "status": new_status,
         "notes": new_notes,
         "pdf_path": new_pdf_path,
-        
+        "doi": new_doi,
+        "source_url": new_source_url
     }
 
     return new_paper
@@ -288,6 +311,8 @@ def format_paper_for_export(paper):
         f"- **Author:** {paper['author']}",
         f"- **Publication Year:** {paper['publication_year']}",
         f"- **Date Added:** {paper.get('date_added', 'Unknown')}",
+        f"- **DOI:** {paper.get('doi') or 'Not provided'}",
+        f"- **Source URL:** {paper.get('source_url') or 'Not provided'}",
         f"- **Reading Status:** {paper['status']}",
         f"- **Tags:** {', '.join(tags)}",
         ""
@@ -447,7 +472,14 @@ def choose_backup():
     return None
 
 def validate_optional_fields(paper):
-    text_fields = ["notes", "pdf_path", "extracted_text", "date_added"]
+    text_fields = [
+        "notes",
+        "pdf_path",
+        "extracted_text",
+        "date_added",
+        "doi",
+        "source_url"
+    ]
 
     for field_key, field_label in DISCOVERY_FIELDS + RESEARCH_FIELDS:
         text_fields.append(field_key)
@@ -672,10 +704,12 @@ def edit_paper(papers):
         "4": ("tags", "Tags"),
         "5": ("status", "Status"),
         "6": ("notes", "Notes"),
-        "7": ("pdf_path", "PDF Path")
+        "7": ("pdf_path", "PDF Path"),
+        "8": ("doi", "DOI"),
+        "9": ("source_url", "Source URL")
     }
 
-    next_choice_number = 8
+    next_choice_number = len(editable_fields) + 1
 
     for field_key, field_label in DISCOVERY_FIELDS + RESEARCH_FIELDS:
         editable_fields[str(next_choice_number)] = (field_key, field_label)
@@ -698,6 +732,8 @@ def edit_paper(papers):
             new_value = get_status()
         elif field_key == "pdf_path":
             new_value = clean_pdf_path(input("Enter new PDF path: "))
+        elif field_key == "doi":
+            new_value = normalize_doi(input("Enter new DOI: "))    
         else:
             new_value = input(f"Enter new {field_label}: ").strip()
         if field_key == "pdf_path" and new_value != paper.get("pdf_path", ""):
