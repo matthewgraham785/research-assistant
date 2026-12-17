@@ -1,8 +1,18 @@
 import json
 import os
+from datetime import datetime
 from pypdf import PdfReader
 
 PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
+
+READING_QUESTIONS = [
+    ("reading_progress", "What page or section are you on? "),
+    ("learned", "What have you learned so far? "),
+    ("questions", "What questions have come up? "),
+    ("investigate", "What concepts need further investigation? "),
+    ("important_passages", "Any important passages or references? "),
+    ("next_steps", "Where should you resume reading? ")
+]
 
 DISCOVERY_QUESTIONS = [
     ("discovery_interest", "Why are you interested in this paper? "),
@@ -42,6 +52,28 @@ def display_paper_list(papers):
     for index, paper in enumerate(papers):
         print(f"{index + 1}. {paper['title']} by {paper['author']}")
 
+def display_reading_journal(paper):
+    journal = paper.get("reading_journal", [])
+
+    if not journal:
+        return
+
+    print("Reading Journal")
+    print("-" * 30)
+
+    for number, entry in enumerate(journal, start=1):
+        timestamp = entry.get("timestamp", "Unknown")
+        print(f"Entry {number} - {timestamp.replace('T', ' ')}")
+
+        for field_key, question_text in READING_QUESTIONS:
+            answer = entry.get(field_key, "")
+
+            if answer:
+                label = field_key.replace("_", " ").title()
+                print(f"{label}: {answer}")
+
+        print()
+
 def display_paper(paper):
     status_message = get_status_message(paper['status'])
     notes = paper.get("notes", "")
@@ -65,7 +97,7 @@ def display_paper(paper):
     for field_key, field_label in DISCOVERY_FIELDS:
         print(f"{field_label}: {paper.get(field_key, '')}")
     print()
-    
+    display_reading_journal(paper)
     print("Research Notes")
     for field_key, field_label in RESEARCH_FIELDS:
         print(f"{field_label}: {paper.get(field_key, '')}")
@@ -256,6 +288,11 @@ def search_papers(papers):
             extracted_text,
         ]
         search_fields = search_fields + research_values
+
+        for entry in paper.get("reading_journal", []):
+            for field_key, question_text in READING_QUESTIONS:
+                answer = entry.get(field_key, "").lower()
+                search_fields.append(answer)    
 
         for field in search_fields:
             if search_text in field:
@@ -552,6 +589,30 @@ def list_missing_pdfs(papers):
         print("Papers with missing PDF files:")
         display_paper_list(missing_pdfs)
 
+def add_reading_entry(paper):
+    print("Active Reading Journal")
+    print("Press Enter to skip any question.")
+
+    entry = {}
+
+    for field_key, question_text in READING_QUESTIONS:
+        answer = input(question_text).strip()
+
+        if answer != "":
+            entry[field_key] = answer
+
+    if not entry:
+        print("No entry added.")
+        return False
+
+    entry["timestamp"] = datetime.now().isoformat(timespec="seconds")
+
+    if "reading_journal" not in paper:
+        paper["reading_journal"] = []
+
+    paper["reading_journal"].append(entry)
+    return True
+
 def review_paper(papers):
     paper = choose_paper(papers, "review")
     if paper is None:
@@ -562,6 +623,13 @@ def review_paper(papers):
     if paper["status"] == "to read":
         questions = DISCOVERY_QUESTIONS
         print("Paper Discovery")
+
+    elif paper["status"] == "reading":
+        if add_reading_entry(paper):
+            save_papers(papers)
+            print("Reading journal entry saved.")
+        return
+
     else:
         questions = REVIEW_QUESTIONS
         print("Research Review")

@@ -45,7 +45,8 @@ Possible future AI features include:
 ## Current Features
 
 - Use **1. Add paper** to enter the title, author, year, tags, and reading status. Notes and PDF paths are optional.
-- Choose **11. Review paper** for three discovery questions when a paper is marked `to read`. Papers marked `reading` or `read` get eight research questions. You can still view, search, and edit discovery answers after changing status.
+- Choose **11. Review paper** for three discovery questions (`to read`), a new Active Reading Journal entry (`reading`), or eight final review questions (`read`).
+- Each reading session adds a dated entry. Skip any prompt with Enter. Skipping all six leaves the journal unchanged. Use **2. View library** to revisit entries even after finishing the paper.
 - Save papers to a JSON file
 - Load saved papers when the program starts
 - View the full paper library
@@ -65,7 +66,7 @@ Possible future AI features include:
 - Store a one sentence takeaway for each paper
 - Store why each paper matters
 - Cancel adding a paper before saving it
-- Search titles, authors, tags, notes, research analysis, and saved PDF text with **3. Search papers**. Use option 14 to extract and save the text first.
+- Search titles, authors, tags, notes, discovery answers, journal entries, research analysis, and saved PDF text with **3. Search papers**. Each matching paper appears once. Use option 14 to extract and save PDF text first.
 - Search research analysis fields using the shared research-field list
 - Review a paper through a guided research-question workflow
 - Show progress through the review wizard questions
@@ -219,7 +220,7 @@ Quick Add saves only the basic fields through `pdf_path`. This example also incl
 - Version 1.1: Research Review Wizard
 - Version 1.2: PDF attachment support
 - Version 1.3: PDF text extraction
-- Version 1.4: Research lifecycle (Quick Add and Paper Discovery available)
+- Version 1.4: Research lifecycle (Quick Add, Paper Discovery, Active Reading Journal, and final review)
 - Version 2.0: AI-assisted research companion
 
 ## Next Steps
