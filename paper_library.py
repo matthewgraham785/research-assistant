@@ -874,7 +874,7 @@ def show_menu():
     print("6. Filter by status")
     print("7. Filter by tag")
     print("8. List all tags")
-    print("9. Library stats")
+    print("9. Reading dashboard")
     print("10. Filter by year")
     print("11. Review paper")
     print("12. List missing PDFs")
@@ -960,25 +960,143 @@ def list_all_tags(papers):
         for tag in sorted(all_tags):
             print(f"- {tag}")
 
-def show_library_stats(papers):
-    total_papers = len(papers)
-    to_read_count = 0
-    reading_count = 0
-    read_count = 0
+def get_latest_journal_entry(paper):
+    journal = paper.get("reading_journal", [])
+
+    if not journal:
+        return None
+
+    return journal[-1]
+
+def get_currently_reading(papers):
+    currently_reading = []
 
     for paper in papers:
-        if paper["status"] == "to read":
-            to_read_count = to_read_count + 1
-        elif paper["status"] == "reading":
-            reading_count = reading_count + 1
-        elif paper["status"] == "read":
-            read_count = read_count + 1
+        if paper.get("status") == "reading":
+            latest_entry = get_latest_journal_entry(paper)
+
+            currently_reading.append((paper, latest_entry))
+
+    return currently_reading
+
+def get_recently_added(papers, limit=5):
+    dated_papers = []
+
+    for paper in reversed(papers):
+        if paper.get("date_added"):
+            dated_papers.append(paper)
+
+    sorted_papers = sorted(
+        dated_papers,
+        key=lambda paper: paper["date_added"],
+        reverse=True
+    )
+
+    return sorted_papers[:limit]
+
+def get_library_stats(papers):
+    stats = {
+        "total": len(papers),
+        "to read": 0,
+        "reading": 0,
+        "read": 0
+    }
+
+    for paper in papers:
+        status = paper["status"]
+
+        if status in ("to read", "reading", "read"):
+            stats[status] += 1
+
+    return stats
+
+def show_library_stats(papers):
+    stats = get_library_stats(papers)
 
     print("Library Statistics:")
-    print(f"Total papers: {total_papers}")
-    print(f"To read: {to_read_count}")
-    print(f"Reading: {reading_count}")
-    print(f"Read: {read_count}")
+    print(f"Total papers: {stats['total']}")
+    print(f"To read: {stats['to read']}")
+    print(f"Reading: {stats['reading']}")
+    print(f"Read: {stats['read']}")
+
+def show_reading_dashboard(papers):
+    print("=" * 50)
+    print("RESEARCH DASHBOARD".center(50))
+    print("=" * 50)
+    print()
+
+    show_library_stats(papers)
+
+    currently_reading = get_currently_reading(papers)
+    recently_added = get_recently_added(papers)
+    dashboard_papers = []
+
+    print()
+    print("-" * 50)
+    print("CURRENTLY READING")
+    print("-" * 50)
+
+    if not currently_reading:
+        print("No papers currently being read.")
+
+    for paper, entry in currently_reading:
+        dashboard_papers.append(paper)
+        number = len(dashboard_papers)
+        print()
+        print(f"{number}. {paper['title']}")
+        print(f"   Author: {paper['author']}")
+
+        if entry is not None:
+            timestamp = entry.get("timestamp", "Unknown")
+            progress = entry.get("reading_progress") or "Not recorded"
+            next_steps = entry.get("next_steps") or "Not recorded"
+
+            print(f"   Last Session: {timestamp[:10]}")
+            print(f"   Progress: {progress}")
+            print(f"   Next Steps: {next_steps}")
+        else:
+            print("   Last Session: No journal entries")
+
+    print()
+    print("-" * 50)
+    print("RECENTLY ADDED")
+    print("-" * 50)
+
+    if not recently_added:
+        print("No recently added papers.")
+
+    for paper in recently_added:
+        dashboard_papers.append(paper)
+        number = len(dashboard_papers)
+        print()
+        print(f"{number}. {paper['title']}")
+        print(f"   Added: {paper['date_added']}")
+
+    print()
+    print("=" * 50)
+
+    if not dashboard_papers:
+        return
+
+    while True:
+        choice_text = input(
+            "Enter a paper number to view details, or press Enter to return to the menu: "
+        ).strip()
+
+        if not choice_text:
+            return
+
+        try:
+            index = int(choice_text) - 1
+        except ValueError:
+            print("Please enter a valid number.")
+            continue
+
+        if 0 <= index < len(dashboard_papers):
+            display_paper(dashboard_papers[index])
+            return
+
+        print("That paper number does not exist.")
 
 def ask_review_question(paper, field_key, question_text):
     current_answer = paper.get(field_key, "")
@@ -1175,7 +1293,7 @@ while True:
         list_all_tags(papers)
         pause_before_menu()
     elif choice == "9":
-        show_library_stats(papers)
+        show_reading_dashboard(papers)
         pause_before_menu()
     elif choice == "10":
         filter_by_year(papers)

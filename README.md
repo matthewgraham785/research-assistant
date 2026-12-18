@@ -60,6 +60,15 @@ If a match is found, the app shows the existing paper and explains why it matche
 
 To include a PDF's contents, first use **14. Preview PDF text** and save the extraction.
 
+### Reading dashboard
+
+Choose **9. Reading dashboard** to see the library total and counts for each reading status.
+
+- **Currently Reading** shows each active paper's title, author, and latest journal entry's date, progress, and next steps. Papers without a journal entry still appear.
+- **Recently Added** shows up to five papers, newest first. Papers without a date added are omitted from this section. For papers added on the same day, the last one added appears first.
+
+Numbering continues across both sections. Enter a number to view the paper's full details, or press Enter to cancel. If a paper appears in both sections, either number opens the same record.
+
 ### Library workflow
 
 - Use **1. Add paper** to enter the title, author, year, tags, and reading status. Notes, PDF paths, DOIs, and source URLs are optional.
@@ -105,7 +114,6 @@ To include a PDF's contents, first use **14. Preview PDF text** and save the ext
 - Filter papers by exact tag
 - Filter papers by publication year
 - List all tags in the library
-- Show basic library stats
 - Validate publication year and reading status input
 - Support multiple tags per paper
 - Upgrade older tag records at startup. Migration saves the library once if any records change and skips saving otherwise.
@@ -262,10 +270,10 @@ Quick Add saves only the basic fields through `pdf_path`. This example also incl
 - Version 1.4: Research lifecycle (Quick Add, Paper Discovery, Active Reading Journal, and final review)
 - Version 1.5: Data reliability, automatic backups, and restoration
 - Version 1.6: Export selected papers and research notes to Markdown for ChatGPT
-- Version 1.7 (in progress): Dates added, DOIs, source URLs, duplicate warnings, and numbered search results with match details
+- Version 1.7 (complete): Dates added, DOIs, source URLs, duplicate warnings, numbered search results with match details, and an interactive reading dashboard
 - Version 1.8 (planned): Separate reusable logic from terminal prompts, then build and test the GUI
 - Version 2.0 (planned): Package the tested GUI as a Windows desktop application
 
 ## Next Steps
 
-Build a reading dashboard informed by how I use the library with real papers.
+Plan the first graphical interface for Version 1.8. Start with the library and reading dashboard, reusing the existing Python helpers and local paper data.
