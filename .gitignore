@@ -8,7 +8,8 @@ papers.json.tmp
 backups/
 exports/
 
-# Python cache files
+# Local Python environment and cache
+.venv/
 __pycache__/
 
 # Local PDF files

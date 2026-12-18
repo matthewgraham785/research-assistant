@@ -276,4 +276,16 @@ Quick Add saves only the basic fields through `pdf_path`. This example also incl
 
 ## Next Steps
 
-Plan the first graphical interface for Version 1.8. Start with the library and reading dashboard, reusing the existing Python helpers and local paper data.
+The [Noetic Margins design guide](DESIGN.md) describes the planned PySide6 interface, accessibility goals, and recovery features. The first GUI milestone is a read-only dashboard and library using the existing Python helpers.
+
+### GUI development in VS Code
+
+The CLI does not require PySide6. For GUI development, open the project folder in VS Code. With Python 3.14 installed, run these commands in PowerShell from the project root:
+
+```powershell
+py -3.14 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-gui.txt
+.\.venv\Scripts\python.exe -m pip check
+```
+
+If the Python launcher is unavailable, replace `py -3.14` with `& "C:\path\to\python.exe"` using your installed Python path. Run **Python: Select Interpreter** from the Command Palette and select `.venv\Scripts\python.exe`. Open a new terminal after switching interpreters.
