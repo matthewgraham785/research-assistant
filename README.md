@@ -46,6 +46,12 @@ Both fields are optional. Enter them when adding a paper, or use **5. Edit paper
 
 Paper details and Markdown exports show `Not provided` for blank or missing values. Older backups still work. When present, both fields must be strings.
 
+### Duplicate warnings
+
+**1. Add paper** checks for a matching nonblank DOI first. If none matches, it checks for the same title and publication year. Title matching ignores capitalization and surrounding spaces but keeps punctuation.
+
+If a match is found, the app shows the existing paper and explains why it matched. Type `yes` to save a separate copy. Press Enter or answer `no` to cancel without changing the library or creating a backup.
+
 ### Library workflow
 
 - Use **1. Add paper** to enter the title, author, year, tags, and reading status. Notes, PDF paths, DOIs, and source URLs are optional.
@@ -250,10 +256,10 @@ Quick Add saves only the basic fields through `pdf_path`. This example also incl
 - Version 1.4: Research lifecycle (Quick Add, Paper Discovery, Active Reading Journal, and final review)
 - Version 1.5: Data reliability, automatic backups, and restoration
 - Version 1.6: Export selected papers and research notes to Markdown for ChatGPT
-- Version 1.7 (in progress): Track dates added, DOIs, and source URLs
+- Version 1.7 (in progress): Track dates added, DOIs, and source URLs, and warn about possible duplicates
 - Version 1.8 (planned): Separate reusable logic from terminal prompts, then build and test the GUI
 - Version 2.0 (planned): Package the tested GUI as a Windows desktop application
 
 ## Next Steps
 
-Add duplicate detection, then use real papers to prioritize search match context and a reading dashboard.
+Use real papers to prioritize search match context and a reading dashboard.

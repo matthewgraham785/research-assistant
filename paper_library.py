@@ -194,6 +194,75 @@ def normalize_doi(doi):
 
     return doi.strip()
 
+def find_duplicate_doi(papers, doi):
+    normalized_doi = normalize_doi(doi)
+
+    if not normalized_doi:
+        return None
+
+    for paper in papers:
+        existing_doi = normalize_doi(paper.get("doi", ""))
+
+        if existing_doi == normalized_doi:
+            return paper
+
+    return None
+
+def find_duplicate_title(papers, title, publication_year):
+    normalized_title = title.strip().lower()
+
+    if not normalized_title:
+        return None
+
+    for paper in papers:
+        existing_title = paper.get("title", "").strip().lower()
+
+        if (
+            existing_title == normalized_title
+            and paper.get("publication_year") == publication_year
+        ):
+            return paper
+
+    return None
+
+def find_duplicate_paper(papers, new_paper):
+    duplicate = find_duplicate_doi(
+        papers,
+        new_paper.get("doi", "")
+    )
+
+    if duplicate is not None:
+        return duplicate, "doi"
+
+    duplicate = find_duplicate_title(
+        papers,
+        new_paper["title"],
+        new_paper["publication_year"]
+    )
+
+    if duplicate is not None:
+        return duplicate, "title"
+
+    return None, None
+
+def confirm_duplicate_paper(papers, new_paper):
+    duplicate, match_type = find_duplicate_paper(papers, new_paper)
+
+    if duplicate is None:
+        return True
+
+    if match_type == "doi":
+        print("A paper with this DOI already exists.")
+    elif match_type == "title":
+        print("A paper with the same title and publication year already exists.")
+
+    print(f"Title: {duplicate['title']}")
+    print(f"Author: {duplicate['author']}")
+    print(f"Publication Year: {duplicate['publication_year']}")
+    print(f"DOI: {duplicate.get('doi') or 'Not provided'}")
+
+    return confirm_action("Would you still like to add this paper? (yes/no): ")
+
 def clean_pdf_path(pdf_path):
     return pdf_path.strip().strip('"')      
 
@@ -1031,9 +1100,14 @@ while True:
         new_paper = create_paper()
 
         if new_paper is not None:
-            papers.append(new_paper)
-            save_papers(papers)
-            print("Paper added successfully!")
+            if confirm_duplicate_paper(papers, new_paper):
+                papers.append(new_paper)
+                save_papers(papers)
+                print("Paper added successfully!")
+            else:
+                print("Paper addition canceled.")
+
+        pause_before_menu()
     elif choice == "2":
         display_library(papers)
         pause_before_menu()
