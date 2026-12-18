@@ -702,47 +702,94 @@ def migrate_paper_tags(papers):
 
     if changes_made:
         save_papers(papers)
-           
+
+def find_search_matches(paper, search_text):
+    matches = []
+
+    search_fields = {
+        "Title": paper.get("title", ""),
+        "Author": paper.get("author", ""),
+        "Tags": ", ".join(get_paper_tags(paper)),
+        "Personal Notes": paper.get("notes", ""),
+        "PDF Text": paper.get("extracted_text", ""),
+        "DOI": paper.get("doi", ""),
+        "Source URL": paper.get("source_url", "")
+    }
+
+    search_text = search_text.strip().lower()
+
+    if not search_text:
+        return []
+
+    for label, value in search_fields.items():
+        if search_text in value.lower():
+            matches.append(label)
+
+    for field_key, field_label in DISCOVERY_FIELDS + RESEARCH_FIELDS:
+        answer = paper.get(field_key, "")
+
+        if search_text in answer.lower():
+            matches.append(field_label)
+
+    journal = paper.get("reading_journal", [])
+
+    for number, entry in enumerate(journal, start=1):
+        for field_key, question_text in READING_QUESTIONS:
+            answer = entry.get(field_key, "")
+
+            if search_text in answer.lower():
+                label = field_key.replace("_", " ").title()
+                matches.append(f"Journal Entry {number}: {label}")            
+
+    return matches           
 
 def search_papers(papers):
-    search_text = input("Search papers: ").strip().lower()
+    search_text = input("Search papers: ").strip()
+
+    if not search_text:
+        print("Search canceled.")
+        return
 
     found_papers = []
 
     for paper in papers:
-        title = paper["title"].lower()
-        author = paper["author"].lower()
-        tags = get_paper_tags(paper)
-        tag_text = ", ".join(tags).lower()
-        notes = paper.get("notes", "").lower()
-        extracted_text = paper.get("extracted_text", "").lower()
-        research_values = []
-        for field_key, field_label in DISCOVERY_FIELDS + RESEARCH_FIELDS:
-            research_values.append(paper.get(field_key, "").lower())
-        search_fields = [
-            title,
-            author,
-            tag_text,
-            notes,
-            extracted_text,
-        ]
-        search_fields = search_fields + research_values
+        matches = find_search_matches(paper, search_text)
 
-        for entry in paper.get("reading_journal", []):
-            for field_key, question_text in READING_QUESTIONS:
-                answer = entry.get(field_key, "").lower()
-                search_fields.append(answer)    
+        if matches:
+            found_papers.append((paper, matches))
 
-        for field in search_fields:
-            if search_text in field:
-                found_papers.append(paper)
-                break
-
-    if len(found_papers) == 0:
+    if not found_papers:
         print("No papers found matching your search.")
-    else:
-        for paper in found_papers:
+        return
+
+    print(f"\nFound {len(found_papers)} matching papers:\n")
+
+    for number, (paper, matches) in enumerate(found_papers, start=1):
+        print(f"{number}. {paper['title']} ({paper['publication_year']})")
+        print(f"   Author: {paper['author']}")
+        print(f"   Matched in: {', '.join(matches)}")
+        print()
+
+    while True:
+        choice_text = input(
+            "Enter a paper number to view details, or press Enter to cancel: "
+        ).strip()
+
+        if not choice_text:
+            return
+
+        try:
+            index = int(choice_text) - 1
+        except ValueError:
+            print("Please enter a valid number.")
+            continue
+
+        if 0 <= index < len(found_papers):
+            paper, matches = found_papers[index]
             display_paper(paper)
+            return
+
+        print("That paper number does not exist.")
 
 def delete_paper(papers):
     paper = choose_paper(papers, "delete")

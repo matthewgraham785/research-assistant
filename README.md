@@ -52,6 +52,14 @@ Paper details and Markdown exports show `Not provided` for blank or missing valu
 
 If a match is found, the app shows the existing paper and explains why it matched. Type `yes` to save a separate copy. Press Enter or answer `no` to cancel without changing the library or creating a backup.
 
+### Search papers
+
+1. Choose **3. Search papers** and enter a word or phrase. Search ignores capitalization and checks titles, authors, tags, DOIs, source URLs, personal notes, discovery and research answers, reading journals, and saved PDF text.
+2. Each matching paper appears once with its title, publication year, and author. **Matched in** lists every matching field. For example, `Main Finding, Journal Entry 2: Questions` points to both a review answer and a specific reading session.
+3. Enter the number beside a result to open that paper's full details. Use the number in the search results, not the full library. Press Enter without a search term or selection to cancel.
+
+To include a PDF's contents, first use **14. Preview PDF text** and save the extraction.
+
 ### Library workflow
 
 - Use **1. Add paper** to enter the title, author, year, tags, and reading status. Notes, PDF paths, DOIs, and source URLs are optional.
@@ -76,8 +84,6 @@ If a match is found, the app shows the existing paper and explains why it matche
 - Store a one sentence takeaway for each paper
 - Store why each paper matters
 - Cancel adding a paper before saving it
-- Search titles, authors, tags, notes, discovery answers, journal entries, research analysis, and saved PDF text with **3. Search papers**. Each matching paper appears once. Use option 14 to extract and save PDF text first.
-- Search research analysis fields using the shared research-field list
 - Review a paper through a guided research-question workflow
 - Show progress through the review wizard questions
 - Use one shared review-question list for the wizard question order
@@ -256,10 +262,10 @@ Quick Add saves only the basic fields through `pdf_path`. This example also incl
 - Version 1.4: Research lifecycle (Quick Add, Paper Discovery, Active Reading Journal, and final review)
 - Version 1.5: Data reliability, automatic backups, and restoration
 - Version 1.6: Export selected papers and research notes to Markdown for ChatGPT
-- Version 1.7 (in progress): Track dates added, DOIs, and source URLs, and warn about possible duplicates
+- Version 1.7 (in progress): Dates added, DOIs, source URLs, duplicate warnings, and numbered search results with match details
 - Version 1.8 (planned): Separate reusable logic from terminal prompts, then build and test the GUI
 - Version 2.0 (planned): Package the tested GUI as a Windows desktop application
 
 ## Next Steps
 
-Use real papers to prioritize search match context and a reading dashboard.
+Build a reading dashboard informed by how I use the library with real papers.
