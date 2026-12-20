@@ -10,6 +10,14 @@ The project began as a paper library manager. It now helps me organize papers, w
 
 The guiding principle is: think first, let AI assist second.
 
+## How I'm Learning Python
+
+I started this project as a Python beginner because I wanted to learn by building a tool I'd actually use. I decide what I want the app to do, write the Python in VS Code, and try each feature myself.
+
+I use OpenAI Codex as a guide along the way. It explains concepts, suggests code examples, reviews what I've written, helps me debug, and runs tests. I also ask Codex to draft and update this README and my private development log. I review those updates and handle the Git commits myself.
+
+My goal is to be able to explain how the code works, why I made each decision, and what I learned when something went wrong.
+
 ## Long-Term Vision
 
 ### Phase 1: Research Workspace
