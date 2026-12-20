@@ -271,12 +271,14 @@ Quick Add saves only the basic fields through `pdf_path`. This example also incl
 - Version 1.5: Data reliability, automatic backups, and restoration
 - Version 1.6: Export selected papers and research notes to Markdown for ChatGPT
 - Version 1.7 (complete): Dates added, DOIs, source URLs, duplicate warnings, numbered search results with match details, and an interactive reading dashboard
-- Version 1.8 (planned): Separate reusable logic from terminal prompts, then build and test the GUI
+- Version 1.8 (in progress): Build the Noetic Margins desktop interface with PySide6
 - Version 2.0 (planned): Package the tested GUI as a Windows desktop application
 
-## Next Steps
+## Noetic Margins GUI Preview
 
-The [Noetic Margins design guide](DESIGN.md) describes the planned PySide6 interface, accessibility goals, and recovery features. The first GUI milestone is a read-only dashboard and library using the existing Python helpers.
+The preview has a branded sidebar and a workspace that expands with the window. Click **+ Add Paper** to open a modal dialog. Press Esc or use the close button to return to the main window.
+
+The dialog is intentionally empty. The GUI does not read or write library data yet. Use `paper_library.py` to manage your papers. Next up are the form fields and input validation. See the [design guide](DESIGN.md) for the planned dashboard and accessibility features.
 
 ### GUI development in VS Code
 
@@ -289,3 +291,9 @@ py -3.14 -m venv .venv
 ```
 
 If the Python launcher is unavailable, replace `py -3.14` with `& "C:\path\to\python.exe"` using your installed Python path. Run **Python: Select Interpreter** from the Command Palette and select `.venv\Scripts\python.exe`. Open a new terminal after switching interpreters.
+
+After setup, launch the preview from the project root:
+
+```powershell
+.\.venv\Scripts\python.exe main.py
+```
