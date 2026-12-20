@@ -1253,73 +1253,74 @@ def review_paper(papers):
     save_papers(papers)
     print("Review complete. Answers saved.")
         
-# Main program Loop
-papers = load_papers()
-migrate_paper_tags(papers)
+if __name__ == "__main__":
+    papers = load_papers()
+    migrate_paper_tags(papers)
 
-while True:
-    show_menu()
-    choice = input("Enter your choice: ").strip()
+    while True:
+        show_menu()
+        choice = input("Enter your choice: ").strip()
 
-    if choice == "1":
-        new_paper = create_paper()
+        if choice == "1":
+            new_paper = create_paper()
 
-        if new_paper is not None:
-            if confirm_duplicate_paper(papers, new_paper):
-                papers.append(new_paper)
-                save_papers(papers)
-                print("Paper added successfully!")
-            else:
-                print("Paper addition canceled.")
+            if new_paper is not None:
+                if confirm_duplicate_paper(papers, new_paper):
+                    papers.append(new_paper)
+                    save_papers(papers)
+                    print("Paper added successfully!")
+                else:
+                    print("Paper addition canceled.")
 
-        pause_before_menu()
-    elif choice == "2":
-        display_library(papers)
-        pause_before_menu()
-    elif choice == "3":
-        search_papers(papers)
-        pause_before_menu()
-    elif choice == "4":
-        delete_paper(papers)
-    elif choice == "5":
-        edit_paper(papers)
-    elif choice == "6":
-        filter_by_status(papers)
-        pause_before_menu()
-    elif choice == "7":
-        filter_by_tag(papers)
-        pause_before_menu()
-    elif choice == "8":
-        list_all_tags(papers)
-        pause_before_menu()
-    elif choice == "9":
-        show_reading_dashboard(papers)
-        pause_before_menu()
-    elif choice == "10":
-        filter_by_year(papers)
-        pause_before_menu()
-    elif choice == "11":
-        review_paper(papers)
-        pause_before_menu()
-    elif choice == "12":
-        list_missing_pdfs(papers)
-        pause_before_menu()
-    elif choice == "13":
-        open_pdf(papers)
-        pause_before_menu()
-    elif choice == "14":
-        preview_pdf_text(papers)
-        pause_before_menu()
-    elif choice == "15":
-        restore_backup(papers)
-        pause_before_menu()
-    elif choice == "16":
-        export_for_chatgpt(papers)
-        pause_before_menu()
-    elif choice == "17":
-        print("Goodbye!")
-        break
+            pause_before_menu()
+        elif choice == "2":
+            display_library(papers)
+            pause_before_menu()
+        elif choice == "3":
+            search_papers(papers)
+            pause_before_menu()
+        elif choice == "4":
+            delete_paper(papers)
+        elif choice == "5":
+            edit_paper(papers)
+        elif choice == "6":
+            filter_by_status(papers)
+            pause_before_menu()
+        elif choice == "7":
+            filter_by_tag(papers)
+            pause_before_menu()
+        elif choice == "8":
+            list_all_tags(papers)
+            pause_before_menu()
+        elif choice == "9":
+            show_reading_dashboard(papers)
+            pause_before_menu()
+        elif choice == "10":
+            filter_by_year(papers)
+            pause_before_menu()
+        elif choice == "11":
+            review_paper(papers)
+            pause_before_menu()
+        elif choice == "12":
+            list_missing_pdfs(papers)
+            pause_before_menu()
+        elif choice == "13":
+            open_pdf(papers)
+            pause_before_menu()
+        elif choice == "14":
+            preview_pdf_text(papers)
+            pause_before_menu()
+        elif choice == "15":
+            restore_backup(papers)
+            pause_before_menu()
+        elif choice == "16":
+            export_for_chatgpt(papers)
+            pause_before_menu()
+        elif choice == "17":
+            print("Goodbye!")
+            break
 
-    else:
-        print("Invalid choice. Please try again.")
+        else:
+            print("Invalid choice. Please try again.")
+    
 

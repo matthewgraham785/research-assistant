@@ -1,5 +1,6 @@
 import sys
 from datetime import datetime
+from tkinter import dialog
 
 from PySide6.QtWidgets import (
     QApplication,
@@ -19,6 +20,14 @@ from PySide6.QtWidgets import (
     QTextEdit,
     QDialogButtonBox,
     QMessageBox
+)
+
+from paper_library import (
+    normalize_doi,
+    clean_pdf_path,
+    load_papers,
+    save_papers,
+    find_duplicate_paper,
 )
 
 class MainWindow(QMainWindow):
@@ -85,6 +94,35 @@ class MainWindow(QMainWindow):
         self.workspace.setStyleSheet("background-color: #F2F4F5;")
 
         self.main_layout.addWidget(self.workspace, 1)
+
+    def confirm_duplicate(self, dialog, papers, new_paper):
+
+        duplicate, match_type = find_duplicate_paper(
+            papers,
+            new_paper
+        )
+
+        if duplicate is None:
+            return True
+
+        if match_type == "doi":
+            reason = "matching DOI"
+        else:
+            reason = "matching title and publication year"
+
+        answer = QMessageBox.question(
+            dialog,
+            "Possible Duplicate",
+            f"A paper with a {reason} already exists:\n\n"
+            f"{duplicate['title']}\n"
+            f"{duplicate['author']}\n\n"
+            "Do you want to add this paper anyway?",
+            QMessageBox.StandardButton.Yes |
+            QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No
+        )
+
+        return answer == QMessageBox.StandardButton.Yes
 
     def open_add_paper_dialog(self):
         dialog = QDialog(self)
@@ -183,15 +221,6 @@ class MainWindow(QMainWindow):
                 author_input.setFocus()
                 return
 
-            dialog.accept()
-
-        button_box.accepted.connect(validate_form)
-        button_box.rejected.connect(dialog.reject)
-
-        result = dialog.exec()
-        dialog.deleteLater()
-
-        if result == QDialog.DialogCode.Accepted:
             tag_text = tags_input.text().strip()
             tags = []
 
@@ -209,15 +238,41 @@ class MainWindow(QMainWindow):
                 "tags": tags,
                 "status": status_input.currentData(),
                 "notes": notes_input.toPlainText().strip(),
-                "pdf_path": pdf_input.text().strip().strip('"'),
-                "doi": doi_input.text().strip(),
+                "pdf_path": clean_pdf_path(pdf_input.text()),
+                "doi": normalize_doi(doi_input.text()),
                 "source_url": source_url_input.text().strip()
             }
 
-            print("Paper data collected:")
-            print(new_paper)
-        else:
-            print("Paper creation canceled.")
+            try:
+                papers = load_papers()
+
+                if not self.confirm_duplicate(dialog, papers, new_paper):
+                    return
+
+                papers.append(new_paper)
+                save_papers(papers)
+
+            except (OSError, ValueError) as error:
+                QMessageBox.critical(
+                    dialog,
+                    "Unable to Save Paper",
+                    f"The paper could not be saved.\n\n{error}"
+                )
+                return
+
+            QMessageBox.information(
+                dialog,
+                "Paper Saved",
+                "Your paper has been added to the library."
+            )
+
+            dialog.accept()
+
+        button_box.accepted.connect(validate_form)
+        button_box.rejected.connect(dialog.reject)
+
+        dialog.exec()
+        dialog.deleteLater()
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)

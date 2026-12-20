@@ -1,6 +1,6 @@
 # Research Assistant
 
-A beginner-friendly Python project for building a command-line research workspace for academic papers.
+A local Python research workspace for academic papers. Add papers through the Noetic Margins desktop preview or the command line, then use the command line to browse, search, and review them.
 
 ## Project Goal
 
@@ -284,13 +284,14 @@ Quick Add saves only the basic fields through `pdf_path`. This example also incl
 
 ## Noetic Margins GUI Preview
 
-**Use sample data in the GUI.** Save Paper prints the collected record, including notes and the PDF path, to the terminal. It does not update `papers.json`. Use `paper_library.py` to manage your actual library.
+**Save Paper updates the same `papers.json` file the command-line app uses.** The desktop preview can add papers. To browse them, start the CLI after saving and choose **2. View library**.
 
 1. Click **+ Add Paper** in the sidebar. Enter a title and author. The publication year defaults to the current year and the reading status defaults to **To Read**.
 2. Optionally enter a DOI, source URL, comma-separated tags, and multiline notes. **Browse** selects a PDF path without copying the file.
-3. Click **Save Paper** to check the form. A blank or whitespace-only title or author triggers a warning and keeps your entries intact. **Cancel** or **Esc** closes the form without collecting a record.
+3. Click **Save Paper**. The form requires a title and author, cleans up tags and the PDF path, normalizes the DOI, and records today's date.
+4. If the DOI or the title and publication year match an existing paper, choose **No** to keep editing or **Yes** to add another copy. **Cancel** or **Esc** in the form closes it without saving.
 
-The preview builds a paper dictionary with today's date and a cleaned tag list. DOI normalization, PDF and URL checks, duplicate detection, and library storage are not yet connected to the form. See the [design guide](DESIGN.md) for the planned interface.
+The first save creates `papers.json`. Each subsequent save backs up the previous library in `backups/` before replacing it. If the app can't read the JSON or write the file, it shows an error and keeps the form open. See the [design guide](DESIGN.md) for the planned interface.
 
 ### GUI development in VS Code
 
