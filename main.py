@@ -1,6 +1,6 @@
 import sys
 from datetime import datetime
-from tkinter import dialog
+
 
 from PySide6.QtWidgets import (
     QApplication,
@@ -19,7 +19,11 @@ from PySide6.QtWidgets import (
     QFileDialog,
     QTextEdit,
     QDialogButtonBox,
-    QMessageBox
+    QMessageBox,
+    QTableWidget,
+    QTableWidgetItem,
+    QHeaderView,
+    QAbstractItemView,
 )
 
 from paper_library import (
@@ -92,8 +96,116 @@ class MainWindow(QMainWindow):
 
         self.workspace = QFrame()
         self.workspace.setStyleSheet("background-color: #F2F4F5;")
+        self.workspace_layout = QVBoxLayout(self.workspace)
+        self.workspace_layout.setContentsMargins(24, 24, 24, 24)
+        self.workspace_layout.setSpacing(16)
+
+        self.library_heading = QLabel("My Library")
+        self.library_heading.setStyleSheet("""
+            font-size: 24px;
+            font-weight: bold;
+            color: #031D30;
+        """)
+
+        self.workspace_layout.addWidget(self.library_heading)
+
+        self.library_table = QTableWidget()
+        self.library_table.setColumnCount(4)
+
+        self.library_table.setStyleSheet("""
+            QTableWidget {
+                background-color: #FFFFFF;
+                color: #05090D;
+                border: 1px solid #BEC4C9;
+                gridline-color: #BEC4C9;
+                font-size: 14px;
+            }
+
+            QHeaderView::section {
+                background-color: #031D30;
+                color: #F2F4F5;
+                padding: 10px;
+                border: none;
+                font-weight: bold;
+            }
+
+            QTableWidget::item:selected {
+                background-color: #00D9EF;
+                color: #05090D;
+            }
+        """)
+
+        self.library_table.setHorizontalHeaderLabels([
+            "Title",
+            "Author",
+            "Year",
+            "Status"
+        ])
+
+        self.library_table.verticalHeader().setVisible(False)
+
+        self.library_table.setSelectionBehavior(
+            QAbstractItemView.SelectionBehavior.SelectRows
+        )
+
+        self.library_table.setEditTriggers(
+            QAbstractItemView.EditTrigger.NoEditTriggers
+        )
+
+        header = self.library_table.horizontalHeader()
+
+        header.setSectionResizeMode(
+            0, QHeaderView.ResizeMode.Stretch
+        )
+
+        header.setSectionResizeMode(
+            1, QHeaderView.ResizeMode.Stretch
+        )
+
+        header.setSectionResizeMode(
+            2, QHeaderView.ResizeMode.ResizeToContents
+        )
+
+        header.setSectionResizeMode(
+            3, QHeaderView.ResizeMode.ResizeToContents
+        )
+
+        self.workspace_layout.addWidget(self.library_table)
 
         self.main_layout.addWidget(self.workspace, 1)
+        self.refresh_library()
+
+    def refresh_library(self):
+        try:
+            papers = load_papers()
+        except (OSError, ValueError) as error:
+            QMessageBox.critical(
+                self,
+                "Unable to Load Library",
+                f"The library could not be loaded.\n\n{error}"
+            )
+            return
+
+        self.library_table.setRowCount(len(papers))
+
+        for row, paper in enumerate(papers):
+            title = paper.get("title", "")
+            author = paper.get("author", "")
+            year = str(paper.get("publication_year", ""))
+            status = paper.get("status", "")
+
+            self.library_table.setItem(
+                row, 0, QTableWidgetItem(title)
+            )
+            self.library_table.setItem(
+                row, 1, QTableWidgetItem(author)
+            )
+            self.library_table.setItem(
+                row, 2, QTableWidgetItem(year)
+            )
+            self.library_table.setItem(
+                row, 3, QTableWidgetItem(status)
+            )
 
     def confirm_duplicate(self, dialog, papers, new_paper):
 
@@ -271,8 +383,11 @@ class MainWindow(QMainWindow):
         button_box.accepted.connect(validate_form)
         button_box.rejected.connect(dialog.reject)
 
-        dialog.exec()
+        result = dialog.exec()
         dialog.deleteLater()
+
+        if result == QDialog.DialogCode.Accepted:
+            self.refresh_library()
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)

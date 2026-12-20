@@ -1,6 +1,6 @@
 # Research Assistant
 
-A local Python research workspace for academic papers. Add papers through the Noetic Margins desktop preview or the command line, then use the command line to browse, search, and review them.
+A local Python research workspace for academic papers. Add and browse papers in the Noetic Margins desktop preview or the command line. Use the command line to search, edit, and review papers.
 
 ## Project Goal
 
@@ -284,14 +284,14 @@ Quick Add saves only the basic fields through `pdf_path`. This example also incl
 
 ## Noetic Margins GUI Preview
 
-**Save Paper updates the same `papers.json` file the command-line app uses.** The desktop preview can add papers. To browse them, start the CLI after saving and choose **2. View library**.
+**My Library** loads papers from the same `papers.json` file the command-line app uses. The table shows each paper's title, author, publication year, and reading status. Click a row to select it. The table is read-only. For full paper details, choose **2. View library** in the CLI.
 
 1. Click **+ Add Paper** in the sidebar. Enter a title and author. The publication year defaults to the current year and the reading status defaults to **To Read**.
 2. Optionally enter a DOI, source URL, comma-separated tags, and multiline notes. **Browse** selects a PDF path without copying the file.
 3. Click **Save Paper**. The form requires a title and author, cleans up tags and the PDF path, normalizes the DOI, and records today's date.
 4. If the DOI or the title and publication year match an existing paper, choose **No** to keep editing or **Yes** to add another copy. **Cancel** or **Esc** in the form closes it without saving.
 
-The first save creates `papers.json`. Each subsequent save backs up the previous library in `backups/` before replacing it. If the app can't read the JSON or write the file, it shows an error and keeps the form open. See the [design guide](DESIGN.md) for the planned interface.
+After a successful save, the table refreshes automatically. The first save creates `papers.json`. Each subsequent save backs up the previous library in `backups/` before replacing it. If the app can't read the JSON or write the file, it shows an error and keeps the form open. See the [design guide](DESIGN.md) for the planned interface.
 
 ### GUI development in VS Code
 
