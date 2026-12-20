@@ -1,4 +1,6 @@
 {
     "python.defaultInterpreterPath": "${workspaceFolder}/.venv",
+    "python-envs.terminal.autoActivationType": "command",
+    "python.terminal.activateEnvironment": true,
     "python.analysis.extraPaths": [".venv/Lib/site-packages"]
 }

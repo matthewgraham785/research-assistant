@@ -276,9 +276,13 @@ Quick Add saves only the basic fields through `pdf_path`. This example also incl
 
 ## Noetic Margins GUI Preview
 
-The preview has a branded sidebar and a workspace that expands with the window. Click **+ Add Paper** to open a modal dialog. Press Esc or use the close button to return to the main window.
+**Use sample data in the GUI.** Save Paper prints the collected record, including notes and the PDF path, to the terminal. It does not update `papers.json`. Use `paper_library.py` to manage your actual library.
 
-The dialog is intentionally empty. The GUI does not read or write library data yet. Use `paper_library.py` to manage your papers. Next up are the form fields and input validation. See the [design guide](DESIGN.md) for the planned dashboard and accessibility features.
+1. Click **+ Add Paper** in the sidebar. Enter a title and author. The publication year defaults to the current year and the reading status defaults to **To Read**.
+2. Optionally enter a DOI, source URL, comma-separated tags, and multiline notes. **Browse** selects a PDF path without copying the file.
+3. Click **Save Paper** to check the form. A blank or whitespace-only title or author triggers a warning and keeps your entries intact. **Cancel** or **Esc** closes the form without collecting a record.
+
+The preview builds a paper dictionary with today's date and a cleaned tag list. DOI normalization, PDF and URL checks, duplicate detection, and library storage are not yet connected to the form. See the [design guide](DESIGN.md) for the planned interface.
 
 ### GUI development in VS Code
 

@@ -1,4 +1,5 @@
 import sys
+from datetime import datetime
 
 from PySide6.QtWidgets import (
     QApplication,
@@ -9,7 +10,15 @@ from PySide6.QtWidgets import (
     QFrame,
     QLabel,
     QPushButton,
-    QDialog
+    QDialog,
+    QFormLayout,
+    QLineEdit,
+    QSpinBox,
+    QComboBox,
+    QFileDialog,
+    QTextEdit,
+    QDialogButtonBox,
+    QMessageBox
 )
 
 class MainWindow(QMainWindow):
@@ -67,7 +76,7 @@ class MainWindow(QMainWindow):
         """)
 
         self.add_paper_button.clicked.connect(self.open_add_paper_dialog)
-        self.sidebar_layout.addWidget(self.add_paper_button)        
+        self.sidebar_layout.addWidget(self.add_paper_button)    
         self.sidebar_layout.addStretch()
 
         self.main_layout.addWidget(self.sidebar)
@@ -81,8 +90,134 @@ class MainWindow(QMainWindow):
         dialog = QDialog(self)
         dialog.setWindowTitle("Add Paper")
         dialog.resize(600, 500)
+        form_layout = QFormLayout(dialog)
+        form_layout.setContentsMargins(24, 24, 24, 24)
+        form_layout.setSpacing(16)
 
-        dialog.exec()
+        title_input = QLineEdit()
+        author_input = QLineEdit()
+        year_input = QSpinBox()
+        year_input.setRange(1000, datetime.now().year + 1)
+        year_input.setValue(datetime.now().year)     
+        doi_input = QLineEdit()
+        source_url_input = QLineEdit()
+        tags_input = QLineEdit()
+        status_input = QComboBox()
+        status_input.addItem("To Read", "to read")
+        status_input.addItem("Reading", "reading")
+        status_input.addItem("Completed", "read")
+
+        def browse_pdf():
+            file_path, _ = QFileDialog.getOpenFileName(
+                dialog,
+                "Select a PDF File",
+                "",
+                "PDF Files (*.pdf)"
+            )
+
+            if file_path:
+                pdf_input.setText(file_path)
+
+        pdf_input = QLineEdit()
+        pdf_input.setPlaceholderText("Select a PDF file (optional)")
+
+        browse_button = QPushButton("Browse...")
+
+        pdf_layout = QHBoxLayout()
+        pdf_layout.addWidget(pdf_input, 1)
+        pdf_layout.addWidget(browse_button)
+
+        browse_button.clicked.connect(browse_pdf)
+
+        notes_input = QTextEdit()
+        notes_input.setPlaceholderText("Enter personal notes (optional)")
+        notes_input.setMinimumHeight(100)
+        notes_input.setAcceptRichText(False)
+        notes_input.setTabChangesFocus(True)
+
+        title_input.setPlaceholderText("Enter paper title")
+        author_input.setPlaceholderText("Enter author name")
+        doi_input.setPlaceholderText("Optional DOI")
+        source_url_input.setPlaceholderText("Optional source URL")
+        tags_input.setPlaceholderText("Separate tags with commas")
+
+        form_layout.addRow("Title:", title_input)
+        form_layout.addRow("Author:", author_input)
+        form_layout.addRow("Publication Year:", year_input)
+        form_layout.addRow("DOI:", doi_input)
+        form_layout.addRow("Source URL:", source_url_input)
+        form_layout.addRow("Tags:", tags_input)
+        form_layout.addRow("Reading Status:", status_input)
+        form_layout.addRow("PDF File:", pdf_layout)
+        form_layout.addRow("Personal Notes:", notes_input)
+
+        button_box = QDialogButtonBox(
+            QDialogButtonBox.StandardButton.Save
+            | QDialogButtonBox.StandardButton.Cancel
+        )
+
+        save_button = button_box.button(
+            QDialogButtonBox.StandardButton.Save
+        )
+
+        save_button.setText("Save Paper")
+
+        form_layout.addRow(button_box)
+
+        def validate_form():
+            if not title_input.text().strip():
+                QMessageBox.warning(
+                    dialog,
+                    "Missing Title",
+                    "Please enter a paper title."
+                )
+                title_input.setFocus()
+                return
+
+            if not author_input.text().strip():
+                QMessageBox.warning(
+                    dialog,
+                    "Missing Author",
+                    "Please enter the author's name."
+                )
+                author_input.setFocus()
+                return
+
+            dialog.accept()
+
+        button_box.accepted.connect(validate_form)
+        button_box.rejected.connect(dialog.reject)
+
+        result = dialog.exec()
+        dialog.deleteLater()
+
+        if result == QDialog.DialogCode.Accepted:
+            tag_text = tags_input.text().strip()
+            tags = []
+
+            for tag in tag_text.split(","):
+                cleaned_tag = tag.strip()
+
+                if cleaned_tag:
+                    tags.append(cleaned_tag)
+
+            new_paper = {
+                "title": title_input.text().strip(),
+                "author": author_input.text().strip(),
+                "publication_year": year_input.value(),
+                "date_added": datetime.now().date().isoformat(),
+                "tags": tags,
+                "status": status_input.currentData(),
+                "notes": notes_input.toPlainText().strip(),
+                "pdf_path": pdf_input.text().strip().strip('"'),
+                "doi": doi_input.text().strip(),
+                "source_url": source_url_input.text().strip()
+            }
+
+            print("Paper data collected:")
+            print(new_paper)
+        else:
+            print("Paper creation canceled.")
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
