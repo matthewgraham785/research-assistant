@@ -38,6 +38,7 @@ from paper_library import (
     get_paper_tags,
     DISCOVERY_QUESTIONS,
     READING_QUESTIONS,
+    REVIEW_QUESTIONS,
 )
 
 class MainWindow(QMainWindow):
@@ -286,7 +287,7 @@ class MainWindow(QMainWindow):
 
         return scroll_area
 
-    def create_discovery_tab(self, paper, row):
+    def create_response_tab(self, paper, row, questions, numbered=False):
         stack = QStackedWidget()
 
         scroll_area = QScrollArea()
@@ -299,8 +300,13 @@ class MainWindow(QMainWindow):
 
         answer_labels = {}
 
-        for field_key, question in DISCOVERY_QUESTIONS:
-            question_label = QLabel(question.strip())
+        for number, (field_key, question) in enumerate(questions, start=1):
+            question_text = question.strip()
+
+            if numbered:
+                question_text = f"{number}. {question_text}"
+
+            question_label = QLabel(question_text)
             question_label.setWordWrap(True)
 
             question_label.setStyleSheet("""
@@ -332,26 +338,48 @@ class MainWindow(QMainWindow):
         stack.addWidget(scroll_area)
 
         edit_page = QWidget()
-        edit_layout = QVBoxLayout(edit_page)
+        page_layout = QVBoxLayout(edit_page)
+
+        edit_scroll = QScrollArea()
+        edit_scroll.setWidgetResizable(True)
+
+        edit_content = QWidget()
+        edit_layout = QVBoxLayout(edit_content)
         edit_layout.setContentsMargins(20, 20, 20, 20)
         edit_layout.setSpacing(12)
 
         answer_inputs = {}
 
-        for field_key, question in DISCOVERY_QUESTIONS:
-            question_label = QLabel(question.strip())
+        for number, (field_key, question) in enumerate(questions, start=1):
+            question_text = question.strip()
+
+            if numbered:
+                question_text = f"{number}. {question_text}"
+
+            question_label = QLabel(question_text)
             question_label.setWordWrap(True)
+
+            question_label.setStyleSheet("""
+                font-size: 15px;
+                font-weight: bold;
+            """)
 
             edit_layout.addWidget(question_label)
 
             answer_input = QTextEdit()
             answer_input.setAcceptRichText(False)
             answer_input.setTabChangesFocus(True)
+            answer_input.setFixedHeight(100)
             answer_input.setPlaceholderText("Enter your response...")
 
             edit_layout.addWidget(answer_input)
 
             answer_inputs[field_key] = answer_input
+
+        edit_layout.addStretch()
+
+        edit_scroll.setWidget(edit_content)
+        page_layout.addWidget(edit_scroll)
 
         button_layout = QHBoxLayout()
 
@@ -362,7 +390,7 @@ class MainWindow(QMainWindow):
         button_layout.addWidget(cancel_button)
         button_layout.addWidget(save_button)
 
-        edit_layout.addLayout(button_layout)
+        page_layout.addLayout(button_layout)
 
         stack.addWidget(edit_page)
 
@@ -373,6 +401,8 @@ class MainWindow(QMainWindow):
                 )
 
             stack.setCurrentIndex(1)
+            edit_scroll.verticalScrollBar().setValue(0)
+            next(iter(answer_inputs.values())).setFocus()
 
         def cancel_editing():
             stack.setCurrentIndex(0)
@@ -420,7 +450,7 @@ class MainWindow(QMainWindow):
             QMessageBox.information(
                 stack,
                 "Responses Saved",
-                "Your discovery responses have been saved."
+                "Your responses have been saved."
             )
 
         edit_button.clicked.connect(start_editing)
@@ -643,7 +673,8 @@ class MainWindow(QMainWindow):
         dialog.deleteLater()
 
         return result
-    
+
+     
     def open_paper_details(self, row, column):
         paper = self.papers[row]
 
@@ -679,9 +710,13 @@ class MainWindow(QMainWindow):
         tabs = QTabWidget()
 
         overview_tab = self.create_overview_tab(paper)
-        discovery_tab = self.create_discovery_tab(paper, row)
+        discovery_tab = self.create_response_tab(
+            paper, row, DISCOVERY_QUESTIONS
+        )
         journal_tab = self.create_journal_tab(paper, row)
-        review_tab = QWidget()
+        review_tab = self.create_response_tab(
+            paper, row, REVIEW_QUESTIONS, numbered=True
+        )
         pdf_text_tab = QWidget()
 
         tabs.addTab(overview_tab, "Overview")

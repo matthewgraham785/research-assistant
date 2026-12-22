@@ -1,6 +1,6 @@
 # Research Assistant
 
-A local Python research workspace for academic papers. Add papers, browse your library, edit Discovery responses, and keep a reading journal in the Noetic Margins desktop preview or the command line. Use the command line for search, citation edits, and final reviews.
+A local Python research workspace for academic papers. Use the Noetic Margins desktop preview or the command line to add papers, record why you chose them, keep a reading journal, and write your final reviews. Search and citation editing are available from the command line.
 
 ## Project Goal
 
@@ -292,17 +292,20 @@ Double-click any cell in a paper's row to open **Paper Details**. The title, aut
 
 **Overview** shows the publication year, date added, DOI, source URL, tags, PDF path, and personal notes. Scroll to read long notes or select and copy text. Missing details appear as "Not provided" and empty notes as "No notes yet."
 
-Final Review and PDF Text are empty tabs for now. Use the command line to access those features.
+PDF Text is the only empty tab remaining. Use the command line to preview extracted text for now.
 
-### Edit Discovery responses
+### Edit Discovery and Final Review responses
 
-Open **Paper Details > Discovery** to record why a paper caught your attention, what you hope to learn, and how it connects to your research interests.
+In **Paper Details**, choose the tab that fits your reading session:
 
-1. Choose **Edit Responses**. You can answer any of the three questions or clear a previous answer.
-2. Use **Tab** and **Shift+Tab** to move between questions. **Enter** starts a new line within an answer.
+- **Discovery** has three questions about why the paper caught your attention, what you hope to learn, and how it connects to your interests.
+- **Final Review** has eight numbered questions about the research problem, why it matters, the main finding, connections to your interests, future research, questions and ideas the paper sparked, and your one-sentence takeaway.
+
+1. Choose **Edit Responses**. The editor opens at the first answer. You can answer as many questions as you like or clear a previous answer.
+2. Use **Tab** and **Shift+Tab** to move between questions. **Enter** starts a new line within an answer. Save and Cancel stay visible while you scroll.
 3. Choose **Save Responses** to back up the previous library, save your answers, and return to reading mode. **Cancel** discards the edits. Blank answers appear as "Not answered yet."
 
-If the save fails or the app detects that the paper has changed since it was loaded, the editor stays open with your draft. Copy any text you want to keep before closing the dialog to reload the library.
+Saving one tab leaves the other tab's answers intact. If the save fails or the app detects that the paper has changed since it was loaded, the editor stays open with your draft. Copy any text you want to keep before closing the dialog to reload the library.
 
 ### Keep a reading journal
 
