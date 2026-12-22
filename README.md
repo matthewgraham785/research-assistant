@@ -1,6 +1,6 @@
 # Research Assistant
 
-A local Python research workspace for academic papers. Add and browse papers in the Noetic Margins desktop preview or the command line. Use the command line to search, edit, and review papers.
+A local Python research workspace for academic papers. Add papers, browse your library, and edit Discovery responses in the Noetic Margins desktop preview or the command line. Use the command line for search, citation edits, reading journals, and final reviews.
 
 ## Project Goal
 
@@ -292,7 +292,17 @@ Double-click any cell in a paper's row to open **Paper Details**. The title, aut
 
 **Overview** shows the publication year, date added, DOI, source URL, tags, PDF path, and personal notes. Scroll to read long notes or select and copy text. Missing details appear as "Not provided" and empty notes as "No notes yet."
 
-Discovery, Reading Journal, Final Review, and PDF Text are empty tabs for now. Use the command line to access those features.
+Reading Journal, Final Review, and PDF Text are empty tabs for now. Use the command line to access those features.
+
+### Edit Discovery responses
+
+Open **Paper Details > Discovery** to record why a paper caught your attention, what you hope to learn, and how it connects to your research interests.
+
+1. Choose **Edit Responses**. You can answer any of the three questions or clear a previous answer.
+2. Use **Tab** and **Shift+Tab** to move between questions. **Enter** starts a new line within an answer.
+3. Choose **Save Responses** to back up the previous library, save your answers, and return to reading mode. **Cancel** discards the edits. Blank answers appear as "Not answered yet."
+
+If the save fails or the app detects that the paper has changed since it was loaded, the editor stays open with your draft. Copy any text you want to keep before closing the dialog to reload the library.
 
 ### Add a paper
 

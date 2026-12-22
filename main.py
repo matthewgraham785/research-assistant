@@ -26,6 +26,7 @@ from PySide6.QtWidgets import (
     QAbstractItemView,
     QTabWidget,
     QScrollArea,
+    QStackedWidget,
 )
 
 from paper_library import (
@@ -35,6 +36,7 @@ from paper_library import (
     save_papers,
     find_duplicate_paper,
     get_paper_tags,
+    DISCOVERY_QUESTIONS,
 )
 
 class MainWindow(QMainWindow):
@@ -283,6 +285,150 @@ class MainWindow(QMainWindow):
 
         return scroll_area
 
+    def create_discovery_tab(self, paper, row):
+        stack = QStackedWidget()
+
+        scroll_area = QScrollArea()
+        scroll_area.setWidgetResizable(True)
+
+        content = QWidget()
+        layout = QVBoxLayout(content)
+        layout.setContentsMargins(20, 20, 20, 20)
+        layout.setSpacing(16)
+
+        answer_labels = {}
+
+        for field_key, question in DISCOVERY_QUESTIONS:
+            question_label = QLabel(question.strip())
+            question_label.setWordWrap(True)
+
+            question_label.setStyleSheet("""
+                font-size: 16px;
+                font-weight: bold;
+            """)
+
+            layout.addWidget(question_label)
+
+            answer = paper.get(field_key) or "Not answered yet."
+
+            answer_label = QLabel(answer)
+            answer_label.setTextFormat(Qt.TextFormat.PlainText)
+            answer_label.setWordWrap(True)
+
+            answer_label.setTextInteractionFlags(
+                Qt.TextInteractionFlag.TextSelectableByMouse
+            )
+
+            layout.addWidget(answer_label)
+            answer_labels[field_key] = answer_label
+
+        edit_button = QPushButton("Edit Responses")
+        layout.addWidget(edit_button)
+
+        layout.addStretch()
+
+        scroll_area.setWidget(content)
+        stack.addWidget(scroll_area)
+
+        edit_page = QWidget()
+        edit_layout = QVBoxLayout(edit_page)
+        edit_layout.setContentsMargins(20, 20, 20, 20)
+        edit_layout.setSpacing(12)
+
+        answer_inputs = {}
+
+        for field_key, question in DISCOVERY_QUESTIONS:
+            question_label = QLabel(question.strip())
+            question_label.setWordWrap(True)
+
+            edit_layout.addWidget(question_label)
+
+            answer_input = QTextEdit()
+            answer_input.setAcceptRichText(False)
+            answer_input.setTabChangesFocus(True)
+            answer_input.setPlaceholderText("Enter your response...")
+
+            edit_layout.addWidget(answer_input)
+
+            answer_inputs[field_key] = answer_input
+
+        button_layout = QHBoxLayout()
+
+        save_button = QPushButton("Save Responses")
+        cancel_button = QPushButton("Cancel")
+
+        button_layout.addStretch()
+        button_layout.addWidget(cancel_button)
+        button_layout.addWidget(save_button)
+
+        edit_layout.addLayout(button_layout)
+
+        stack.addWidget(edit_page)
+
+        def start_editing():
+            for field_key, answer_input in answer_inputs.items():
+                answer_input.setPlainText(
+                    paper.get(field_key) or ""
+                )
+
+            stack.setCurrentIndex(1)
+
+        def cancel_editing():
+            stack.setCurrentIndex(0)
+
+        def save_responses():
+            updated_paper = paper.copy()
+
+            for field_key, answer_input in answer_inputs.items():
+                updated_paper[field_key] = (
+                    answer_input.toPlainText().strip()
+                )
+
+            try:
+                papers = load_papers()
+
+                if row >= len(papers) or papers[row] != paper:
+                    QMessageBox.warning(
+                        stack,
+                        "Library Changed",
+                        "This paper has changed since it was opened. "
+                        "Your responses have not been saved."
+                    )
+                    return
+
+                papers[row] = updated_paper
+                save_papers(papers)
+
+            except (OSError, ValueError) as error:
+                QMessageBox.critical(
+                    stack,
+                    "Unable to Save Responses",
+                    f"Your responses could not be saved.\n\n{error}"
+                )
+                return
+
+            paper.update(updated_paper)
+
+            for field_key, answer_label in answer_labels.items():
+                answer_label.setText(
+                    paper.get(field_key) or "Not answered yet."
+                )
+
+            stack.setCurrentIndex(0)
+
+            QMessageBox.information(
+                stack,
+                "Responses Saved",
+                "Your discovery responses have been saved."
+            )
+
+        edit_button.clicked.connect(start_editing)
+        save_button.clicked.connect(save_responses)
+        cancel_button.clicked.connect(cancel_editing)
+
+        return stack
+
+
     def open_paper_details(self, row, column):
         paper = self.papers[row]
 
@@ -318,7 +464,7 @@ class MainWindow(QMainWindow):
         tabs = QTabWidget()
 
         overview_tab = self.create_overview_tab(paper)
-        discovery_tab = QWidget()
+        discovery_tab = self.create_discovery_tab(paper, row)
         journal_tab = QWidget()
         review_tab = QWidget()
         pdf_text_tab = QWidget()
