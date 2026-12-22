@@ -1,6 +1,6 @@
 import sys
 from datetime import datetime
-
+from PySide6.QtCore import Qt
 
 from PySide6.QtWidgets import (
     QApplication,
@@ -24,6 +24,8 @@ from PySide6.QtWidgets import (
     QTableWidgetItem,
     QHeaderView,
     QAbstractItemView,
+    QTabWidget,
+    QScrollArea,
 )
 
 from paper_library import (
@@ -32,6 +34,7 @@ from paper_library import (
     load_papers,
     save_papers,
     find_duplicate_paper,
+    get_paper_tags,
 )
 
 class MainWindow(QMainWindow):
@@ -167,9 +170,18 @@ class MainWindow(QMainWindow):
         )
 
         header.setSectionResizeMode(
-            3, QHeaderView.ResizeMode.ResizeToContents
+            3, QHeaderView.ResizeMode.Fixed
         )
+        self.library_table.ensurePolished()
+        status_width = self.library_table.fontMetrics().horizontalAdvance(
+            "Completed"
+        ) + 32
 
+        self.library_table.setColumnWidth(3, status_width)
+
+        self.library_table.cellDoubleClicked.connect(
+            self.open_paper_details
+        )
         self.workspace_layout.addWidget(self.library_table)
 
         self.main_layout.addWidget(self.workspace, 1)
@@ -185,14 +197,21 @@ class MainWindow(QMainWindow):
                 f"The library could not be loaded.\n\n{error}"
             )
             return
-
+        self.papers = papers
         self.library_table.setRowCount(len(papers))
+
+        status_labels = {
+            "to read": "To Read",
+            "reading": "Reading",
+            "read": "Completed"
+        }
 
         for row, paper in enumerate(papers):
             title = paper.get("title", "")
             author = paper.get("author", "")
             year = str(paper.get("publication_year", ""))
             status = paper.get("status", "")
+            status_label = status_labels.get(status, status)
 
             self.library_table.setItem(
                 row, 0, QTableWidgetItem(title)
@@ -204,8 +223,116 @@ class MainWindow(QMainWindow):
                 row, 2, QTableWidgetItem(year)
             )
             self.library_table.setItem(
-                row, 3, QTableWidgetItem(status)
+                row, 3, QTableWidgetItem(status_label)
             )
+
+    def create_overview_tab(self, paper):
+        scroll_area = QScrollArea()
+        scroll_area.setWidgetResizable(True)
+
+        content = QWidget()
+        layout = QVBoxLayout(content)
+        layout.setContentsMargins(20, 20, 20, 20)
+        layout.setSpacing(16)
+
+        form = QFormLayout()
+        form.setSpacing(12)
+
+        tags = get_paper_tags(paper)
+
+        fields = [
+            ("Publication Year", paper.get("publication_year")),
+            ("Date Added", paper.get("date_added")),
+            ("DOI", paper.get("doi")),
+            ("Source URL", paper.get("source_url")),
+            ("Tags", ", ".join(tags)),
+            ("PDF Path", paper.get("pdf_path")),
+        ]
+
+        for label, value in fields:
+            value_label = QLabel(str(value or "Not provided"))
+            value_label.setTextFormat(Qt.TextFormat.PlainText)
+            value_label.setWordWrap(True)
+            value_label.setTextInteractionFlags(
+                Qt.TextInteractionFlag.TextSelectableByMouse
+            )
+
+            form.addRow(f"{label}:", value_label)
+
+        layout.addLayout(form)
+
+        notes_heading = QLabel("Personal Notes")
+        notes_heading.setStyleSheet("""
+            font-size: 16px;
+            font-weight: bold;
+        """)
+
+        layout.addWidget(notes_heading)
+
+        notes = QLabel(paper.get("notes") or "No notes yet.")
+        notes.setTextFormat(Qt.TextFormat.PlainText)
+        notes.setWordWrap(True)
+        notes.setTextInteractionFlags(
+            Qt.TextInteractionFlag.TextSelectableByMouse
+        )
+
+        layout.addWidget(notes)
+        layout.addStretch()
+
+        scroll_area.setWidget(content)
+
+        return scroll_area
+
+    def open_paper_details(self, row, column):
+        paper = self.papers[row]
+
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Paper Details")
+        dialog.resize(700, 550)
+
+        layout = QVBoxLayout(dialog)
+
+        title_label = QLabel(paper.get("title", "Untitled"))
+        title_label.setWordWrap(True)
+
+        title_label.setStyleSheet("""
+            font-size: 20px;
+            font-weight: bold;
+        """)
+
+        layout.addWidget(title_label)
+        author_label = QLabel(
+            paper.get("author") or "Unknown Author"
+        )
+        author_label.setWordWrap(True)
+
+        status = self.library_table.item(row, 3).text()
+        status_label = QLabel(status)
+
+        header_layout = QHBoxLayout()
+        header_layout.addWidget(author_label, 1)
+        header_layout.addWidget(status_label)
+
+        layout.addLayout(header_layout)
+
+        tabs = QTabWidget()
+
+        overview_tab = self.create_overview_tab(paper)
+        discovery_tab = QWidget()
+        journal_tab = QWidget()
+        review_tab = QWidget()
+        pdf_text_tab = QWidget()
+
+        tabs.addTab(overview_tab, "Overview")
+        tabs.addTab(discovery_tab, "Discovery")
+        tabs.addTab(journal_tab, "Reading Journal")
+        tabs.addTab(review_tab, "Final Review")
+        tabs.addTab(pdf_text_tab, "PDF Text")
+
+        layout.addWidget(tabs)        
+
+        dialog.exec()
+        dialog.deleteLater()
 
     def confirm_duplicate(self, dialog, papers, new_paper):
 

@@ -284,7 +284,17 @@ Quick Add saves only the basic fields through `pdf_path`. This example also incl
 
 ## Noetic Margins GUI Preview
 
-**My Library** loads papers from the same `papers.json` file the command-line app uses. The table shows each paper's title, author, publication year, and reading status. Click a row to select it. The table is read-only. For full paper details, choose **2. View library** in the CLI.
+**My Library** loads papers from the same `papers.json` file the command-line app uses. The read-only table shows title, author, publication year, and reading status. The labels **To Read**, **Reading**, and **Completed** leave the stored status values unchanged.
+
+### View paper details
+
+Double-click any cell in a paper's row to open **Paper Details**. The title, author, and reading status stay visible above the tabs.
+
+**Overview** shows the publication year, date added, DOI, source URL, tags, PDF path, and personal notes. Scroll to read long notes or select and copy text. Missing details appear as "Not provided" and empty notes as "No notes yet."
+
+Discovery, Reading Journal, Final Review, and PDF Text are empty tabs for now. Use the command line to access those features.
+
+### Add a paper
 
 1. Click **+ Add Paper** in the sidebar. Enter a title and author. The publication year defaults to the current year and the reading status defaults to **To Read**.
 2. Optionally enter a DOI, source URL, comma-separated tags, and multiline notes. **Browse** selects a PDF path without copying the file.
