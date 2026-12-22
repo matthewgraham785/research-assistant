@@ -1,6 +1,6 @@
 # Research Assistant
 
-A local Python research workspace for academic papers. Use the Noetic Margins desktop preview or the command line to add papers, record why you chose them, keep a reading journal, and write your final reviews. Search and citation editing are available from the command line.
+A local Python research workspace for academic papers. Use the Noetic Margins desktop preview or the command line to add papers, record why you chose them, keep a reading journal, and write your final reviews. The desktop preview can search within a paper's extracted text. Use the command line for library-wide search and citation editing.
 
 ## Project Goal
 
@@ -292,7 +292,17 @@ Double-click any cell in a paper's row to open **Paper Details**. The title, aut
 
 **Overview** shows the publication year, date added, DOI, source URL, tags, PDF path, and personal notes. Scroll to read long notes or select and copy text. Missing details appear as "Not provided" and empty notes as "No notes yet."
 
-PDF Text is the only empty tab remaining. Use the command line to preview extracted text for now.
+### Read and search PDF text
+
+Open **Paper Details > PDF Text** to read or copy saved text, even if the original PDF is no longer available. The viewer is read-only.
+
+- **Open PDF** opens the attached file in your default Windows PDF reader.
+- **Extract Text** reads the attached PDF and saves its text to the library. Image-only scans may require OCR, which the app doesn't perform.
+- **Refresh Text** extracts the text again after confirmation. The app backs up the previous library before replacing it. Canceling, a failed extraction, or an empty result leaves the saved text intact.
+
+Press **Ctrl+F** on the PDF Text tab and type a word or phrase. Search ignores capitalization. The counter shows your position among the matches. The current match is bold on bright cyan; other matches appear in light teal.
+
+With the search field focused, press **Enter** for the next match, **Shift+Enter** for the previous one, or **Esc** to clear the search and return to the text. **Next** and **Previous** wrap around at either end.
 
 ### Edit Discovery and Final Review responses
 

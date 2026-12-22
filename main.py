@@ -1,6 +1,17 @@
 import sys
+import os
 from datetime import datetime
 from PySide6.QtCore import Qt
+
+from PySide6.QtGui import (
+    QColor,
+    QFont,
+    QKeySequence,
+    QShortcut,
+    QSyntaxHighlighter,
+    QTextCharFormat,
+    QTextCursor,
+)
 
 from PySide6.QtWidgets import (
     QApplication,
@@ -18,6 +29,7 @@ from PySide6.QtWidgets import (
     QComboBox,
     QFileDialog,
     QTextEdit,
+    QPlainTextEdit,
     QDialogButtonBox,
     QMessageBox,
     QTableWidget,
@@ -36,10 +48,50 @@ from paper_library import (
     save_papers,
     find_duplicate_paper,
     get_paper_tags,
+    PROJECT_DIR,
+    pdf_file_exists,
+    extract_pdf_text,
     DISCOVERY_QUESTIONS,
     READING_QUESTIONS,
     REVIEW_QUESTIONS,
 )
+
+class ActiveMatchHighlighter(QSyntaxHighlighter):
+    def __init__(self, document):
+        super().__init__(document)
+        self.match = None
+
+    def set_match(self, cursor):
+        previous_match = self.match
+        self.match = cursor
+
+        if previous_match is not None:
+            self.rehighlightBlock(previous_match.block())
+
+        if cursor is not None:
+            self.rehighlightBlock(cursor.block())
+
+    def highlightBlock(self, text):
+        if self.match is None:
+            return
+
+        if self.currentBlock() != self.match.block():
+            return
+
+        start = (
+            self.match.selectionStart()
+            - self.currentBlock().position()
+        )
+
+        length = (
+            self.match.selectionEnd()
+            - self.match.selectionStart()
+        )
+
+        text_format = QTextCharFormat()
+        text_format.setFontWeight(QFont.Weight.Bold)
+
+        self.setFormat(start, length, text_format)
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -674,7 +726,373 @@ class MainWindow(QMainWindow):
 
         return result
 
-     
+    def open_attached_pdf(self, paper):
+        pdf_path = paper.get("pdf_path") or ""
+
+        if not pdf_path:
+            QMessageBox.warning(
+                self,
+                "No PDF Attached",
+                "This paper does not have an attached PDF."
+            )
+            return
+
+        if not pdf_path.lower().endswith(".pdf"):
+            QMessageBox.warning(
+                self,
+                "Invalid File Type",
+                "The attached file must be a PDF."
+            )
+            return
+
+        if not pdf_file_exists(pdf_path):
+            QMessageBox.warning(
+                self,
+                "PDF Not Found",
+                "The attached PDF could not be found."
+            )
+            return
+
+        full_path = os.path.join(PROJECT_DIR, pdf_path)
+
+        try:
+            os.startfile(full_path)
+        except OSError as error:
+            QMessageBox.critical(
+                self,
+                "Unable to Open PDF",
+                f"The PDF could not be opened.\n\n{error}"
+            )
+
+    def create_pdf_text_tab(self, paper, row):
+        tab = QWidget()
+        layout = QVBoxLayout(tab)
+        layout.setContentsMargins(20, 20, 20, 20)
+        layout.setSpacing(12)
+
+        extracted_text = paper.get("extracted_text") or ""
+        pdf_path = paper.get("pdf_path") or ""
+
+        heading = QLabel("Extracted PDF Text")
+        heading.setStyleSheet("""
+            font-size: 17px;
+            font-weight: bold;
+        """)
+
+        layout.addWidget(heading)
+
+        controls_layout = QHBoxLayout()
+
+        open_pdf_button = QPushButton("Open PDF")
+        open_pdf_button.setMinimumHeight(36)
+
+        open_pdf_button.clicked.connect(
+            lambda: self.open_attached_pdf(paper)
+        )
+
+        controls_layout.addWidget(open_pdf_button)
+        extract_button = QPushButton("Extract Text")
+        extract_button.setMinimumHeight(36)
+
+        extract_button.setEnabled(
+            not bool(extracted_text.strip())
+        )
+
+        controls_layout.addWidget(extract_button)
+        refresh_button = QPushButton("Refresh Text")
+        refresh_button.setMinimumHeight(36)
+
+        refresh_button.setEnabled(
+            bool(extracted_text.strip())
+        )
+
+        controls_layout.addWidget(refresh_button)
+        controls_layout.addStretch()
+
+        layout.addLayout(controls_layout)
+
+        search_layout = QHBoxLayout()
+
+        search_input = QLineEdit()
+        search_input.setPlaceholderText("Search within paper...")
+        search_input.setClearButtonEnabled(True)
+        search_input.setMinimumHeight(34)
+
+        previous_button = QPushButton("Previous")
+        next_button = QPushButton("Next")
+
+        previous_button.setEnabled(False)
+        next_button.setEnabled(False)
+
+        previous_button.setAutoDefault(False)
+        next_button.setAutoDefault(False)
+
+        match_label = QLabel("")
+        match_label.setMinimumWidth(90)
+
+        search_layout.addWidget(search_input, 1)
+        search_layout.addWidget(previous_button)
+        search_layout.addWidget(next_button)
+        search_layout.addWidget(match_label)
+
+        layout.addLayout(search_layout)
+
+        text_viewer = QPlainTextEdit()
+        text_viewer.setReadOnly(True)
+        text_viewer.setTabChangesFocus(True)
+
+        if extracted_text.strip():
+            text_viewer.setPlainText(extracted_text)
+
+        elif pdf_path:
+            text_viewer.setPlaceholderText(
+                "This paper has a PDF path, but no extracted text "
+                "has been saved yet."
+            )
+
+        else:
+            text_viewer.setPlaceholderText(
+                "No PDF is attached to this paper."
+            )
+
+        layout.addWidget(text_viewer)
+        active_highlighter = ActiveMatchHighlighter(
+            text_viewer.document()
+        )
+        matches = []
+        current_match = -1
+
+        def highlight_matches():
+            selections = []
+
+            for index, cursor in enumerate(matches):
+                selection = QTextEdit.ExtraSelection()
+                selection.cursor = cursor
+
+                if index == current_match:
+                    background = QColor("#00D9EF")
+                else:
+                    background = QColor("#C9F1EF")
+
+                selection.format.setBackground(background)
+                selection.format.setForeground(
+                    QColor("#05090D")
+                )
+
+                selections.append(selection)
+
+            text_viewer.setExtraSelections(selections)
+            active_highlighter.set_match(matches[current_match])
+
+        def show_match():
+            if not matches:
+                return
+
+            cursor = QTextCursor(matches[current_match])
+            cursor.clearSelection()
+
+            text_viewer.setTextCursor(cursor)
+            text_viewer.ensureCursorVisible()
+
+            highlight_matches()
+
+            match_label.setText(
+                f"{current_match + 1} of {len(matches)}"
+            )
+
+        def search_document():
+            nonlocal current_match
+
+            matches.clear()
+            text_viewer.setExtraSelections([])
+            active_highlighter.set_match(None)
+            current_match = -1
+
+            cursor = text_viewer.textCursor()
+            cursor.clearSelection()
+            text_viewer.setTextCursor(cursor)
+
+            search_term = search_input.text().strip()
+
+            previous_button.setEnabled(False)
+            next_button.setEnabled(False)
+
+            if not search_term:
+                match_label.setText("")
+                return
+
+            document = text_viewer.document()
+            cursor = document.find(search_term)
+
+            while not cursor.isNull():
+                matches.append(cursor)
+                cursor = document.find(search_term, cursor)
+
+            if not matches:
+                match_label.setText("No matches")
+                return
+
+            current_match = 0
+
+            previous_button.setEnabled(True)
+            next_button.setEnabled(True)
+
+            show_match()
+
+        def next_match():
+            nonlocal current_match
+
+            if matches:
+                current_match = (current_match + 1) % len(matches)
+                show_match()
+
+        def previous_match():
+            nonlocal current_match
+
+            if matches:
+                current_match = (current_match - 1) % len(matches)
+                show_match()
+
+        search_input.textChanged.connect(search_document)
+        next_button.clicked.connect(next_match)
+        previous_button.clicked.connect(previous_match)
+  
+
+        def focus_search():
+            search_input.setFocus()
+            search_input.selectAll()
+
+        def clear_search():
+            search_input.clear()
+            text_viewer.setFocus()
+
+        find_shortcut = QShortcut(
+            QKeySequence.StandardKey.Find, tab
+        )
+        find_shortcut.activated.connect(focus_search)
+
+        for key, action in [
+            ("Return", next_match),
+            ("Enter", next_match),
+            ("Shift+Return", previous_match),
+            ("Shift+Enter", previous_match),
+            ("Escape", clear_search),
+        ]:
+            shortcut = QShortcut(
+                QKeySequence(key), search_input
+            )
+            shortcut.setContext(
+                Qt.ShortcutContext.WidgetShortcut
+            )
+            shortcut.activated.connect(action)
+
+        def extract_text():
+            if not pdf_path:
+                QMessageBox.warning(
+                    tab,
+                    "No PDF Attached",
+                    "Please attach a PDF before extracting text."
+                )
+                return
+
+            if not pdf_path.lower().endswith(".pdf"):
+                QMessageBox.warning(
+                    tab,
+                    "Invalid File Type",
+                    "The attached file must be a PDF."
+                )
+                return
+
+            if not pdf_file_exists(pdf_path):
+                QMessageBox.warning(
+                    tab,
+                    "PDF Not Found",
+                    "The attached PDF could not be found."
+                )
+                return
+
+            try:
+                text = extract_pdf_text(pdf_path)
+
+            except Exception as error:
+                QMessageBox.critical(
+                    tab,
+                    "Extraction Failed",
+                    f"Unable to extract PDF text.\n\n{error}"
+                )
+                return
+
+            if not text.strip():
+                QMessageBox.warning(
+                    tab,
+                    "No Text Found",
+                    "No readable text was found. "
+                    "This PDF may contain scanned images."
+                )
+                return
+
+            updated_paper = paper.copy()
+            updated_paper["extracted_text"] = text
+
+            try:
+                papers = load_papers()
+
+                if row >= len(papers) or papers[row] != paper:
+                    QMessageBox.warning(
+                        tab,
+                        "Library Changed",
+                        "This paper has changed since it was opened. "
+                        "The extracted text has not been saved."
+                    )
+                    return
+
+                papers[row] = updated_paper
+                save_papers(papers)
+
+            except (OSError, ValueError) as error:
+                QMessageBox.critical(
+                    tab,
+                    "Unable to Save Text",
+                    f"Extracted text could not be saved.\n\n{error}"
+                )
+                return
+
+            paper.update(updated_paper)
+            text_viewer.setPlainText(text)
+            search_document()
+            extract_button.setEnabled(False)
+            refresh_button.setEnabled(True)
+
+            QMessageBox.information(
+                tab,
+                "Extraction Complete",
+                f"Successfully extracted and saved "
+                f"{len(text):,} characters."
+            )
+
+        def refresh_text():
+            answer = QMessageBox.question(
+                tab,
+                "Refresh PDF Text",
+                "This will replace the previously extracted text "
+                "with a new extraction from the attached PDF.\n\n"
+                "Your personal notes and research responses "
+                "will not be changed.\n\n"
+                "Do you want to continue?",
+                QMessageBox.StandardButton.Yes |
+                QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No
+            )
+
+            if answer != QMessageBox.StandardButton.Yes:
+                return
+
+            extract_text()
+
+        extract_button.clicked.connect(extract_text)
+        refresh_button.clicked.connect(refresh_text)
+
+        return tab
     def open_paper_details(self, row, column):
         paper = self.papers[row]
 
@@ -717,7 +1135,8 @@ class MainWindow(QMainWindow):
         review_tab = self.create_response_tab(
             paper, row, REVIEW_QUESTIONS, numbered=True
         )
-        pdf_text_tab = QWidget()
+        pdf_text_tab = self.create_pdf_text_tab(paper, row)
+        
 
         tabs.addTab(overview_tab, "Overview")
         tabs.addTab(discovery_tab, "Discovery")
