@@ -37,6 +37,7 @@ from paper_library import (
     find_duplicate_paper,
     get_paper_tags,
     DISCOVERY_QUESTIONS,
+    READING_QUESTIONS,
 )
 
 class MainWindow(QMainWindow):
@@ -428,7 +429,221 @@ class MainWindow(QMainWindow):
 
         return stack
 
+    def create_journal_tab(self, paper, row):
+        tab = QWidget()
+        tab_layout = QVBoxLayout(tab)
 
+        add_entry_button = QPushButton("+ Add Journal Entry")
+        add_entry_button.setMinimumHeight(38)
+
+        tab_layout.addWidget(add_entry_button)
+
+        scroll_area = QScrollArea()
+        scroll_area.setWidgetResizable(True)
+
+        tab_layout.addWidget(scroll_area)
+
+        def refresh_journal():
+            content = self.create_journal_content(paper)
+            scroll_area.setWidget(content)
+            scroll_area.verticalScrollBar().setValue(0)
+
+        def add_entry():
+            result = self.open_journal_entry_dialog(tab, row)
+
+            if result == QDialog.DialogCode.Accepted:
+                refresh_journal()
+
+        add_entry_button.clicked.connect(add_entry)
+
+        refresh_journal()
+
+        return tab
+
+    def create_journal_content(self, paper):
+        content = QWidget()
+        layout = QVBoxLayout(content)
+        layout.setContentsMargins(20, 20, 20, 20)
+        layout.setSpacing(12)
+
+        journal = paper.get("reading_journal", [])
+
+        if not journal:
+            empty_label = QLabel("No journal entries yet.")
+            layout.addWidget(empty_label)
+
+        for number, entry in reversed(list(enumerate(journal, start=1))):
+            timestamp = entry.get("timestamp", "Unknown")
+            timestamp = timestamp.replace("T", " ")
+
+            entry_heading = QLabel(
+                f"Entry {number} - {timestamp}"
+            )
+
+            entry_heading.setStyleSheet("""
+                font-size: 17px;
+                font-weight: bold;
+            """)
+
+            layout.addWidget(entry_heading)
+
+            for field_key, question in READING_QUESTIONS:
+                answer = entry.get(field_key, "")
+
+                if not answer:
+                    continue
+
+                field_name = field_key.replace("_", " ").title()
+
+                field_label = QLabel(field_name)
+                field_label.setStyleSheet("font-weight: bold;")
+
+                layout.addWidget(field_label)
+
+                answer_label = QLabel(answer)
+                answer_label.setTextFormat(Qt.TextFormat.PlainText)
+                answer_label.setWordWrap(True)
+
+                answer_label.setTextInteractionFlags(
+                    Qt.TextInteractionFlag.TextSelectableByMouse
+                )
+
+                layout.addWidget(answer_label)
+
+            separator = QFrame()
+            separator.setFrameShape(QFrame.Shape.HLine)
+            layout.addWidget(separator)
+
+        layout.addStretch()
+
+        return content
+
+    def open_journal_entry_dialog(self, parent, row):
+        paper = self.papers[row]
+
+        dialog = QDialog(parent)
+        dialog.setWindowTitle("Add Journal Entry")
+        dialog.resize(650, 650)
+
+        layout = QVBoxLayout(dialog)
+
+        scroll_area = QScrollArea()
+        scroll_area.setWidgetResizable(True)
+
+        content = QWidget()
+        form_layout = QVBoxLayout(content)
+        form_layout.setContentsMargins(16, 16, 16, 16)
+        form_layout.setSpacing(12)
+
+        answer_inputs = {}
+
+        for field_key, question in READING_QUESTIONS:
+            question_label = QLabel(question.strip())
+            question_label.setWordWrap(True)
+
+            question_label.setStyleSheet("""
+                font-size: 15px;
+                font-weight: bold;
+            """)
+
+            form_layout.addWidget(question_label)
+
+            answer_input = QTextEdit()
+            answer_input.setAcceptRichText(False)
+            answer_input.setTabChangesFocus(True)
+            answer_input.setFixedHeight(100)
+            answer_input.setPlaceholderText("Enter your response...")
+
+            form_layout.addWidget(answer_input)
+
+            answer_inputs[field_key] = answer_input
+
+        scroll_area.setWidget(content)
+        layout.addWidget(scroll_area)
+
+        button_box = QDialogButtonBox(
+            QDialogButtonBox.StandardButton.Save
+            | QDialogButtonBox.StandardButton.Cancel
+        )
+
+        save_button = button_box.button(
+            QDialogButtonBox.StandardButton.Save
+        )
+
+        save_button.setText("Save Entry")
+
+        def save_entry():
+            entry = {}
+
+            for field_key, answer_input in answer_inputs.items():
+                answer = answer_input.toPlainText().strip()
+
+                if answer:
+                    entry[field_key] = answer
+
+            if not entry:
+                QMessageBox.warning(
+                    dialog,
+                    "Empty Journal Entry",
+                    "Please answer at least one question."
+                )
+                return
+
+            entry["timestamp"] = datetime.now().isoformat(
+                timespec="seconds"
+            )
+
+            updated_paper = paper.copy()
+            journal = paper.get("reading_journal", []).copy()
+
+            journal.append(entry)
+            updated_paper["reading_journal"] = journal
+
+            try:
+                papers = load_papers()
+
+                if row >= len(papers) or papers[row] != paper:
+                    QMessageBox.warning(
+                        dialog,
+                        "Library Changed",
+                        "This paper has changed since it was opened. "
+                        "Your journal entry has not been saved."
+                    )
+                    return
+
+                papers[row] = updated_paper
+                save_papers(papers)
+
+            except (OSError, ValueError) as error:
+                QMessageBox.critical(
+                    dialog,
+                    "Unable to Save Entry",
+                    f"Your entry could not be saved.\n\n{error}"
+                )
+                return
+
+            paper.update(updated_paper)
+
+            QMessageBox.information(
+                dialog,
+                "Entry Saved",
+                "Your journal entry has been saved."
+            )
+
+            dialog.accept()
+
+        button_box.accepted.connect(save_entry)
+        button_box.rejected.connect(dialog.reject)
+
+        layout.addWidget(button_box)
+
+        next(iter(answer_inputs.values())).setFocus()
+
+        result = dialog.exec()
+        dialog.deleteLater()
+
+        return result
+    
     def open_paper_details(self, row, column):
         paper = self.papers[row]
 
@@ -465,7 +680,7 @@ class MainWindow(QMainWindow):
 
         overview_tab = self.create_overview_tab(paper)
         discovery_tab = self.create_discovery_tab(paper, row)
-        journal_tab = QWidget()
+        journal_tab = self.create_journal_tab(paper, row)
         review_tab = QWidget()
         pdf_text_tab = QWidget()
 

@@ -1,6 +1,6 @@
 # Research Assistant
 
-A local Python research workspace for academic papers. Add papers, browse your library, and edit Discovery responses in the Noetic Margins desktop preview or the command line. Use the command line for search, citation edits, reading journals, and final reviews.
+A local Python research workspace for academic papers. Add papers, browse your library, edit Discovery responses, and keep a reading journal in the Noetic Margins desktop preview or the command line. Use the command line for search, citation edits, and final reviews.
 
 ## Project Goal
 
@@ -292,7 +292,7 @@ Double-click any cell in a paper's row to open **Paper Details**. The title, aut
 
 **Overview** shows the publication year, date added, DOI, source URL, tags, PDF path, and personal notes. Scroll to read long notes or select and copy text. Missing details appear as "Not provided" and empty notes as "No notes yet."
 
-Reading Journal, Final Review, and PDF Text are empty tabs for now. Use the command line to access those features.
+Final Review and PDF Text are empty tabs for now. Use the command line to access those features.
 
 ### Edit Discovery responses
 
@@ -303,6 +303,16 @@ Open **Paper Details > Discovery** to record why a paper caught your attention, 
 3. Choose **Save Responses** to back up the previous library, save your answers, and return to reading mode. **Cancel** discards the edits. Blank answers appear as "Not answered yet."
 
 If the save fails or the app detects that the paper has changed since it was loaded, the editor stays open with your draft. Copy any text you want to keep before closing the dialog to reload the library.
+
+### Keep a reading journal
+
+Open **Paper Details > Reading Journal** to see your sessions, newest first. Each entry shows its original number, timestamp, and only the questions you answered.
+
+1. Select **+ Add Journal Entry**. The button stays visible as you scroll through earlier sessions.
+2. Answer at least one of the six prompts. Use **Tab** and **Shift+Tab** to move between responses and **Enter** to start a new line.
+3. Choose **Save Entry** to back up the library and append a timestamped entry. The journal stays open and scrolls to the new entry. **Cancel** or **Esc** discards the draft without moving your place in the journal.
+
+If a save fails or the app detects that the paper changed elsewhere, the form stays open with your draft. Copy your responses before closing the form if you need to reload the library.
 
 ### Add a paper
 
