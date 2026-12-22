@@ -14,19 +14,29 @@ Start with an empty local workspace. No accounts, hosting, shared database, or A
 API are required. Export for ChatGPT creates a local Markdown file for the user
 to review and share manually. Nothing is uploaded automatically.
 
-## Delivery order
+## Version 1.8 delivery order
 
-1. **First working window:** Keep the CLI usable. Make the existing helpers safe
-   to import without loading, migrating, or saving data or starting the menu.
-   Build a PySide6 dashboard and read-only library using sample records.
-2. **Working research sessions:** Add the paper workspace, creation, editing,
-   duplicate warnings, research forms, search, and external PDF opening. Protect
-   drafts and test save failures before using personal records.
-3. **Workflow coverage:** Bring PDF text tools, Markdown export, backups, and
-   restoration into the GUI. Test real reading and writing tasks before packaging.
-4. **Further refinements:** Add embedded PDFs and the focus modes that require
-   them, advanced recovery, and additional personalization in small increments.
-   Package the tested Windows application for double-click launch in Version 2.0.
+The preview already supports adding and browsing papers, editing research
+responses, keeping a reading journal, and searching extracted PDF text.
+The following milestones cover the remaining desktop work:
+
+- **A. Paper management:** Share the Add/Edit form, check duplicates, support
+  status and attachment changes, protect drafts, and confirm deletion.
+- **B. Notes:** Add a dedicated editor, autosave, and visible save states.
+- **C. Reading workspace:** Embed the original PDF beside the notebook and
+  support all three focus modes. Keep the external reader available.
+- **D. Library navigation:** Give papers stable identities before adding
+  sorting and filters. Search results must open the right record regardless
+  of its position in the table.
+- **E. Dashboard:** Add sidebar navigation, reading progress, and recent papers.
+- **F. Export and recovery:** Bring Markdown export, backup management,
+  validated restoration, and draft recovery into the GUI.
+- **G. Design and testing:** Apply the visual identity and accessibility
+  preferences. Test real reading and writing sessions before packaging.
+
+Version 2.0 targets a packaged Windows application with double-click launch.
+PDF annotations, page-linked notes, and note revision history can follow the
+core reading workflow.
 
 Keep calculations and data access separate from prompts, printing, and Qt
 widgets. Reuse the existing JSON records and helpers. Avoid a second copy of
@@ -53,10 +63,21 @@ the library or a second implementation of matching and validation rules.
 ### Paper workspace
 
 Keep title, author, status, and Open PDF above the tabs. Offer Overview,
-Discovery, Reading Journal, Final Review, and PDF Text. On first open, start
+Discovery, Notes, Reading Journal, Final Review, and PDF Text. On first open, start
 at Discovery for unread papers, Reading Journal for active papers, and Final
 Review for completed papers. Let users revisit any tab without changing status.
 Optionally remember the last tab on later visits.
+
+**Notes** is one continuous, freeform editor per paper. Read and write the
+existing `paper["notes"]` field, treating a missing value as empty. Overview
+can show a short read-only preview. Keep one draft across tabs and focus modes;
+show pending, saving, saved, or failed beside the editor. A status change must
+not clear the draft or replace it with an older copy from the Edit Paper form.
+
+**Reading Journal** keeps timestamped sessions in `reading_journal`. A reader
+can jot down an idea in Notes mid-paragraph and later record progress and next
+steps in the journal. Neither action should create or overwrite the other.
+Keep both in library search, backups, and Markdown exports.
 
 Use a scrollable notebook with multiline responses by default. Guided Review
 shows one question at a time with progress, Previous, Next, and Skip. Both
@@ -75,9 +96,14 @@ Keep Quick Add short, with optional details and overridable duplicate warnings.
   paper title, save state, and a visible Exit Focus control. Keep failures visible.
 - Let `Esc` dismiss the active dialog first, then exit focus. Restore the previous
   layout, reading position, and draft. Remember each mode's layout locally.
-- Start with external PDF opening and Writing Focus. Until an embedded viewer
-  and a readable PDF are available, explain why PDF modes are unavailable.
-  Offer to locate a missing file without blocking notebook access.
+- Default to Research Focus when opening an attached PDF inside the app.
+  Show the original pages, figures, and tables on the left and all six tabs
+  on the right. Changing tabs must not close the PDF or reset its page or zoom.
+  Remember the last page per paper and the divider position locally.
+- Evaluate PySide6's `QPdfDocument`, `QPdfView`, and `QSplitter` for the viewer
+  and draggable divider. Keep PDF Text separate for searching extracted text.
+- If the PDF is missing or unreadable, keep the notebook available in Writing
+  Focus and offer to locate the file. Do not require a PDF to take notes.
 
 ## Visual identity
 
@@ -156,6 +182,10 @@ delete its PDF. Library backups contain paths, not PDF files. Plan draft recover
 a recycle bin, then paper history, journal recovery, and restoration previews.
 
 ## Checks before release
+
+- Open a paper with existing notes, write beside its PDF, switch to the journal,
+  and return. Verify the draft, PDF page, and zoom survive. Reopen after saving
+  and verify both the notes and the separate journal entry.
 
 - Start with empty and older libraries. Confirm browsing does not write data.
 - Complete a paper search, open a result, and return with filters intact.

@@ -39,7 +39,7 @@ The app links papers to local PDFs, checks file paths, and lets you preview and 
 
 ### Phase 3: Windows Desktop Workspace
 
-Use real papers to refine the workflow, then build and test a graphical interface with a searchable paper list and forms for reading notes. Reuse the existing Python logic and local files. Once the interface works, package the app so it launches on Windows with a double-click.
+I want to read an original PDF and take notes beside it without switching windows. The desktop preview already uses the same local library as the command line. I'll test the remaining workflow with real papers before packaging the app for Windows.
 
 ## Current Features
 
@@ -281,6 +281,22 @@ Quick Add saves only the basic fields through `pdf_path`. This example also incl
 - Version 1.7 (complete): Dates added, DOIs, source URLs, duplicate warnings, numbered search results with match details, and an interactive reading dashboard
 - Version 1.8 (in progress): Build the Noetic Margins desktop interface with PySide6
 - Version 2.0 (planned): Package the tested GUI as a Windows desktop application
+
+### What's next in Version 1.8
+
+The current preview opens original PDFs externally. **A dedicated Notes tab and a side-by-side PDF reader are planned for Version 1.8.** Notes will reuse each paper's existing personal notes for freeform writing. The Reading Journal will keep a separate, timestamped history of reading sessions.
+
+| Milestone | Planned work |
+| --- | --- |
+| A. Paper management | Reuse the Add Paper form to edit citations, status, tags, and PDF attachments. Protect unsaved changes and confirm deletions. |
+| B. Notes | Add a freeform editor with automatic saving and a visible save status. |
+| C. Reading workspace | Show the original PDF beside the notebook with a draggable divider, page navigation, zoom, and a remembered reading position. |
+| D. Library navigation | Add library-wide search, sorting, and filters. |
+| E. Dashboard | Show reading progress, next steps, and recent additions. |
+| F. Export and recovery | Bring Markdown export, backup management, and restoration into the desktop interface. |
+| G. Design and testing | Refine themes, scaling, and keyboard access. Test complete research sessions. |
+
+See [the workspace design](DESIGN.md) for the planned Reading, Writing, and Research focus modes.
 
 ## Noetic Margins GUI Preview
 
