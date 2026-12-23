@@ -284,13 +284,13 @@ Quick Add saves only the basic fields through `pdf_path`. This example also incl
 
 ### Version 1.8 milestones
 
-The current preview opens original PDFs externally. **A dedicated Notes tab and a side-by-side PDF reader are planned for Version 1.8.** Notes will reuse each paper's existing personal notes for freeform writing. The Reading Journal will keep a separate, timestamped history of reading sessions.
+The desktop preview saves personal notes as you write. Original PDFs still open externally. Next up is a reading workspace where you can see the PDF and your notes side by side.
 
 | Milestone | Progress and plans |
 | --- | --- |
 | A. Paper management | **Complete.** Add, edit, and delete papers with draft warnings, confirmation, and automatic backups. |
-| B. Notes | **Next.** Add a freeform editor with automatic saving and a visible save status. |
-| C. Reading workspace | Show the original PDF beside the notebook with a draggable divider, page navigation, zoom, and a remembered reading position. |
+| B. Notes | **Complete.** Edit personal notes with automatic saving, a manual save button, and a visible save status. |
+| C. Reading workspace | **Next.** Show the original PDF beside the notebook with a draggable divider, page navigation, zoom, and a remembered reading position. |
 | D. Library navigation | Add library-wide search, sorting, and filters. |
 | E. Dashboard | Show reading progress, next steps, and recent additions. |
 | F. Export and recovery | Bring Markdown export, backup management, and restoration into the desktop interface. |
@@ -310,6 +310,14 @@ The opening tab follows the paper's reading status: **To Read** opens Discovery,
 
 **Overview** shows the publication year, date added, DOI, source URL, tags, PDF path, and personal notes. Scroll to read long notes or select and copy text. Missing details appear as "Not provided" and empty notes as "No notes yet."
 
+### Write personal notes
+
+Open **Paper Details > Notes** to write or revise the paper's existing personal notes. Use **Reading Journal** instead when you want a separate dated entry for each reading session.
+
+Notes save automatically three seconds after your last change, even if you switch tabs. Choose **Save Notes** to save immediately. The status changes from **Unsaved changes** to **Saved** after a successful save.
+
+If you see **Save failed**, your draft stays in the editor. Copy it before closing if you need to reload the library. Wait for **Saved** before opening **Edit Paper**.
+
 ### Edit a paper
 
 Choose **Edit Paper** above the tabs to update citation details, tags, reading status, personal notes, or the PDF path. Missing statuses appear as **Not specified**. Editing another field preserves a missing or unfamiliar status unless you explicitly choose a new one.
@@ -322,7 +330,9 @@ Changing or clearing the PDF path removes the saved text extraction, not the ori
 
 If you cancel or close a changed Add Paper, Edit Paper, or Add Journal Entry form, the app asks before discarding your work. In the warning, **Cancel** keeps your draft and is the default. **Discard** drops the changes.
 
-You can switch tabs without losing Discovery or Final Review drafts. Canceling an edit checks that tab only. Closing Paper Details checks both tabs, even when hidden, and shows one warning. Choosing **Discard** there drops all unsaved responses in that window. These warnings do not automatically save drafts.
+Closing Paper Details checks Notes, Discovery, and Final Review together, even when those tabs are hidden. While the warning is open, Notes waits to save. **Cancel** keeps the window open and lets autosaving resume. **Discard** drops all unsaved changes in that window. It cannot undo an earlier save.
+
+Discovery and Final Review still require manual saving. Switching tabs keeps those drafts, and canceling an edit checks only that tab.
 
 ### Delete a paper
 

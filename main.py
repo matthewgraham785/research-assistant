@@ -1,7 +1,7 @@
 import sys
 import os
 from datetime import datetime
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
 
 from PySide6.QtGui import (
     QColor,
@@ -1154,6 +1154,147 @@ class MainWindow(QMainWindow):
         refresh_button.clicked.connect(refresh_text)
 
         return tab
+
+    def create_notes_tab(self, paper, row):
+        tab = QWidget()
+
+        layout = QVBoxLayout(tab)
+        layout.setContentsMargins(20, 20, 20, 20)
+        layout.setSpacing(12)
+
+        heading = QLabel("Personal Notes")
+
+        heading.setStyleSheet("""
+            font-size: 18px;
+            font-weight: bold;
+        """)
+
+        layout.addWidget(heading)
+
+        notes_editor = QPlainTextEdit()
+        notes_editor.setTabChangesFocus(True)
+
+        notes_editor.setPlaceholderText(
+            "Write your personal notes here..."
+        )
+
+        notes_editor.setPlainText(
+            paper.get("notes") or ""
+        )
+
+        notes_editor.setStyleSheet("""
+            QPlainTextEdit {
+                font-size: 15px;
+                padding: 12px;
+                border: 1px solid #BEC4C9;
+                border-radius: 6px;
+            }
+        """)
+
+        layout.addWidget(notes_editor, 1)
+
+        controls_layout = QHBoxLayout()
+
+        save_status = QLabel("Saved")
+
+        save_button = QPushButton("Save Notes")
+        save_button.setMinimumHeight(36)
+        save_button.setEnabled(False)
+
+        controls_layout.addWidget(save_status)
+        controls_layout.addStretch()
+        controls_layout.addWidget(save_button)
+
+        layout.addLayout(controls_layout)
+
+        saved_notes = notes_editor.toPlainText()
+        autosave_timer = QTimer(tab)
+        autosave_timer.setSingleShot(True)
+        autosave_timer.setInterval(3000)
+
+        def has_unsaved_changes():
+            return notes_editor.toPlainText() != saved_notes
+
+        tab.has_unsaved_changes = has_unsaved_changes
+
+        def update_save_status():
+            if has_unsaved_changes():
+                save_status.setText("Unsaved changes")
+                save_button.setEnabled(True)
+                autosave_timer.start()
+            else:
+                save_status.setText("Saved")
+                save_button.setEnabled(False)
+                autosave_timer.stop()
+
+        def save_notes():
+            nonlocal saved_notes
+
+            autosave_timer.stop()
+
+            if not has_unsaved_changes():
+                return
+
+            save_status.setText("Saving...")
+
+            updated_paper = paper.copy()
+            updated_paper["notes"] = notes_editor.toPlainText()
+
+            try:
+                papers = load_papers()
+
+                if row >= len(papers) or papers[row] != paper:
+                    save_status.setText("Save failed")
+
+                    QMessageBox.warning(
+                        tab,
+                        "Library Changed",
+                        "This paper has changed since it was opened. "
+                        "Your notes have not been saved."
+                    )
+                    return
+
+                papers[row] = updated_paper
+                save_papers(papers)
+
+            except (OSError, ValueError) as error:
+                save_status.setText("Save failed")
+
+                QMessageBox.critical(
+                    tab,
+                    "Unable to Save Notes",
+                    f"Your notes could not be saved.\n\n{error}"
+                )
+                return
+
+            paper.update(updated_paper)
+            saved_notes = notes_editor.toPlainText()
+
+            update_save_status()
+
+        def reload_notes():
+            nonlocal saved_notes
+
+            saved_notes = paper.get("notes") or ""
+            notes_editor.setPlainText(saved_notes)
+            update_save_status()
+
+        tab.reload_notes = reload_notes
+
+        notes_editor.textChanged.connect(update_save_status)
+        save_button.clicked.connect(save_notes)
+
+        def autosave_notes():
+            if isinstance(QApplication.activeModalWidget(), QMessageBox):
+                autosave_timer.start()
+                return
+
+            save_notes()
+
+        autosave_timer.timeout.connect(autosave_notes)
+
+        return tab
+
     def open_paper_details(self, row, column):
         paper = self.papers[row]
 
@@ -1215,6 +1356,7 @@ class MainWindow(QMainWindow):
         tabs = QTabWidget()
 
         overview_tab = self.create_overview_tab(paper)
+        notes_tab = self.create_notes_tab(paper, row)
         discovery_tab = self.create_response_tab(
             paper, row, DISCOVERY_QUESTIONS
         )
@@ -1227,6 +1369,7 @@ class MainWindow(QMainWindow):
 
         tabs.addTab(overview_tab, "Overview")
         tabs.addTab(discovery_tab, "Discovery")
+        tabs.addTab(notes_tab, "Notes")
         tabs.addTab(journal_tab, "Reading Journal")
         tabs.addTab(review_tab, "Final Review")
         tabs.addTab(pdf_text_tab, "PDF Text")
@@ -1235,6 +1378,7 @@ class MainWindow(QMainWindow):
             return (
                 discovery_tab.has_unsaved_changes()
                 or review_tab.has_unsaved_changes()
+                or notes_tab.has_unsaved_changes()
             )
 
         dialog.has_unsaved_changes = has_unsaved_changes
@@ -1251,6 +1395,17 @@ class MainWindow(QMainWindow):
         tabs.setCurrentWidget(default_tab)
 
         def edit_paper():
+            nonlocal pdf_text_tab
+
+            if notes_tab.has_unsaved_changes():
+                QMessageBox.warning(
+                    dialog,
+                    "Unsaved Notes",
+                    "Please save your personal notes before "
+                    "editing the paper information."
+                )
+                return
+
             previous_pdf_path = paper.get("pdf_path") or ""
             selected_tab = tabs.currentIndex()
 
@@ -1284,6 +1439,7 @@ class MainWindow(QMainWindow):
             )
 
             status_label.setText(display_status)
+            notes_tab.reload_notes()
 
             old_overview = tabs.widget(0)
             tabs.removeTab(0)
@@ -1297,12 +1453,18 @@ class MainWindow(QMainWindow):
             old_overview.deleteLater()
 
             if previous_pdf_path != paper.get("pdf_path", ""):
-                old_pdf_tab = tabs.widget(4)
-                tabs.removeTab(4)
+                pdf_index = tabs.indexOf(pdf_text_tab)
+                old_pdf_tab = pdf_text_tab
+
+                tabs.removeTab(pdf_index)
+
+                pdf_text_tab = self.create_pdf_text_tab(
+                    paper, row
+                )
 
                 tabs.insertTab(
-                    4,
-                    self.create_pdf_text_tab(paper, row),
+                    pdf_index,
+                    pdf_text_tab,
                     "PDF Text"
                 )
 
