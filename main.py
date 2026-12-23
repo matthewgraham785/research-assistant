@@ -59,6 +59,9 @@ from paper_library import (
     save_papers,
     find_duplicate_paper,
     get_paper_tags,
+    get_library_stats,
+    get_currently_reading,
+    get_recently_added,
     PROJECT_DIR,
     pdf_file_exists,
     extract_pdf_text,
@@ -215,7 +218,49 @@ class MainWindow(QMainWindow):
         self.add_paper_button.clicked.connect(
             lambda: self.open_paper_form()
         )
-        self.sidebar_layout.addWidget(self.add_paper_button)    
+        self.sidebar_layout.addWidget(self.add_paper_button)
+        self.dashboard_button = QPushButton("Dashboard")
+        self.library_button = QPushButton("My Library")
+
+        for button in [
+            self.dashboard_button,
+            self.library_button
+        ]:
+            button.setCheckable(True)
+            button.setAutoExclusive(True)
+            button.setMinimumHeight(42)
+
+            button.setStyleSheet("""
+                QPushButton {
+                    background-color: transparent;
+                    color: #F2F4F5;
+                    border: none;
+                    border-radius: 6px;
+                    padding-left: 14px;
+                    text-align: left;
+                    font-size: 15px;
+                }
+
+                QPushButton:hover {
+                    background-color: #064469;
+                }
+
+                QPushButton:checked {
+                    background-color: #005FA8;
+                    color: #FFFFFF;
+                    font-weight: bold;
+                }
+            """)
+
+            self.sidebar_layout.addWidget(button)
+
+        self.dashboard_button.clicked.connect(
+            self.show_dashboard
+        )
+
+        self.library_button.clicked.connect(
+            self.show_library
+        )   
         self.sidebar_layout.addStretch()
 
         self.main_layout.addWidget(self.sidebar)
@@ -435,8 +480,291 @@ class MainWindow(QMainWindow):
         )
         self.workspace_layout.addWidget(self.library_table)
 
-        self.main_layout.addWidget(self.workspace, 1)
+        self.dashboard_page = QScrollArea()
+        self.dashboard_page.setWidgetResizable(True)
+
+        self.dashboard_page.setStyleSheet("""
+            QScrollArea {
+                background-color: #F2F4F5;
+                border: none;
+            }
+
+            QWidget {
+                background-color: #F2F4F5;
+                color: #031D30;
+            }
+        """)
+
+        self.workspace_stack = QStackedWidget()
+        self.workspace_stack.addWidget(self.dashboard_page)
+        self.workspace_stack.addWidget(self.workspace)
+
+        self.main_layout.addWidget(self.workspace_stack, 1)
+
+        self.papers = []
+        self.paper_order = []
+
         self.refresh_library()
+        self.show_dashboard()
+
+    def show_dashboard(self):
+        self.workspace_stack.setCurrentWidget(self.dashboard_page)
+        self.dashboard_button.setChecked(True)
+
+    def show_library(self):
+        self.workspace_stack.setCurrentWidget(self.workspace)
+        self.library_button.setChecked(True)
+
+    def open_dashboard_paper(self, paper, open_pdf=False):
+        paper_index = next(
+            index
+            for index, item in enumerate(self.papers)
+            if item is paper
+        )
+
+        display_row = self.paper_order.index(paper_index)
+
+        self.open_paper_details(
+            display_row,
+            0,
+            open_pdf=open_pdf
+        )
+
+    def add_dashboard_journal_entry(self, paper):
+        paper_index = next(
+            index
+            for index, item in enumerate(self.papers)
+            if item is paper
+        )
+
+        result = self.open_journal_entry_dialog(
+            self,
+            paper_index
+        )
+
+        if result == QDialog.DialogCode.Accepted:
+            self.display_library()
+            self.refresh_dashboard()
+
+    def create_dashboard_actions(self, paper, include_journal=False):
+        actions = QHBoxLayout()
+        actions.setSpacing(10)
+
+        open_button = QPushButton("Open Paper")
+        pdf_button = QPushButton("Read PDF")
+
+        buttons = [open_button, pdf_button]
+
+        open_button.clicked.connect(
+            lambda: self.open_dashboard_paper(paper)
+        )
+
+        pdf_button.clicked.connect(
+            lambda: self.open_dashboard_paper(
+                paper,
+                open_pdf=True
+            )
+        )
+
+        pdf_path = paper.get("pdf_path") or ""
+
+        pdf_available = (
+            pdf_path.lower().endswith(".pdf")
+            and pdf_file_exists(pdf_path)
+        )
+
+        pdf_button.setEnabled(pdf_available)
+
+        if not pdf_available:
+            pdf_button.setToolTip("No PDF file available")
+
+        if include_journal:
+            journal_button = QPushButton("Add Journal Entry")
+
+            journal_button.clicked.connect(
+                lambda: self.add_dashboard_journal_entry(paper)
+            )
+
+            buttons.append(journal_button)
+
+        for button in buttons:
+            button.setMinimumHeight(36)
+
+            button.setStyleSheet("""
+                QPushButton {
+                    background-color: #031D30;
+                    color: #FFFFFF;
+                    border: 1px solid #031D30;
+                    border-radius: 5px;
+                    padding: 6px 16px;
+                    font-weight: bold;
+                }
+
+                QPushButton:hover {
+                    background-color: #005FA8;
+                }
+
+                QPushButton:pressed {
+                    background-color: #05090D;
+                }
+
+                QPushButton:disabled {
+                    background-color: #DFE6EB;
+                    color: #465A68;
+                    border-color: #80929E;
+                }
+            """)
+
+            actions.addWidget(button)
+
+        actions.addStretch()
+
+        return actions
+
+    def refresh_dashboard(self):
+        content = QWidget()
+        layout = QVBoxLayout(content)
+        layout.setContentsMargins(24, 24, 24, 24)
+        layout.setSpacing(16)
+
+        heading = QLabel("Research Dashboard")
+        heading.setStyleSheet("""
+            font-size: 24px;
+            font-weight: bold;
+            color: #031D30;
+        """)
+        layout.addWidget(heading)
+
+        stats = get_library_stats([
+            {"status": paper.get("status", "")}
+            for paper in self.papers
+        ])
+
+        stats_layout = QHBoxLayout()
+        stats_layout.setSpacing(12)
+
+        for label, key in [
+            ("Total Papers", "total"),
+            ("To Read", "to read"),
+            ("Reading", "reading"),
+            ("Completed", "read")
+        ]:
+            stat = QLabel(
+                f"{label}\n{stats[key]}"
+            )
+
+            stat.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            stat.setMinimumHeight(85)
+
+            stat.setStyleSheet("""
+                background-color: #FFFFFF;
+                color: #031D30;
+                border: 1px solid #BEC4C9;
+                border-radius: 6px;
+                font-size: 16px;
+                font-weight: bold;
+            """)
+
+            stats_layout.addWidget(stat, 1)
+
+        layout.addLayout(stats_layout)
+
+        reading_heading = QLabel("Continue Reading")
+        reading_heading.setStyleSheet("""
+            font-size: 19px;
+            font-weight: bold;
+            color: #031D30;
+        """)
+        layout.addWidget(reading_heading)
+
+        currently_reading = get_currently_reading(self.papers)
+
+        if not currently_reading:
+            layout.addWidget(
+                QLabel("No papers currently being read.")
+            )
+
+        for paper, entry in currently_reading:
+            title = paper.get("title") or "Untitled"
+            author = paper.get("author") or "Unknown Author"
+
+            if entry:
+                progress = entry.get("reading_progress") or "Not recorded"
+                next_steps = entry.get("next_steps") or "Not recorded"
+                last_session = (entry.get("timestamp") or "Unknown")[:10]
+            else:
+                progress = "No journal entries yet"
+                next_steps = "Not recorded"
+                last_session = "Not recorded"
+
+            details = QLabel(
+                f"{title}\n"
+                f"{author}\n\n"
+                f"Last Session: {last_session}\n"
+                f"Progress: {progress}\n"
+                f"Next Steps: {next_steps}"
+            )
+
+            details.setTextFormat(Qt.TextFormat.PlainText)
+            details.setWordWrap(True)
+            details.setStyleSheet("""
+                background-color: #FFFFFF;
+                color: #031D30;
+                border: 1px solid #BEC4C9;
+                border-left: 4px solid #007BDF;
+                border-radius: 6px;
+                padding: 14px;
+                font-size: 14px;
+            """)
+
+            layout.addWidget(details)
+            layout.addLayout(
+                self.create_dashboard_actions(
+                    paper,
+                    include_journal=True
+                )
+            )
+
+        recent_heading = QLabel("Recently Added")
+        recent_heading.setStyleSheet("""
+            font-size: 19px;
+            font-weight: bold;
+            color: #031D30;
+        """)
+        layout.addWidget(recent_heading)
+
+        recent_papers = get_recently_added(self.papers)
+
+        if not recent_papers:
+            layout.addWidget(
+                QLabel("No recently added papers.")
+            )
+
+        for paper in recent_papers:
+            title = paper.get("title") or "Untitled"
+            date_added = paper.get("date_added") or "Unknown"
+
+            recent = QLabel(f"{title}\nAdded: {date_added}")
+            recent.setTextFormat(Qt.TextFormat.PlainText)
+            recent.setWordWrap(True)
+
+            recent.setStyleSheet("""
+                background-color: #FFFFFF;
+                color: #031D30;
+                border: 1px solid #BEC4C9;
+                border-radius: 6px;
+                padding: 12px;
+                font-size: 14px;
+            """)
+
+            layout.addWidget(recent)
+            layout.addLayout(
+                self.create_dashboard_actions(paper)
+            )
+
+        layout.addStretch()
+
+        self.dashboard_page.setWidget(content)
 
     def refresh_library(self):
         try:
@@ -450,6 +778,7 @@ class MainWindow(QMainWindow):
             return
         self.papers = papers
         self.display_library()
+        self.refresh_dashboard()
 
     def display_library(self):
         self.paper_order = list(range(len(self.papers)))
@@ -1812,7 +2141,7 @@ class MainWindow(QMainWindow):
 
         return tab
 
-    def open_paper_details(self, display_row, column):
+    def open_paper_details(self, display_row, column, open_pdf=False):
         row = self.paper_order[display_row]
         paper = self.papers[row]
 
@@ -1948,7 +2277,10 @@ class MainWindow(QMainWindow):
         status = paper.get("status", "")
         default_tab = default_tabs.get(status, overview_tab)
 
-        tabs.setCurrentWidget(default_tab)
+        if open_pdf:
+            tabs.setCurrentWidget(reading_splitter)
+        else:
+            tabs.setCurrentWidget(default_tab)
 
         def edit_paper():
             nonlocal pdf_text_tab, pdf_reader_tab
@@ -2114,6 +2446,7 @@ class MainWindow(QMainWindow):
 
         dialog.exec()
         self.display_library()
+        self.refresh_dashboard()
         dialog.deleteLater()
 
     def confirm_duplicate(self, dialog, papers, new_paper):

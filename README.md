@@ -292,17 +292,26 @@ The desktop preview lets you search and sort your library, read a PDF beside you
 | B. Notes | **Complete.** Edit personal notes with automatic saving, a manual save button, and a visible save status. |
 | C. Reading workspace | **Complete.** Read and write side by side with page navigation, zoom, a saved divider position, and a bookmark for each PDF. |
 | D. Library navigation | **Complete.** Search, see where matches occur, sort columns, and combine status, tag, and year filters. |
-| E. Dashboard | **Next.** Show reading progress, next steps, and recent additions. |
-| F. Export and recovery | Bring Markdown export, backup management, and restoration into the desktop interface. |
+| E. Dashboard | **Complete.** Resume reading, open papers, and add journal entries from the dashboard. |
+| F. Export and recovery | **Next.** Bring Markdown export, backup management, and restoration into the desktop interface. |
 | G. Design and testing | Refine themes, scaling, and keyboard access. Test complete research sessions. |
 
 See [the workspace design](DESIGN.md) for the planned Reading, Writing, and Research focus modes.
 
 ## Noetic Margins GUI Preview
 
-**My Library** loads papers from the same `papers.json` file the command-line app uses. The read-only table shows title, author, publication year, and reading status. The labels **To Read**, **Reading**, and **Completed** leave the stored status values unchanged.
+### Resume work from the dashboard
+
+The desktop app opens on **Research Dashboard**. It shows your library total and counts for **To Read**, **Reading**, and **Completed**. Use the sidebar to switch between **Dashboard** and **My Library** without losing your search, filters, or sort order.
+
+- **Continue Reading** lists papers marked Reading. Each paper shows the latest journal entry's date, progress, and next steps when available. Choose **Add Journal Entry** to record a session and refresh the dashboard.
+- **Recently Added** shows up to five papers with a date added, newest first.
+
+In either section, **Open Paper** opens Paper Details on the tab for that paper's reading status. **Read PDF** takes you directly to the PDF and Notes workspace at your last saved page. The button is disabled if the attachment is missing or the path doesn't end in `.pdf`.
 
 ### Search, filter, and sort My Library
+
+**My Library** loads papers from the same `papers.json` file the command-line app uses. The read-only table shows title, author, publication year, and reading status. The labels **To Read**, **Reading**, and **Completed** leave the stored status values unchanged.
 
 Type a word or phrase in the search box. Results update as you type and ignore capitalization. Search checks titles, authors, tags, DOIs, source URLs, personal notes, Discovery and Final Review answers, journal entries, and saved PDF text.
 
