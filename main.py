@@ -1,7 +1,9 @@
 import sys
 import os
 from datetime import datetime
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import Qt, QTimer, QPointF, Signal
+from PySide6.QtPdf import QPdfDocument
+from PySide6.QtPdfWidgets import QPdfView
 
 from PySide6.QtGui import (
     QColor,
@@ -131,6 +133,13 @@ class ProtectedDialog(QDialog):
                 return
 
         super().reject()
+
+class PdfViewer(QPdfView):
+    resized = Signal()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.resized.emit()
 
 class MainWindow(QMainWindow):
     def __init__(self):
@@ -825,6 +834,168 @@ class MainWindow(QMainWindow):
                 f"The PDF could not be opened.\n\n{error}"
             )
 
+    def create_pdf_reader_tab(self, paper):
+        tab = QWidget()
+        layout = QVBoxLayout(tab)
+
+        pdf_path = paper.get("pdf_path") or ""
+
+        if not pdf_path or not pdf_file_exists(pdf_path):
+            layout.addWidget(QLabel("No PDF available."))
+            return tab
+
+        full_path = os.path.join(PROJECT_DIR, pdf_path)
+
+        document = QPdfDocument(tab)
+        error = document.load(full_path)
+
+        if error != QPdfDocument.Error.None_:
+            layout.addWidget(QLabel("Unable to load PDF."))
+            return tab
+
+        viewer = PdfViewer(tab)
+        viewer.setDocument(document)
+        viewer.setPageMode(QPdfView.PageMode.MultiPage)
+        viewer.setZoomMode(QPdfView.ZoomMode.FitToWidth)
+
+        navigator = viewer.pageNavigator()
+
+        navigation_layout = QHBoxLayout()
+
+        previous_button = QPushButton("Previous Page")
+        next_button = QPushButton("Next Page")
+        page_counter = QLabel()
+
+        navigation_layout.addStretch()
+        navigation_layout.addWidget(previous_button)
+        navigation_layout.addWidget(page_counter)
+        navigation_layout.addWidget(next_button)
+        navigation_layout.addStretch()
+
+        zoom_out_button = QPushButton("-")
+        zoom_in_button = QPushButton("+")
+        zoom_label = QLabel("100%")
+        fit_width_button = QPushButton("Fit Width")
+        fit_page_button = QPushButton("Fit Page")
+
+        zoom_out_button.setFixedWidth(36)
+        zoom_in_button.setFixedWidth(36)
+        zoom_label.setFixedWidth(60)
+        zoom_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+
+        zoom_out_button.setToolTip("Zoom Out")
+        zoom_in_button.setToolTip("Zoom In")
+
+        navigation_layout.addWidget(zoom_out_button)
+        navigation_layout.addWidget(zoom_label)
+        navigation_layout.addWidget(zoom_in_button)
+        navigation_layout.addWidget(fit_width_button)
+        navigation_layout.addWidget(fit_page_button)
+
+        layout.addLayout(navigation_layout)
+
+        def get_current_zoom():
+            if viewer.zoomMode() == QPdfView.ZoomMode.Custom:
+                return viewer.zoomFactor()
+
+            page = navigator.currentPage()
+            page_size = document.pagePointSize(page)
+            margins = viewer.documentMargins()
+
+            width = (
+                viewer.viewport().width()
+                - margins.left()
+                - margins.right()
+            )
+
+            height = (
+                viewer.viewport().height()
+                - margins.top()
+                - margins.bottom()
+            )
+
+            scale = viewer.logicalDpiX() / 72
+
+            width_zoom = width / (page_size.width() * scale)
+            height_zoom = height / (page_size.height() * scale)
+
+            if viewer.zoomMode() == QPdfView.ZoomMode.FitToWidth:
+                return width_zoom
+
+            return min(width_zoom, height_zoom)
+
+        def update_zoom_label():
+            zoom = get_current_zoom()
+            zoom_label.setText(f"{zoom:.0%}")
+
+            zoom_out_button.setEnabled(zoom > 0.25)
+            zoom_in_button.setEnabled(zoom < 4.0)
+
+        def change_zoom(multiplier):
+            zoom = get_current_zoom() * multiplier
+            zoom = max(0.25, min(zoom, 4.0))
+
+            viewer.setZoomMode(QPdfView.ZoomMode.Custom)
+            viewer.setZoomFactor(zoom)
+
+            update_zoom_label()
+
+        def fit_width():
+            viewer.setZoomMode(QPdfView.ZoomMode.FitToWidth)
+            update_zoom_label()
+
+        def fit_page():
+            viewer.setZoomMode(QPdfView.ZoomMode.FitInView)
+            update_zoom_label()
+
+        def update_navigation():
+            current_page = navigator.currentPage()
+            total_pages = document.pageCount()
+
+            page_counter.setText(
+                f"{current_page + 1} / {total_pages}"
+            )
+
+            previous_button.setEnabled(current_page > 0)
+            next_button.setEnabled(current_page < total_pages - 1)
+
+        previous_button.clicked.connect(
+            lambda: navigator.jump(
+                navigator.currentPage() - 1, QPointF()
+            )
+        )
+
+        next_button.clicked.connect(
+            lambda: navigator.jump(
+                navigator.currentPage() + 1, QPointF()
+            )
+        )
+
+        navigator.currentPageChanged.connect(update_navigation)
+
+        zoom_in_button.clicked.connect(
+            lambda: change_zoom(1.25)
+        )
+
+        zoom_out_button.clicked.connect(
+            lambda: change_zoom(0.8)
+        )
+
+        fit_width_button.clicked.connect(fit_width)
+        fit_page_button.clicked.connect(fit_page)
+
+        navigator.currentPageChanged.connect(update_zoom_label)
+        viewer.zoomFactorChanged.connect(update_zoom_label)
+
+        viewer.resized.connect(update_zoom_label)
+        update_zoom_label()
+
+        update_navigation()
+
+        layout.addWidget(viewer)
+
+        return tab
+
     def create_pdf_text_tab(self, paper, row):
         tab = QWidget()
         layout = QVBoxLayout(tab)
@@ -1365,7 +1536,7 @@ class MainWindow(QMainWindow):
             paper, row, REVIEW_QUESTIONS, numbered=True
         )
         pdf_text_tab = self.create_pdf_text_tab(paper, row)
-        
+        pdf_reader_tab = self.create_pdf_reader_tab(paper)
 
         tabs.addTab(overview_tab, "Overview")
         tabs.addTab(discovery_tab, "Discovery")
@@ -1373,6 +1544,7 @@ class MainWindow(QMainWindow):
         tabs.addTab(journal_tab, "Reading Journal")
         tabs.addTab(review_tab, "Final Review")
         tabs.addTab(pdf_text_tab, "PDF Text")
+        tabs.addTab(pdf_reader_tab, "PDF Reader")
 
         def has_unsaved_changes():
             return (
@@ -1395,7 +1567,7 @@ class MainWindow(QMainWindow):
         tabs.setCurrentWidget(default_tab)
 
         def edit_paper():
-            nonlocal pdf_text_tab
+            nonlocal pdf_text_tab, pdf_reader_tab
 
             if notes_tab.has_unsaved_changes():
                 QMessageBox.warning(
@@ -1469,6 +1641,21 @@ class MainWindow(QMainWindow):
                 )
 
                 old_pdf_tab.deleteLater()
+
+                reader_index = tabs.indexOf(pdf_reader_tab)
+                old_reader_tab = pdf_reader_tab
+
+                tabs.removeTab(reader_index)
+
+                pdf_reader_tab = self.create_pdf_reader_tab(paper)
+
+                tabs.insertTab(
+                    reader_index,
+                    pdf_reader_tab,
+                    "PDF Reader"
+                )
+
+                old_reader_tab.deleteLater()
 
             tabs.setCurrentIndex(selected_tab)
 

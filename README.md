@@ -284,13 +284,13 @@ Quick Add saves only the basic fields through `pdf_path`. This example also incl
 
 ### Version 1.8 milestones
 
-The desktop preview saves personal notes as you write. Original PDFs still open externally. Next up is a reading workspace where you can see the PDF and your notes side by side.
+The desktop preview now displays the original PDF and saves personal notes as you write. For now, the reader and notes have separate tabs.
 
 | Milestone | Progress and plans |
 | --- | --- |
 | A. Paper management | **Complete.** Add, edit, and delete papers with draft warnings, confirmation, and automatic backups. |
 | B. Notes | **Complete.** Edit personal notes with automatic saving, a manual save button, and a visible save status. |
-| C. Reading workspace | **Next.** Show the original PDF beside the notebook with a draggable divider, page navigation, zoom, and a remembered reading position. |
+| C. Reading workspace | **In progress.** The embedded reader supports page navigation and zoom. Next: side-by-side notes, a draggable divider, and a saved reading position. |
 | D. Library navigation | Add library-wide search, sorting, and filters. |
 | E. Dashboard | Show reading progress, next steps, and recent additions. |
 | F. Export and recovery | Bring Markdown export, backup management, and restoration into the desktop interface. |
@@ -339,6 +339,16 @@ Discovery and Final Review still require manual saving. Switching tabs keeps tho
 In **Paper Details**, choose **Delete Paper**. Save or discard unfinished Discovery and Final Review responses first. Check the title in the confirmation and choose **Yes** to delete. **No** is the default.
 
 Deletion removes the library record, including notes, research responses, journal entries, and extracted text. **The original PDF stays on disk.** If the app detects an external library change or cannot create the backup, it stops without deleting the record. After a successful deletion, Paper Details closes and the library refreshes. To recover a record, see [Restore a backup](#restore-a-backup). Restoration replaces the whole library, not just one paper.
+
+### Read the original PDF
+
+Open **Paper Details > PDF Reader** to see the attached PDF with its original layout, figures, and tables. You don't need to extract the text first.
+
+- Scroll or use **Previous Page** and **Next Page**. The counter shows the current page and total pages.
+- Use **+** and **-** to zoom manually from 25% to 400%.
+- Choose **Fit Width** to fill the reader horizontally or **Fit Page** to see a whole page. In either mode, the zoom percentage updates as you resize the window.
+
+If the file is missing or unreadable, use **Edit Paper** to select a working PDF. Saving a changed PDF path refreshes the reader without closing Paper Details.
 
 ### Read and search PDF text
 
