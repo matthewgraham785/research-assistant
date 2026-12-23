@@ -382,7 +382,7 @@ def format_paper_for_export(paper):
         f"- **Date Added:** {paper.get('date_added', 'Unknown')}",
         f"- **DOI:** {paper.get('doi') or 'Not provided'}",
         f"- **Source URL:** {paper.get('source_url') or 'Not provided'}",
-        f"- **Reading Status:** {paper['status']}",
+        f"- **Reading Status:** {paper.get('status') or 'Not specified'}",
         f"- **Tags:** {', '.join(tags)}",
         ""
     ]
@@ -441,11 +441,34 @@ def export_for_chatgpt(papers):
     if not selected_papers:
         return
 
-    export_dir = os.path.join(PROJECT_DIR, "exports")
+    try:
+        export_path = save_chatgpt_export(selected_papers)
+    except (OSError, KeyError, TypeError, ValueError) as error:
+        print(f"Export failed: {error}")
+        return
 
-    timestamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
-    filename = f"research-{timestamp}.md"
-    export_path = os.path.join(export_dir, filename)
+    print(f"Successfully exported {len(selected_papers)} papers.")
+    print(f"Saved to: {export_path}")
+
+
+def save_chatgpt_export(selected_papers, export_path=None):
+    if not selected_papers:
+        raise ValueError("Select at least one paper to export.")
+
+    if export_path is None:
+        export_dir = os.path.join(PROJECT_DIR, "exports")
+
+        timestamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+        filename = f"research-{timestamp}.md"
+
+        export_path = os.path.join(export_dir, filename)
+
+    export_path = os.path.abspath(export_path)
+    export_dir = os.path.dirname(export_path)
+
+    if not export_path.lower().endswith(".md"):
+        raise ValueError("Exports must be Markdown files.")
+
     temp_path = export_path + ".tmp"
     temp_created = False
 
@@ -461,21 +484,18 @@ def export_for_chatgpt(papers):
                 file.write(format_paper_for_export(paper))
                 file.write("\n---\n\n")
 
-        os.rename(temp_path, export_path)
+        os.replace(temp_path, export_path)
 
-    except OSError as error:
-        print(f"Export failed: {error}")
-
+    except (OSError, KeyError, TypeError, ValueError):
         if temp_created:
             try:
                 os.remove(temp_path)
             except OSError:
-                print("Unable to remove the temporary export file.")
+                pass
 
-        return
+        raise
 
-    print(f"Successfully exported {len(selected_papers)} papers.")
-    print(f"Saved to: {export_path}")
+    return export_path
 
 def backup_library():
     library_path = os.path.join(PROJECT_DIR, "papers.json")

@@ -40,6 +40,8 @@ from PySide6.QtWidgets import (
     QTextEdit,
     QPlainTextEdit,
     QDialogButtonBox,
+    QListWidget,
+    QListWidgetItem,
     QMessageBox,
     QTableWidget,
     QTableWidgetItem,
@@ -56,6 +58,7 @@ from paper_library import (
     clean_pdf_path,
     load_papers,
     find_search_matches,
+    save_chatgpt_export,
     save_papers,
     find_duplicate_paper,
     get_paper_tags,
@@ -260,7 +263,35 @@ class MainWindow(QMainWindow):
 
         self.library_button.clicked.connect(
             self.show_library
-        )   
+        )
+        self.export_button = QPushButton("Export for ChatGPT")
+        self.export_button.setMinimumHeight(42)
+
+        self.export_button.setStyleSheet("""
+            QPushButton {
+                background-color: transparent;
+                color: #F2F4F5;
+                border: none;
+                border-radius: 6px;
+                padding-left: 14px;
+                text-align: left;
+                font-size: 15px;
+            }
+
+            QPushButton:hover {
+                background-color: #064469;
+            }
+
+            QPushButton:pressed {
+                background-color: #005FA8;
+            }
+        """)
+
+        self.export_button.clicked.connect(
+            self.open_export_dialog
+        )
+
+        self.sidebar_layout.addWidget(self.export_button)
         self.sidebar_layout.addStretch()
 
         self.main_layout.addWidget(self.sidebar)
@@ -506,6 +537,311 @@ class MainWindow(QMainWindow):
 
         self.refresh_library()
         self.show_dashboard()
+
+    def open_export_dialog(self):
+        if not self.papers:
+            QMessageBox.information(
+                self,
+                "Export for ChatGPT",
+                "Your library is empty."
+            )
+            return
+
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Export for ChatGPT")
+        dialog.resize(700, 550)
+
+        dialog.setStyleSheet("""
+            QDialog {
+                background-color: #F2F4F5;
+            }
+
+            QLabel {
+                color: #031D30;
+                font-size: 14px;
+            }
+
+            QListWidget {
+                background-color: #FFFFFF;
+                color: #031D30;
+                border: 1px solid #687C89;
+                border-radius: 6px;
+                font-size: 14px;
+                padding: 6px;
+            }
+
+            QListWidget::item {
+                padding: 8px;
+            }
+
+            QListWidget::item:selected {
+                background-color: #D9F5FA;
+                color: #031D30;
+            }
+
+            QListWidget::indicator {
+                width: 18px;
+                height: 18px;
+                border: 2px solid #031D30;
+                border-radius: 4px;
+                background-color: #FFFFFF;
+            }
+
+            QListWidget::indicator:hover {
+                border-color: #007BDF;
+            }
+
+            QListWidget::indicator:checked {
+                background-color: #007BDF;
+                border-color: #031D30;
+            }
+
+            QPushButton {
+                background-color: #031D30;
+                color: #FFFFFF;
+                border: 1px solid #031D30;
+                border-radius: 5px;
+                padding: 8px 16px;
+                font-weight: bold;
+            }
+
+            QPushButton:hover {
+                background-color: #005FA8;
+            }
+
+            QPushButton:disabled {
+                background-color: #DFE6EB;
+                color: #465A68;
+                border-color: #80929E;
+            }
+        """)
+
+        layout = QVBoxLayout(dialog)
+        layout.setContentsMargins(24, 24, 24, 24)
+        layout.setSpacing(14)
+
+        heading = QLabel("Export for ChatGPT")
+        heading.setStyleSheet("""
+            font-size: 22px;
+            font-weight: bold;
+            color: #031D30;
+        """)
+
+        layout.addWidget(heading)
+
+        paper_list = QListWidget()
+        export_search = QLineEdit()
+        export_search.setPlaceholderText(
+            "Search by title, author, or year..."
+        )
+        export_search.setClearButtonEnabled(True)
+        export_search.setMinimumHeight(38)
+
+        export_search.setStyleSheet("""
+            QLineEdit {
+                background-color: #FFFFFF;
+                color: #031D30;
+                placeholder-text-color: #475E6C;
+                border: 1px solid #687C89;
+                border-radius: 5px;
+                padding: 5px 10px;
+                font-size: 14px;
+            }
+
+            QLineEdit:focus {
+                border: 2px solid #007BDF;
+            }
+        """)
+
+        layout.addWidget(export_search)
+
+        for paper_index in self.paper_order:
+            paper = self.papers[paper_index]
+
+            title = paper.get("title") or "Untitled"
+            author = paper.get("author") or "Unknown Author"
+            year = paper.get("publication_year") or "Unknown"
+
+            item = QListWidgetItem(
+                f"{title} - {author} ({year})"
+            )
+
+            item.setFlags(
+                item.flags() | Qt.ItemFlag.ItemIsUserCheckable
+            )
+
+            item.setCheckState(Qt.CheckState.Unchecked)
+
+            item.setData(
+                Qt.ItemDataRole.UserRole,
+                paper_index
+            )
+
+            paper_list.addItem(item)
+
+        layout.addWidget(paper_list, 1)
+        selection_layout = QHBoxLayout()
+
+        select_all_button = QPushButton("Select All")
+        clear_selection_button = QPushButton("Clear Selection")
+
+        selection_layout.addWidget(select_all_button)
+        selection_layout.addWidget(clear_selection_button)
+        selection_layout.addStretch()
+
+        layout.addLayout(selection_layout)
+
+        selection_count = QLabel("0 papers selected")
+        layout.addWidget(selection_count)
+
+        button_layout = QHBoxLayout()
+        button_layout.addStretch()
+
+        cancel_button = QPushButton("Cancel")
+        export_button = QPushButton("Export")
+
+        export_button.setEnabled(False)
+
+        def get_selected_papers():
+            selected = []
+
+            for index in range(paper_list.count()):
+                item = paper_list.item(index)
+
+                if item.checkState() == Qt.CheckState.Checked:
+                    paper_index = item.data(Qt.ItemDataRole.UserRole)
+                    selected.append(self.papers[paper_index])
+
+            return selected
+
+        def update_selection_count():
+            count = len(get_selected_papers())
+            label = "paper" if count == 1 else "papers"
+
+            selection_count.setText(
+                f"{count} {label} selected"
+            )
+
+            export_button.setEnabled(count > 0)
+
+        def filter_export_list():
+            search_text = export_search.text().strip().casefold()
+
+            for index in range(paper_list.count()):
+                item = paper_list.item(index)
+                item.setHidden(
+                    search_text not in item.text().casefold()
+                )
+
+        def select_all():
+            with QSignalBlocker(paper_list):
+                for index in range(paper_list.count()):
+                    item = paper_list.item(index)
+
+                    if not item.isHidden():
+                        item.setCheckState(Qt.CheckState.Checked)
+
+            update_selection_count()
+
+        def clear_selection():
+            with QSignalBlocker(paper_list):
+                for index in range(paper_list.count()):
+                    paper_list.item(index).setCheckState(
+                        Qt.CheckState.Unchecked
+                    )
+
+            update_selection_count()
+
+        def export_selected():
+            selected = get_selected_papers()
+
+            if not selected:
+                return
+
+            try:
+                settings = QSettings("MG Design", "Noetic Margins")
+
+                default_dir = os.path.join(PROJECT_DIR, "exports")
+
+                export_dir = settings.value(
+                    "export/last_folder",
+                    default_dir,
+                    type=str
+                )
+
+                if not os.path.isdir(export_dir):
+                    export_dir = default_dir
+                    os.makedirs(export_dir, exist_ok=True)
+
+                timestamp = datetime.now().strftime(
+                    "%Y%m%d-%H%M%S-%f"
+                )
+
+                filename = f"research-{timestamp}.md"
+
+                save_dialog = QFileDialog(dialog)
+                save_dialog.setWindowTitle("Save Research Export")
+
+                save_dialog.setAcceptMode(
+                    QFileDialog.AcceptMode.AcceptSave
+                )
+
+                save_dialog.setNameFilter(
+                    "Markdown Files (*.md)"
+                )
+
+                save_dialog.setDefaultSuffix("md")
+                save_dialog.setDirectory(export_dir)
+                save_dialog.selectFile(filename)
+
+                if save_dialog.exec() != QDialog.DialogCode.Accepted:
+                    return
+
+                export_path = save_dialog.selectedFiles()[0]
+
+                export_path = save_chatgpt_export(
+                    selected,
+                    export_path
+                )
+
+            except (OSError, KeyError, TypeError, ValueError) as error:
+                QMessageBox.critical(
+                    dialog,
+                    "Export Failed",
+                    f"Unable to export papers.\n\n{error}"
+                )
+                return
+
+            settings.setValue(
+                "export/last_folder",
+                os.path.dirname(export_path)
+            )
+
+            QMessageBox.information(
+                dialog,
+                "Export Successful",
+                f"Exported {len(selected)} paper(s).\n\n"
+                f"Saved to:\n{export_path}"
+            )
+
+            dialog.accept()
+
+        paper_list.itemChanged.connect(update_selection_count)
+        export_search.textChanged.connect(filter_export_list)
+
+        select_all_button.clicked.connect(select_all)
+        clear_selection_button.clicked.connect(clear_selection)
+
+        export_button.clicked.connect(export_selected)
+        cancel_button.clicked.connect(dialog.reject)
+
+        button_layout.addWidget(cancel_button)
+        button_layout.addWidget(export_button)
+
+        layout.addLayout(button_layout)
+
+        dialog.exec()
+        dialog.deleteLater()
 
     def show_dashboard(self):
         self.workspace_stack.setCurrentWidget(self.dashboard_page)

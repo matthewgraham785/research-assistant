@@ -293,7 +293,7 @@ The desktop preview lets you search and sort your library, read a PDF beside you
 | C. Reading workspace | **Complete.** Read and write side by side with page navigation, zoom, a saved divider position, and a bookmark for each PDF. |
 | D. Library navigation | **Complete.** Search, see where matches occur, sort columns, and combine status, tag, and year filters. |
 | E. Dashboard | **Complete.** Resume reading, open papers, and add journal entries from the dashboard. |
-| F. Export and recovery | **Next.** Bring Markdown export, backup management, and restoration into the desktop interface. |
+| F. Export and recovery | **In progress.** Desktop Markdown export is available. Backup management and restoration are next. |
 | G. Design and testing | Refine themes, scaling, and keyboard access. Test complete research sessions. |
 
 See [the workspace design](DESIGN.md) for the planned Reading, Writing, and Research focus modes.
@@ -308,6 +308,16 @@ The desktop app opens on **Research Dashboard**. It shows your library total and
 - **Recently Added** shows up to five papers with a date added, newest first.
 
 In either section, **Open Paper** opens Paper Details on the tab for that paper's reading status. **Read PDF** takes you directly to the PDF and Notes workspace at your last saved page. The button is disabled if the attachment is missing or the path doesn't end in `.pdf`.
+
+### Export selected papers for ChatGPT
+
+1. Choose **Export for ChatGPT** in the sidebar. The picker lists the whole library in its current sort order, even if My Library has active filters.
+2. Search by title, author, or year and check the papers you want. **Select All** checks visible results. Changing the search keeps earlier selections, including hidden ones. Check the total before exporting, or use **Clear Selection** to start over.
+3. Choose **Export**, then pick a folder and filename. The app suggests a timestamped Markdown filename and adds `.md` if omitted. Canceling Save As keeps your selections.
+
+The first export defaults to `exports/`. The app remembers the folder after a successful save and falls back to `exports/` if that folder is missing. If you save elsewhere in the repository, check Git's staged files before committing.
+
+Nothing is sent to ChatGPT automatically. Review the file before sharing it. It includes your notes, journal entries, and research responses, but excludes PDFs, PDF paths, and extracted text. See [Export for ChatGPT](#export-for-chatgpt) for the full field list and command-line instructions.
 
 ### Search, filter, and sort My Library
 
