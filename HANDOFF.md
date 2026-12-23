@@ -1,5 +1,9 @@
 # Noetic Margins: development handoff
 
+**Start here:** Read [AGENTS.md](AGENTS.md) for the teaching workflow, who
+edits and commits, and the README attribution and private journal conventions.
+These instructions apply even if your assistant does not load AGENTS.md automatically.
+
 **Baseline:** application and design reviewed at `6fb4e4d`. Version 1.8 desktop
 preview, Milestone G planned. **Resume at G1: My Library toolbar styling.**
 This is a public snapshot, not a release certification. Check `git status` and
@@ -172,7 +176,10 @@ for scope and deferrals; not every enhancement is a 1.8 release requirement.
 
 ## Recommended next development task
 
-**G1: extract the My Library toolbar styles first.** In `MainWindow.__init__`,
+**G1: extract the My Library toolbar styles first.** Before writing code,
+review the [four open questions](#open-questions-for-g1) with the owner in one
+short decision round. Treat the recommendations as proposals, not approvals.
+Then, in `MainWindow.__init__`,
 locate `self.workspace.setStyleSheet`, `self.library_search`, the three
 filter dropdowns, `self.clear_filters_button`, and `self.search_result_count`.
 Capture the current light baseline. Introduce a small shared theme module
