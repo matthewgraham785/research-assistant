@@ -5,6 +5,10 @@ preview, Milestone G planned. **Resume at G1: My Library toolbar styling.**
 This is a public snapshot, not a release certification. Check `git status` and
 `git log --oneline -8` for changes since this baseline.
 
+**Documentation review, December 23, 2026:** Claude reviewed the handoff at
+`64d77f0`. No Python changed. New findings are under known limitations,
+verification, and open questions for G1.
+
 ## Project purpose and objectives
 
 Build a local research notebook for academic papers and a practical way to
@@ -74,6 +78,11 @@ at this baseline. G1 is the next change, not an unfinished patch to recover.
   when asked to fit 900 px. Recheck with current controls and Windows scaling.
 - Autosaves can create frequent full-library backups. No automatic retention
   policy is active. Backups include PDF paths and extracted text, not PDF files.
+- Restore rejects an entire backup if any paper has a missing or unfamiliar
+  status, or a year that is not an integer. The GUI can display and edit papers
+  with such statuses, and `save_papers()` does not validate, so a library can
+  produce backups it cannot restore. New papers added in the GUI always get a
+  valid status. Decide how to handle older records during G6.
 - A bookmark follows a normalized PDF path, not a paper ID or paragraph.
   Moving a file loses the association; sharing a path shares the bookmark.
 - No OCR for image-only PDFs. Saves compare current data in several workflows,
@@ -102,6 +111,17 @@ and divider persistence were exercised. Desktop and CLI Markdown were compared,
 including PDF exclusions. Save As, overwrite refusal, failed writes, and folder
 persistence were checked with Qt dialogs and temporary files. Backup preview
 and dashboard action buttons were also exercised.
+
+**Checked during the December 23 review:** Python 3.13 on Linux, disposable
+copies, and a stand-in for pypdf. PySide6 was not available, so no GUI behavior
+was tested in this review.
+
+- `main.py` and `paper_library.py` compiled. The CLI displayed its menu and
+  exited using option 17.
+- A simulated backup failure left the original library intact and left
+  `papers.json.tmp`. The next successful save cleared it.
+- `validate_backup()` accepted the sample library. It rejected copies with a
+  missing status, an unfamiliar status, or a year stored as text.
 
 ## Unverified functionality and assumptions
 
@@ -159,6 +179,22 @@ Capture the current light baseline. Introduce a small shared theme module
 with named color roles and scoped Qt styling, keeping the toolbar as the
 first consumer. Avoid styling every widget globally. Use the
 [approved palette](DESIGN.md#adaptive-academic-futurism-palette).
+
+### Open questions for G1
+
+These need the project owner's decision. The approved palette is unchanged.
+
+- **Borders:** the light border `#BEC4C9` has about 1.8:1 contrast on white. The
+  toolbar's current `#687C89` has about 4.4:1. WCAG 2.2 AA asks for 3:1 where a
+  border is needed to identify a control. The dark border has about 1.9:1 on its
+  panel. Recommendation: add a separate, stronger control-border role.
+- **Dark primary button:** white on `#007BDF` is about 4.3:1, below the 4.5:1
+  minimum for normal text. Choose a different text or button color.
+- **Scope:** toolbar styles share `self.workspace.setStyleSheet` with the page
+  background, and the result count is dark text on that background. Include the
+  My Library page background, heading, and result count in the slice.
+- **Theme switching:** no control exists before Settings (G5). Recommendation:
+  use a temporary development-only choice, and record how to remove it.
 
 ## Acceptance criteria for the next task
 

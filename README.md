@@ -14,7 +14,7 @@ The guiding principle is: think first, let AI assist second.
 
 I started this project as a Python beginner because I wanted to learn by building a tool I'd actually use. I decide what I want the app to do, write the Python in VS Code, and try each feature myself.
 
-I use OpenAI Codex as a guide along the way. It explains concepts, suggests code examples, reviews what I've written, helps me debug, and runs tests. I also ask Codex to draft and update this README and my private development log. I review those updates and handle the Git commits myself.
+I use OpenAI Codex as a guide along the way. It explains concepts, suggests code examples, reviews what I've written, helps me debug, and runs tests. I also ask Codex to draft and update this README and my private development log. I use Claude as a backup for the same kind of help, including reviews and documentation. I review those updates and handle the Git commits myself.
 
 My goal is to be able to explain how the code works, why I made each decision, and what I learned when something went wrong.
 
@@ -330,6 +330,7 @@ Open **Backup & Restore** in the sidebar. Choose **Create Backup** to copy the s
 **Restoring replaces the entire library.** It does not merge papers. Restoring an empty backup clears the library.
 
 1. Select a backup and choose **Preview Backup**. Check the filename, paper counts, and up to five sample titles. Previewing leaves your library unchanged.
+   If you see **Invalid Backup**, the app will not restore that file. One paper with a missing or unfamiliar reading status is enough to cause this, even though My Library can display that paper.
 2. Choose **Restore Backup**. The app validates the file again. Compare the current and backup paper counts before choosing **Yes**. The default, **No**, cancels the restore.
 3. After confirmation, the app checks for changes to the saved library and backs up the existing file before replacing it. If the library has changed or the protective backup fails, restoration stops. A successful restore refreshes My Library, the dashboard, and the backup list.
 
