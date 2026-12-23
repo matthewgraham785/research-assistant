@@ -1,7 +1,7 @@
 import sys
 import os
 from datetime import datetime
-from PySide6.QtCore import Qt, QTimer, QPointF, Signal
+from PySide6.QtCore import Qt, QTimer, QPointF, Signal, QSettings
 from PySide6.QtPdf import QPdfDocument
 from PySide6.QtPdfWidgets import QPdfView
 
@@ -40,6 +40,7 @@ from PySide6.QtWidgets import (
     QAbstractItemView,
     QTabWidget,
     QScrollArea,
+    QSplitter,
     QStackedWidget,
 )
 
@@ -136,6 +137,14 @@ class ProtectedDialog(QDialog):
 
 class PdfViewer(QPdfView):
     resized = Signal()
+    first_shown = Signal()
+
+    def showEvent(self, event):
+        super().showEvent(event)
+
+        if not getattr(self, "_opened", False):
+            self._opened = True
+            QTimer.singleShot(0, self, self.first_shown.emit)
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
@@ -992,6 +1001,24 @@ class MainWindow(QMainWindow):
 
         update_navigation()
 
+        settings = QSettings("MG Design", "Noetic Margins")
+        path = os.path.normcase(os.path.abspath(full_path))
+        page_key = "reading/pages/" + path.encode().hex()
+
+        def save_page(page):
+            if viewer.isVisible() and page >= 0:
+                settings.setValue(page_key, page)
+
+        def restore_page():
+            page = settings.value(page_key, 0, type=int)
+
+            if 0 < page < document.pageCount():
+                navigator.jump(page, QPointF())
+
+            navigator.currentPageChanged.connect(save_page)
+
+        viewer.first_shown.connect(restore_page)
+
         layout.addWidget(viewer)
 
         return tab
@@ -1471,7 +1498,7 @@ class MainWindow(QMainWindow):
 
         dialog = ProtectedDialog(self)
         dialog.setWindowTitle("Paper Details")
-        dialog.resize(700, 550)
+        dialog.resize(1200, 750)
 
         layout = QVBoxLayout(dialog)
 
@@ -1538,13 +1565,50 @@ class MainWindow(QMainWindow):
         pdf_text_tab = self.create_pdf_text_tab(paper, row)
         pdf_reader_tab = self.create_pdf_reader_tab(paper)
 
+        notes_container = QWidget()
+        notes_layout = QVBoxLayout(notes_container)
+        notes_layout.setContentsMargins(0, 0, 0, 0)
+        notes_layout.addWidget(notes_tab)
+
+        reading_splitter = QSplitter(Qt.Orientation.Horizontal)
+        reading_splitter.setChildrenCollapsible(False)
+        reading_splitter.setHandleWidth(6)
+        reading_splitter.addWidget(pdf_reader_tab)
+        settings = QSettings("MG Design", "Noetic Margins")
+
+        def save_splitter_position():
+            settings.setValue(
+                "reading/splitter",
+                reading_splitter.saveState()
+            )
+
+        reading_splitter.splitterMoved.connect(
+            save_splitter_position
+        )
+
         tabs.addTab(overview_tab, "Overview")
         tabs.addTab(discovery_tab, "Discovery")
-        tabs.addTab(notes_tab, "Notes")
+        tabs.addTab(notes_container, "Notes")
         tabs.addTab(journal_tab, "Reading Journal")
         tabs.addTab(review_tab, "Final Review")
         tabs.addTab(pdf_text_tab, "PDF Text")
-        tabs.addTab(pdf_reader_tab, "PDF Reader")
+        tabs.addTab(reading_splitter, "PDF Reader")
+
+        def update_notes_location():
+            if tabs.currentWidget() == reading_splitter:
+                reading_splitter.addWidget(notes_tab)
+                saved_state = settings.value("reading/splitter")
+
+                if saved_state is None or not reading_splitter.restoreState(
+                    saved_state
+                ):
+                    reading_splitter.setSizes([700, 400])
+            else:
+                notes_layout.addWidget(notes_tab)
+
+            notes_tab.show()
+
+        tabs.currentChanged.connect(update_notes_location)
 
         def has_unsaved_changes():
             return (
@@ -1642,17 +1706,12 @@ class MainWindow(QMainWindow):
 
                 old_pdf_tab.deleteLater()
 
-                reader_index = tabs.indexOf(pdf_reader_tab)
                 old_reader_tab = pdf_reader_tab
-
-                tabs.removeTab(reader_index)
 
                 pdf_reader_tab = self.create_pdf_reader_tab(paper)
 
-                tabs.insertTab(
-                    reader_index,
-                    pdf_reader_tab,
-                    "PDF Reader"
+                reading_splitter.replaceWidget(
+                    0, pdf_reader_tab
                 )
 
                 old_reader_tab.deleteLater()

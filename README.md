@@ -39,7 +39,7 @@ The app links papers to local PDFs, checks file paths, and lets you preview and 
 
 ### Phase 3: Windows Desktop Workspace
 
-I want to read an original PDF and take notes beside it without switching windows. The desktop preview already uses the same local library as the command line. I'll test the remaining workflow with real papers before packaging the app for Windows.
+I can now read an original PDF and take notes beside it without switching windows. The desktop preview uses the same local library as the command line. I'll test the remaining workflow with real papers before packaging the app for Windows.
 
 ## Current Features
 
@@ -284,14 +284,14 @@ Quick Add saves only the basic fields through `pdf_path`. This example also incl
 
 ### Version 1.8 milestones
 
-The desktop preview now displays the original PDF and saves personal notes as you write. For now, the reader and notes have separate tabs.
+The desktop preview shows the original PDF beside your notes and remembers where you stopped reading. Library-wide search, sorting, and filters are next.
 
 | Milestone | Progress and plans |
 | --- | --- |
 | A. Paper management | **Complete.** Add, edit, and delete papers with draft warnings, confirmation, and automatic backups. |
 | B. Notes | **Complete.** Edit personal notes with automatic saving, a manual save button, and a visible save status. |
-| C. Reading workspace | **In progress.** The embedded reader supports page navigation and zoom. Next: side-by-side notes, a draggable divider, and a saved reading position. |
-| D. Library navigation | Add library-wide search, sorting, and filters. |
+| C. Reading workspace | **Complete.** Read and write side by side with page navigation, zoom, a saved divider position, and a bookmark for each PDF. |
+| D. Library navigation | **Next.** Add library-wide search, sorting, and filters. |
 | E. Dashboard | Show reading progress, next steps, and recent additions. |
 | F. Export and recovery | Bring Markdown export, backup management, and restoration into the desktop interface. |
 | G. Design and testing | Refine themes, scaling, and keyboard access. Test complete research sessions. |
@@ -340,13 +340,19 @@ In **Paper Details**, choose **Delete Paper**. Save or discard unfinished Discov
 
 Deletion removes the library record, including notes, research responses, journal entries, and extracted text. **The original PDF stays on disk.** If the app detects an external library change or cannot create the backup, it stops without deleting the record. After a successful deletion, Paper Details closes and the library refreshes. To recover a record, see [Restore a backup](#restore-a-backup). Restoration replaces the whole library, not just one paper.
 
-### Read the original PDF
+### Read and take notes side by side
 
 Open **Paper Details > PDF Reader** to see the attached PDF with its original layout, figures, and tables. You don't need to extract the text first.
 
+- Write beside the PDF or switch to **Notes** for more room. Both views use the same editor, so your draft and autosave follow you.
+- Drag the divider to give either side more space. The app remembers the layout across papers and restarts.
 - Scroll or use **Previous Page** and **Next Page**. The counter shows the current page and total pages.
 - Use **+** and **-** to zoom manually from 25% to 400%.
 - Choose **Fit Width** to fill the reader horizontally or **Fit Page** to see a whole page. In either mode, the zoom percentage updates as you resize the window.
+
+When you reopen **PDF Reader**, the app returns to the last page you viewed, not the exact spot on that page. Bookmarks use the PDF's file path. Two papers linked to the same file share a bookmark. Moving or renaming the file gives it a new path, so reading starts on page one.
+
+The app stores bookmarks and the divider position in local settings, separate from `papers.json` and library backups.
 
 If the file is missing or unreadable, use **Edit Paper** to select a working PDF. Saving a changed PDF path refreshes the reader without closing Paper Details.
 
