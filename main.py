@@ -1,7 +1,14 @@
 import sys
 import os
 from datetime import datetime
-from PySide6.QtCore import Qt, QTimer, QPointF, Signal, QSettings
+from PySide6.QtCore import (
+    Qt,
+    QTimer,
+    QPointF,
+    Signal,
+    QSettings,
+    QSignalBlocker
+)
 from PySide6.QtPdf import QPdfDocument
 from PySide6.QtPdfWidgets import QPdfView
 
@@ -214,7 +221,58 @@ class MainWindow(QMainWindow):
         self.main_layout.addWidget(self.sidebar)
 
         self.workspace = QFrame()
-        self.workspace.setStyleSheet("background-color: #F2F4F5;")
+        self.workspace.setStyleSheet("""
+            QFrame {
+                background-color: #F2F4F5;
+            }
+
+            QLineEdit, QComboBox {
+                background-color: #FFFFFF;
+                color: #031D30;
+                border: 1px solid #687C89;
+                border-radius: 5px;
+                padding: 5px 10px;
+                font-size: 14px;
+            }
+
+            QLineEdit {
+                placeholder-text-color: #475E6C;
+            }
+
+            QLineEdit:focus, QComboBox:focus {
+                border: 2px solid #007BDF;
+            }
+
+            QComboBox QAbstractItemView {
+                background-color: #FFFFFF;
+                color: #031D30;
+                selection-background-color: #031D30;
+                selection-color: #FFFFFF;
+            }
+
+            QPushButton {
+                background-color: #031D30;
+                color: #FFFFFF;
+                border: 1px solid #031D30;
+                border-radius: 5px;
+                padding: 6px 16px;
+                font-weight: bold;
+            }
+
+            QPushButton:hover {
+                background-color: #005FA8;
+            }
+
+            QPushButton:pressed {
+                background-color: #05090D;
+            }
+
+            QPushButton:disabled {
+                background-color: #DFE6EB;
+                color: #465A68;
+                border-color: #80929E;
+            }
+        """)
         self.workspace_layout = QVBoxLayout(self.workspace)
         self.workspace_layout.setContentsMargins(24, 24, 24, 24)
         self.workspace_layout.setSpacing(16)
@@ -240,6 +298,46 @@ class MainWindow(QMainWindow):
         )
 
         self.workspace_layout.addWidget(self.library_search)
+
+        filter_layout = QHBoxLayout()
+        filter_layout.setSpacing(10)
+
+        self.status_filter = QComboBox()
+        self.status_filter.addItem("All Statuses", None)
+
+        for value, label in STATUS_LABELS.items():
+            self.status_filter.addItem(label, value)
+
+        self.tag_filter = QComboBox()
+        self.tag_filter.addItem("All Tags", None)
+
+        self.year_filter = QComboBox()
+        self.year_filter.addItem("All Years", None)
+
+        self.clear_filters_button = QPushButton("Clear All")
+        self.clear_filters_button.setMinimumHeight(36)
+
+        for dropdown in [
+            self.status_filter,
+            self.tag_filter,
+            self.year_filter
+        ]:
+            dropdown.setMinimumHeight(36)
+            dropdown.setMinimumWidth(120)
+
+            dropdown.currentIndexChanged.connect(
+                self.search_library
+            )
+
+            filter_layout.addWidget(dropdown, 1)
+
+        self.clear_filters_button.clicked.connect(
+            self.clear_library_filters
+        )
+
+        filter_layout.addWidget(self.clear_filters_button)
+
+        self.workspace_layout.addLayout(filter_layout)
 
         self.search_result_count = QLabel()
 
@@ -384,6 +482,7 @@ class MainWindow(QMainWindow):
                 row, 3, QTableWidgetItem(status_label)
             )
 
+        self.update_filter_options()
         self.search_library()
 
     def get_sort_value(self, paper_index):
@@ -444,8 +543,57 @@ class MainWindow(QMainWindow):
         self.display_library()
 
 
+    def update_filter_options(self):
+        tags = set()
+        years = set()
+
+        for paper in self.papers:
+            for tag in get_paper_tags(paper):
+                if tag and tag.strip():
+                    tags.add(tag.strip().casefold())
+
+            year = paper.get("publication_year")
+
+            if year:
+                years.add(int(year))
+
+        for dropdown, options in [
+            (self.tag_filter, sorted(tags)),
+            (self.year_filter, sorted(years, reverse=True))
+        ]:
+            previous_value = dropdown.currentData()
+
+            with QSignalBlocker(dropdown):
+                while dropdown.count() > 1:
+                    dropdown.removeItem(1)
+
+                for option in options:
+                    dropdown.addItem(str(option), option)
+
+                index = dropdown.findData(previous_value)
+                dropdown.setCurrentIndex(max(0, index))
+
+    def clear_library_filters(self):
+        with QSignalBlocker(self.library_search):
+            self.library_search.clear()
+
+        for dropdown in [
+            self.status_filter,
+            self.tag_filter,
+            self.year_filter
+        ]:
+            with QSignalBlocker(dropdown):
+                dropdown.setCurrentIndex(0)
+
+        self.search_library()
+
     def search_library(self):
         search_text = self.library_search.text().strip()
+
+        status = self.status_filter.currentData()
+        tag = self.tag_filter.currentData()
+        year = self.year_filter.currentData()
+
         total_papers = len(self.papers)
         matching_count = 0
 
@@ -454,23 +602,47 @@ class MainWindow(QMainWindow):
         for row, paper_index in enumerate(self.paper_order):
             paper = self.papers[paper_index]
 
-            if search_text:
-                matches = find_search_matches(paper, search_text)
+            matches = []
+            visible = True
 
-                self.library_table.setRowHidden(row, not matches)
+            if status and paper.get("status") != status:
+                visible = False
+
+            if visible and year is not None:
+                if str(paper.get("publication_year")) != str(year):
+                    visible = False
+
+            if visible and tag:
+                paper_tags = [
+                    value.strip().casefold()
+                    for value in get_paper_tags(paper)
+                    if value
+                ]
+
+                if tag not in paper_tags:
+                    visible = False
+
+            if visible and search_text:
+                matches = find_search_matches(paper, search_text)
+                visible = bool(matches)
+
+            self.library_table.setRowHidden(row, not visible)
+
+            if visible:
+                matching_count += 1
 
                 if matches:
-                    matching_count += 1
-
                     match_text = ", ".join(matches)
                     match_item = QTableWidgetItem(match_text)
                     match_item.setToolTip(match_text)
 
                     self.library_table.setItem(row, 4, match_item)
-            else:
-                self.library_table.setRowHidden(row, False)
 
-        if search_text:
+        filters_active = bool(
+            search_text or status or tag or year is not None
+        )
+
+        if filters_active:
             self.search_result_count.setText(
                 f"Showing {matching_count} of {total_papers} papers"
             )
@@ -479,6 +651,7 @@ class MainWindow(QMainWindow):
                 f"Total papers: {total_papers}"
             )
 
+        self.clear_filters_button.setEnabled(filters_active)
 
     def create_overview_tab(self, paper):
         scroll_area = QScrollArea()

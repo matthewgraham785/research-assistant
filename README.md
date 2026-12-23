@@ -291,8 +291,8 @@ The desktop preview lets you search and sort your library, read a PDF beside you
 | A. Paper management | **Complete.** Add, edit, and delete papers with draft warnings, confirmation, and automatic backups. |
 | B. Notes | **Complete.** Edit personal notes with automatic saving, a manual save button, and a visible save status. |
 | C. Reading workspace | **Complete.** Read and write side by side with page navigation, zoom, a saved divider position, and a bookmark for each PDF. |
-| D. Library navigation | **In progress.** Live search, match details, and column sorting are available. Next: combine search with filters for reading status, tags, and publication year. |
-| E. Dashboard | Show reading progress, next steps, and recent additions. |
+| D. Library navigation | **Complete.** Search, see where matches occur, sort columns, and combine status, tag, and year filters. |
+| E. Dashboard | **Next.** Show reading progress, next steps, and recent additions. |
 | F. Export and recovery | Bring Markdown export, backup management, and restoration into the desktop interface. |
 | G. Design and testing | Refine themes, scaling, and keyboard access. Test complete research sessions. |
 
@@ -302,15 +302,16 @@ See [the workspace design](DESIGN.md) for the planned Reading, Writing, and Rese
 
 **My Library** loads papers from the same `papers.json` file the command-line app uses. The read-only table shows title, author, publication year, and reading status. The labels **To Read**, **Reading**, and **Completed** leave the stored status values unchanged.
 
-### Search and sort My Library
+### Search, filter, and sort My Library
 
 Type a word or phrase in the search box. Results update as you type and ignore capitalization. Search checks titles, authors, tags, DOIs, source URLs, personal notes, Discovery and Final Review answers, journal entries, and saved PDF text.
 
-- The count shows how many papers match. A paper counts once even if the phrase appears in several fields.
-- **Matched In** lists the fields that matched. Hover over a cell to see the full list. Clear the search to show all papers and hide this column.
+- Choose a reading status, tag, or publication year to narrow the list, with or without a search term. Papers must match every active filter. Tag and year options come from your library.
+- The count shows how many papers match out of the full library. A paper counts once even if the phrase appears in several fields.
+- **Matched In** lists the fields where your search term appears. Hover over a cell to see the full list. Clearing the search box hides this column but keeps your filters active.
 - Click **Title**, **Author**, **Year**, or **Status** to sort. Click the same heading again to reverse the order. Status starts with **To Read**, then **Reading**, then **Completed**.
 
-Sorting keeps your search active and leaves the order in `papers.json` unchanged.
+Choose **Clear All** to remove the search term and all filters without changing your sort order. Sorting changes only the display, not the order in `papers.json`.
 
 ### View paper details
 
