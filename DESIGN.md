@@ -2,9 +2,9 @@
 
 **Where reading becomes thinking.**
 
-Design reference for the planned Windows interface, starting with Version 1.8.
-Version 1.7 is the working command-line application. The features below are design
-decisions, not a list of shipped capabilities.
+Design reference for the Version 1.8 Windows desktop preview. The [README](README.md)
+describes what works today. The decisions below guide development; approval
+does not mean every feature ships in 1.8.
 
 ## Purpose
 
@@ -16,21 +16,18 @@ to review and share manually. Nothing is uploaded automatically.
 
 ## Version 1.8 delivery order
 
-The preview already supports adding and browsing papers, editing research
-responses, keeping a reading journal, and searching extracted PDF text.
-The following milestones cover the remaining desktop work:
+The core workflows for A through F are working. G is planned, not started.
 
 - **A. Paper management:** Share the Add/Edit form, check duplicates, support
   status and attachment changes, protect drafts, and confirm deletion.
 - **B. Notes:** Add a dedicated editor, autosave, and visible save states.
-- **C. Reading workspace:** Embed the original PDF beside the notebook and
-  support all three focus modes. Keep the external reader available.
-- **D. Library navigation:** Give papers stable identities before adding
-  sorting and filters. Search results must open the right record regardless
-  of its position in the table.
+- **C. Reading workspace:** Read the PDF beside Notes, with zoom, page
+  navigation, a saved divider position, and bookmarks by PDF path.
+- **D. Library navigation:** Search, sort, and filter. Display rows map to
+  library indexes; persistent paper identifiers are still planned.
 - **E. Dashboard:** Add sidebar navigation, reading progress, and recent papers.
-- **F. Export and recovery:** Bring Markdown export, backup management,
-  validated restoration, and draft recovery into the GUI.
+- **F. Export and recovery:** Export Markdown, manage and preview backups,
+  and validate them before restoration. Crash recovery is still planned.
 - **G. Design and testing:** Apply the visual identity and accessibility
   preferences. Test real reading and writing sessions before packaging.
 
@@ -42,6 +39,42 @@ Keep calculations and data access separate from prompts, printing, and Qt
 widgets. Reuse the existing JSON records and helpers. Avoid a second copy of
 the library or a second implementation of matching and validation rules.
 
+## Milestone G roadmap
+
+**Next: G1.** Keep the current interface usable while changing one area at a time.
+The 17 decisions below set direction. G7 is the release check, not a reason
+to delay packaging for every optional enhancement.
+
+| Stage | Work in order | How to check it |
+| --- | --- | --- |
+| G1 | Centralize colors and shared widget styles. Start with the My Library toolbar, then extend to dialogs and other pages. | Compare light, dark, and system appearance, including focus, disabled, and selected states. |
+| G2 | Apply the wordmark, fonts, icons, and collapsible sidebar. | Navigate with labels expanded and collapsed. |
+| G3 | Refine the dashboard and library preview. | Resize both views and return from a paper without losing context. |
+| G4 | Add the full notebook beside the PDF and adaptive focus modes. | Change modes without losing a draft, page, or zoom level. |
+| G5 | Build Settings and About, scaling, keyboard access, and accessibility controls. | Check keyboard-only use, high contrast, and saved preferences. |
+| G6 | Address failed-save cleanup, draft recovery, stable paper IDs, and backup retention. | Simulate failures on disposable data and verify recovery before enabling any pruning. |
+| G7 | Run the release checks below in complete research sessions. | Record blockers and defer nonessential refinements before Windows packaging. |
+
+### Approved decisions
+
+1. **Visual direction:** Refined Academic Futurism. Keep the reading surface calm and reserve futuristic accents for identity and navigation.
+2. **Color:** Adaptive Academic Futurism with light, dark, and Windows system themes. Preserve original PDF colors.
+3. **Typography:** Balance Orbitron headings, Segoe UI controls, and Source Serif 4 writing surfaces. Limit italics to intentional emphasis.
+4. **Sidebar:** Group navigation into Workspace, Research, and Tools. Remember the user's preference for expanded or compact navigation.
+5. **Dashboard:** Make returning to research the priority. Use clickable counts, Continue Reading, recent additions, and research activity rather than productivity scores.
+6. **Library:** Pair the sortable table with an optional paper preview that adapts to available space.
+7. **Paper Details:** Retain status-based opening tabs and keep identifying information visible.
+8. **Focus:** Offer Reading, Writing, and Research modes with an F11 toggle.
+9. **Research workspace:** Keep the PDF open beside the entire notebook, not just Notes.
+10. **Search:** Add Ctrl+K global search and expandable filters using the library's matching logic.
+11. **Settings:** Put everyday preferences first and group advanced controls by task.
+12. **Accessibility:** Support independent text scaling, high contrast, keyboard navigation, and visible focus.
+13. **Shortcuts:** Provide defaults and a reference first. Remapping and conflict detection can follow.
+14. **Data protection:** Recover drafts, clean up failed saves, introduce stable identifiers, and distinguish manual from scheduled backups.
+15. **Branding:** Use the flat D1 symbol, consistent outline icons, and MG Designs attribution.
+16. **Release testing:** Test real reading and writing sessions, both themes, scaling, keyboard access, and recovery.
+17. **About and feedback:** Provide version and privacy information in 1.8. Add voluntary contact and feedback options before public release.
+
 ## Navigation and research
 
 - **Sidebar:** Expand to icons and labels or collapse to labeled, keyboard-
@@ -50,6 +83,11 @@ the library or a second implementation of matching and validation rules.
 - **Dashboard:** Show status counts, Continue Reading with the latest progress
   and next steps, and up to five recent additions. Offer direct access to the
   paper, its PDF when available, and its journal. Explain empty states.
+  On wide screens, give Continue Reading about 65% of the width and use the
+  remainder for recent papers and activity. Stack sections on narrow screens.
+  Link counts to filters and show the last PDF page when available. Use recorded
+  journal and note dates for activity; don't infer edit dates from date added.
+  Let users hide optional sections.
 - **Library:** Currently Reading, Reading List, and Completed filter the same
   library by `reading`, `to read`, and `read`. Browse a sortable list beside a
   paper preview. Expand the paper and return without losing selection or filters.
@@ -59,6 +97,11 @@ the library or a second implementation of matching and validation rules.
   year range, tags, author, date added, PDF availability, and search scope.
 - **Tools:** Export for ChatGPT and Backup & Restore. Keep Settings and About
   at the bottom of the sidebar.
+
+Start with a 250 px sidebar and a 64 px compact rail at default scale.
+Adapt to narrow windows without overwriting the user's saved preference.
+Use cyan for active navigation, with a visible selection marker and accessible
+labels in both layouts. Hide navigation during focus mode.
 
 ### Paper workspace
 
@@ -107,7 +150,7 @@ Keep Quick Add short, with optional details and overridable duplicate warnings.
 
 ## Visual identity
 
-Academic Futurism: prioritize a calm reading surface, with geometric accents.
+Refined Academic Futurism: prioritize a calm reading surface, with geometric accents.
 Use the flat D1 open-page N and bookmark, not a metallic finish. Credit MG
 Designs in About and documentation. Final production icons are still pending.
 
@@ -119,19 +162,27 @@ Designs in About and documentation. Final production icons are still pending.
 | Navigation and controls | Segoe UI |
 | Notes and journal prose | Source Serif 4 Regular |
 
-### Cyber Academic palette
+Starting sizes at 100%: 22 px for NOETIC and page headings, 20 px for Margins,
+18 px for section headings, 17 px for titles and research prose, 16 px for
+questions, 15 px for navigation, 14 px for controls and tables, and 13 px for
+supporting text. Scale these defaults rather than locking widget heights.
+
+### Adaptive Academic Futurism palette
 
 | Role | Light | Dark |
 | --- | --- | --- |
 | Workspace | `#F2F4F5` | `#05090D` |
 | Sidebar | `#031D30` | `#031D30` |
 | Sidebar text / accent | `#F2F4F5` / `#00D9EF` | `#F2F4F5` / `#00D9EF` |
-| Statistics panel | `#DCECF9` | `#09273B` |
+| Research panels | `#FFFFFF` | `#101A22` |
 | Primary text | `#031D30` | `#F2F4F5` |
 | Secondary text | `#475E70` | `#BEC4C9` |
-| Primary action / text | `#006AC2` / white | `#00D9EF` / `#031D30` |
+| Primary action | `#006AC2` | `#007BDF` |
+| Selection accent | `#007E83` | `#00D9EF` |
+| Borders | `#BEC4C9` | `#354854` |
+| Destructive actions | `#B42318` | `#FF7167` |
 
-Reserve MG Designs blue and teal for secondary accents where contrast permits.
+Check foreground and background contrast in each state before shipping.
 Use meaningful status labels and icons, never color alone.
 
 ## Preferences and accessibility
@@ -164,6 +215,19 @@ Restore Defaults resets preferences only, never research data or backups.
 | F11 / Esc | Toggle focus / dismiss the active layer |
 
 Preserve standard editing shortcuts, including undo and redo.
+
+## About, support, and feedback
+
+- **Version 1.8:** Place About at the bottom of the sidebar and link to it
+  from Settings. Include the logo, version, mission, MG Designs credit,
+  local data and sharing practices, and open-source acknowledgments.
+- **Before public release:** Add verified repository and support links for bug
+  reports, feature requests, general feedback, and developer contact. Consider
+  GitHub Issues and a dedicated email address. Label public channels clearly.
+  Let users review and copy the version and basic diagnostics themselves.
+- **Later, only if useful:** Consider an integrated feedback form. Never
+  automatically send papers, notes, personal information, or library contents.
+  No hosting or account system is required for the planned links.
 
 ## Saving and recovery
 

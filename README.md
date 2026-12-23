@@ -294,9 +294,13 @@ The desktop preview lets you search and sort your library, read a PDF beside you
 | D. Library navigation | **Complete.** Search, see where matches occur, sort columns, and combine status, tag, and year filters. |
 | E. Dashboard | **Complete.** Resume reading, open papers, and add journal entries from the dashboard. |
 | F. Export and recovery | **Complete.** Export selected papers to Markdown, create and preview backups, and restore the library. |
-| G. Design and testing | **Next.** Refine themes, scaling, and keyboard access. Test complete research sessions. |
+| G. Design and testing | **Planned.** Start with shared themes and widget styles, then refine navigation, reading, accessibility, and recovery. |
 
-See [the workspace design](DESIGN.md) for the planned Reading, Writing, and Research focus modes.
+### Next: Milestone G
+
+The core workflows in A through F are available in the desktop preview. **G1 starts with the My Library toolbar**, moving its colors and styles into a shared theme system. The goal is consistent, readable controls in light, dark, and Windows system themes.
+
+The [design roadmap](DESIGN.md#milestone-g-roadmap) covers the planned MG Designs branding, adaptive sidebar and dashboard, full notebook beside the PDF, focus modes, preferences, accessibility, data protection, and release testing. Version 1.8 will include an About page with version and privacy information. Contact and feedback links are planned before public release. Windows packaging remains the Version 2.0 goal.
 
 ## Noetic Margins GUI Preview
 
