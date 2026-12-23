@@ -5,13 +5,13 @@ edits and commits, and the README attribution and private journal conventions.
 These instructions apply even if your assistant does not load AGENTS.md automatically.
 
 **Baseline:** application and design reviewed at `6fb4e4d`. Version 1.8 desktop
-preview, Milestone G planned. **Resume at G1: My Library toolbar styling.**
+preview, Milestone G planned. **Resume at G1: My Library themes.**
 This is a public snapshot, not a release certification. Check `git status` and
 `git log --oneline -8` for changes since this baseline.
 
 **Documentation review, December 23, 2026:** Claude reviewed the handoff at
 `64d77f0`. No Python changed. New findings are under known limitations,
-verification, and open questions for G1.
+verification, and the now-resolved G1 design decisions.
 
 ## Project purpose and objectives
 
@@ -176,32 +176,18 @@ for scope and deferrals; not every enhancement is a 1.8 release requirement.
 
 ## Recommended next development task
 
-**G1: extract the My Library toolbar styles first.** Before writing code,
-review the [four open questions](#open-questions-for-g1) with the owner in one
-short decision round. Treat the recommendations as proposals, not approvals.
-Then, in `MainWindow.__init__`,
-locate `self.workspace.setStyleSheet`, `self.library_search`, the three
-filter dropdowns, `self.clear_filters_button`, and `self.search_result_count`.
-Capture the current light baseline. Introduce a small shared theme module
-with named color roles and scoped Qt styling, keeping the toolbar as the
-first consumer. Avoid styling every widget globally. Use the
-[approved palette](DESIGN.md#adaptive-academic-futurism-palette).
+**G1: theme the complete My Library workspace.** All four decisions below
+are approved. Check the working tree for the owner's implementation before
+giving instructions. Use the [approved palette](DESIGN.md#adaptive-academic-futurism-palette).
 
-### Open questions for G1
+### Approved G1 decisions
 
-These need the project owner's decision. The approved palette is unchanged.
-
-- **Borders:** the light border `#BEC4C9` has about 1.8:1 contrast on white. The
-  toolbar's current `#687C89` has about 4.4:1. WCAG 2.2 AA asks for 3:1 where a
-  border is needed to identify a control. The dark border has about 1.9:1 on its
-  panel. Recommendation: add a separate, stronger control-border role.
-- **Dark primary button:** white on `#007BDF` is about 4.3:1, below the 4.5:1
-  minimum for normal text. Choose a different text or button color.
-- **Scope:** toolbar styles share `self.workspace.setStyleSheet` with the page
-  background, and the result count is dark text on that background. Include the
-  My Library page background, heading, and result count in the slice.
-- **Theme switching:** no control exists before Settings (G5). Recommendation:
-  use a temporary development-only choice, and record how to remove it.
+- Separate decorative borders from stronger interactive borders and focus rings.
+- Use blue with white text for light primary actions, cyan with navy text for dark.
+- Scope shared styles to My Library, including heading, background, toolbar,
+  result count, table, headers and selection. Do not restyle unrelated pages.
+- Add a reusable System Default / Light / Dark sidebar selector with QSettings
+  persistence. Reuse it in G5 Settings; no temporary development switch.
 
 ## Acceptance criteria for the next task
 

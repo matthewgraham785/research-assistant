@@ -47,7 +47,7 @@ to delay packaging for every optional enhancement.
 
 | Stage | Work in order | How to check it |
 | --- | --- | --- |
-| G1 | Centralize colors and shared widget styles. Start with the My Library toolbar, then extend to dialogs and other pages. | Compare light, dark, and system appearance, including focus, disabled, and selected states. |
+| G1 | Centralize colors and scoped styles for the complete My Library page. Add a reusable sidebar theme selector backed by QSettings for later use in Settings. | Compare light, dark, and system appearance, including focus, disabled, and selected states. |
 | G2 | Apply the wordmark, fonts, icons, and collapsible sidebar. | Navigate with labels expanded and collapsed. |
 | G3 | Refine the dashboard and library preview. | Resize both views and return from a paper without losing context. |
 | G4 | Add the full notebook beside the PDF and adaptive focus modes. | Change modes without losing a draft, page, or zoom level. |
@@ -177,9 +177,11 @@ supporting text. Scale these defaults rather than locking widget heights.
 | Research panels | `#FFFFFF` | `#101A22` |
 | Primary text | `#031D30` | `#F2F4F5` |
 | Secondary text | `#475E70` | `#BEC4C9` |
-| Primary action | `#006AC2` | `#007BDF` |
+| Primary action / text | `#006AC2` / white | `#00D9EF` / `#031D30` |
 | Selection accent | `#007E83` | `#00D9EF` |
-| Borders | `#BEC4C9` | `#354854` |
+| Decorative borders | `#BEC4C9` | `#354854` |
+| Control borders | `#687C89` | `#80929E` |
+| Keyboard focus | `#006AC2` | `#00D9EF` |
 | Destructive actions | `#B42318` | `#FF7167` |
 
 Check foreground and background contrast in each state before shipping.

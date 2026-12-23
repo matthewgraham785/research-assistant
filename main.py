@@ -53,6 +53,15 @@ from PySide6.QtWidgets import (
     QSplitter,
     QStackedWidget,
 )
+from themes import (
+    get_theme,
+    get_library_stylesheet,
+    get_dashboard_stylesheet,
+    get_form_stylesheet,
+    get_research_stylesheet,
+    get_tool_dialog_stylesheet,
+    get_message_box_stylesheet,
+)
 
 from paper_library import (
     normalize_doi,
@@ -313,68 +322,13 @@ class MainWindow(QMainWindow):
         self.main_layout.addWidget(self.sidebar)
 
         self.workspace = QFrame()
-        self.workspace.setStyleSheet("""
-            QFrame {
-                background-color: #F2F4F5;
-            }
-
-            QLineEdit, QComboBox {
-                background-color: #FFFFFF;
-                color: #031D30;
-                border: 1px solid #687C89;
-                border-radius: 5px;
-                padding: 5px 10px;
-                font-size: 14px;
-            }
-
-            QLineEdit {
-                placeholder-text-color: #475E6C;
-            }
-
-            QLineEdit:focus, QComboBox:focus {
-                border: 2px solid #007BDF;
-            }
-
-            QComboBox QAbstractItemView {
-                background-color: #FFFFFF;
-                color: #031D30;
-                selection-background-color: #031D30;
-                selection-color: #FFFFFF;
-            }
-
-            QPushButton {
-                background-color: #031D30;
-                color: #FFFFFF;
-                border: 1px solid #031D30;
-                border-radius: 5px;
-                padding: 6px 16px;
-                font-weight: bold;
-            }
-
-            QPushButton:hover {
-                background-color: #005FA8;
-            }
-
-            QPushButton:pressed {
-                background-color: #05090D;
-            }
-
-            QPushButton:disabled {
-                background-color: #DFE6EB;
-                color: #465A68;
-                border-color: #80929E;
-            }
-        """)
+        self.workspace.setObjectName("libraryWorkspace")
         self.workspace_layout = QVBoxLayout(self.workspace)
         self.workspace_layout.setContentsMargins(24, 24, 24, 24)
         self.workspace_layout.setSpacing(16)
 
         self.library_heading = QLabel("My Library")
-        self.library_heading.setStyleSheet("""
-            font-size: 24px;
-            font-weight: bold;
-            color: #031D30;
-        """)
+        self.library_heading.setObjectName("libraryHeading")
 
         self.workspace_layout.addWidget(self.library_heading)
 
@@ -433,39 +387,14 @@ class MainWindow(QMainWindow):
 
         self.search_result_count = QLabel()
 
-        self.search_result_count.setStyleSheet("""
-            color: #031D30;
-            font-size: 13px;
-            font-weight: 500;
-        """)
+        self.search_result_count.setObjectName("searchResultCount")
 
         self.workspace_layout.addWidget(self.search_result_count)
 
         self.library_table = QTableWidget()
         self.library_table.setColumnCount(5)
 
-        self.library_table.setStyleSheet("""
-            QTableWidget {
-                background-color: #FFFFFF;
-                color: #05090D;
-                border: 1px solid #BEC4C9;
-                gridline-color: #BEC4C9;
-                font-size: 14px;
-            }
-
-            QHeaderView::section {
-                background-color: #031D30;
-                color: #F2F4F5;
-                padding: 10px;
-                border: none;
-                font-weight: bold;
-            }
-
-            QTableWidget::item:selected {
-                background-color: #00D9EF;
-                color: #05090D;
-            }
-        """)
+        self.library_table.setAlternatingRowColors(True)
 
         self.library_table.setHorizontalHeaderLabels([
             "Title",
@@ -530,17 +459,6 @@ class MainWindow(QMainWindow):
         self.dashboard_page = QScrollArea()
         self.dashboard_page.setWidgetResizable(True)
 
-        self.dashboard_page.setStyleSheet("""
-            QScrollArea {
-                background-color: #F2F4F5;
-                border: none;
-            }
-
-            QWidget {
-                background-color: #F2F4F5;
-                color: #031D30;
-            }
-        """)
 
         self.workspace_stack = QStackedWidget()
         self.workspace_stack.addWidget(self.dashboard_page)
@@ -551,75 +469,100 @@ class MainWindow(QMainWindow):
         self.papers = []
         self.paper_order = []
 
+        self.setup_theme_selector()
         self.refresh_library()
         self.show_dashboard()
+
+    def setup_theme_selector(self):
+        self.settings = QSettings("MG Design", "Noetic Margins")
+
+        appearance_label = QLabel("Appearance")
+        appearance_label.setStyleSheet("""
+            color: #BEC4C9;
+            font-size: 13px;
+            font-weight: bold;
+        """)
+
+        self.theme_selector = QComboBox()
+        self.theme_selector.setMinimumHeight(38)
+        self.theme_selector.setAccessibleName("Appearance")
+
+        self.theme_selector.addItem("System Default", "system")
+        self.theme_selector.addItem("Light", "light")
+        self.theme_selector.addItem("Dark", "dark")
+
+        self.sidebar_layout.addWidget(appearance_label)
+        self.sidebar_layout.addWidget(self.theme_selector)
+
+        preference = self.settings.value(
+            "appearance/theme",
+            "system",
+            type=str
+        )
+
+        index = self.theme_selector.findData(preference)
+        self.theme_selector.setCurrentIndex(max(0, index))
+
+        self.theme_selector.currentIndexChanged.connect(
+            self.change_theme
+        )
+
+        QApplication.styleHints().colorSchemeChanged.connect(
+            self.system_theme_changed
+        )
+
+        self.apply_theme()
+
+    def apply_theme(self):
+        preference = self.theme_selector.currentData()
+        theme = get_theme(preference)
+
+        QApplication.instance().setStyleSheet(
+            get_message_box_stylesheet(theme)
+        )
+
+        self.workspace.setStyleSheet(
+            get_library_stylesheet(theme)
+        )
+
+        self.theme_selector.setStyleSheet(
+            get_library_stylesheet(theme)
+        )
+        self.dashboard_page.setStyleSheet(
+            get_dashboard_stylesheet(theme)
+        )
+
+    def change_theme(self):
+        preference = self.theme_selector.currentData()
+
+        self.settings.setValue(
+            "appearance/theme",
+            preference
+        )
+
+        self.apply_theme()
+
+    def system_theme_changed(self):
+        if self.theme_selector.currentData() == "system":
+            self.apply_theme()
 
     def open_backup_dialog(self):
         dialog = QDialog(self)
         dialog.setWindowTitle("Backup & Restore")
         dialog.resize(850, 550)
 
-        dialog.setStyleSheet("""
-            QDialog {
-                background-color: #F2F4F5;
-            }
+        theme = get_theme(self.theme_selector.currentData())
 
-            QLabel {
-                color: #031D30;
-                font-size: 14px;
-            }
-
-            QTableWidget {
-                background-color: #FFFFFF;
-                color: #031D30;
-                border: 1px solid #687C89;
-                gridline-color: #BEC4C9;
-                font-size: 14px;
-            }
-
-            QHeaderView::section {
-                background-color: #031D30;
-                color: #F2F4F5;
-                padding: 10px;
-                border: none;
-                font-weight: bold;
-            }
-
-            QTableWidget::item:selected {
-                background-color: #00D9EF;
-                color: #05090D;
-            }
-
-            QPushButton {
-                background-color: #031D30;
-                color: #FFFFFF;
-                border: 1px solid #031D30;
-                border-radius: 5px;
-                padding: 8px 16px;
-                font-weight: bold;
-            }
-
-            QPushButton:hover {
-                background-color: #005FA8;
-            }
-
-            QPushButton:disabled {
-                background-color: #DFE6EB;
-                color: #465A68;
-                border-color: #80929E;
-            }
-        """)
+        dialog.setStyleSheet(
+            get_tool_dialog_stylesheet(theme)
+        )
 
         layout = QVBoxLayout(dialog)
         layout.setContentsMargins(24, 24, 24, 24)
         layout.setSpacing(14)
 
         heading = QLabel("Backup & Restore")
-        heading.setStyleSheet("""
-            font-size: 22px;
-            font-weight: bold;
-            color: #031D30;
-        """)
+        heading.setObjectName("toolHeading")
 
         layout.addWidget(heading)
 
@@ -950,30 +893,7 @@ class MainWindow(QMainWindow):
 
         preview_button = QPushButton("Preview Backup")
         restore_button = QPushButton("Restore Backup")
-        restore_button.setStyleSheet("""
-            QPushButton {
-                background-color: #B42318;
-                color: #FFFFFF;
-                border: 1px solid #B42318;
-                border-radius: 5px;
-                padding: 8px 16px;
-                font-weight: bold;
-            }
-
-            QPushButton:hover {
-                background-color: #8F1C13;
-            }
-
-            QPushButton:pressed {
-                background-color: #70160F;
-            }
-
-            QPushButton:disabled {
-                background-color: #DFE6EB;
-                color: #465A68;
-                border-color: #80929E;
-            }
-        """)
+        restore_button.setObjectName("restoreButton")
 
         preview_button.setEnabled(False)
         restore_button.setEnabled(False)
@@ -1038,81 +958,18 @@ class MainWindow(QMainWindow):
         dialog.setWindowTitle("Export for ChatGPT")
         dialog.resize(700, 550)
 
-        dialog.setStyleSheet("""
-            QDialog {
-                background-color: #F2F4F5;
-            }
+        theme = get_theme(self.theme_selector.currentData())
 
-            QLabel {
-                color: #031D30;
-                font-size: 14px;
-            }
-
-            QListWidget {
-                background-color: #FFFFFF;
-                color: #031D30;
-                border: 1px solid #687C89;
-                border-radius: 6px;
-                font-size: 14px;
-                padding: 6px;
-            }
-
-            QListWidget::item {
-                padding: 8px;
-            }
-
-            QListWidget::item:selected {
-                background-color: #D9F5FA;
-                color: #031D30;
-            }
-
-            QListWidget::indicator {
-                width: 18px;
-                height: 18px;
-                border: 2px solid #031D30;
-                border-radius: 4px;
-                background-color: #FFFFFF;
-            }
-
-            QListWidget::indicator:hover {
-                border-color: #007BDF;
-            }
-
-            QListWidget::indicator:checked {
-                background-color: #007BDF;
-                border-color: #031D30;
-            }
-
-            QPushButton {
-                background-color: #031D30;
-                color: #FFFFFF;
-                border: 1px solid #031D30;
-                border-radius: 5px;
-                padding: 8px 16px;
-                font-weight: bold;
-            }
-
-            QPushButton:hover {
-                background-color: #005FA8;
-            }
-
-            QPushButton:disabled {
-                background-color: #DFE6EB;
-                color: #465A68;
-                border-color: #80929E;
-            }
-        """)
+        dialog.setStyleSheet(
+            get_tool_dialog_stylesheet(theme)
+        )
 
         layout = QVBoxLayout(dialog)
         layout.setContentsMargins(24, 24, 24, 24)
         layout.setSpacing(14)
 
         heading = QLabel("Export for ChatGPT")
-        heading.setStyleSheet("""
-            font-size: 22px;
-            font-weight: bold;
-            color: #031D30;
-        """)
+        heading.setObjectName("toolHeading")
 
         layout.addWidget(heading)
 
@@ -1123,22 +980,6 @@ class MainWindow(QMainWindow):
         )
         export_search.setClearButtonEnabled(True)
         export_search.setMinimumHeight(38)
-
-        export_search.setStyleSheet("""
-            QLineEdit {
-                background-color: #FFFFFF;
-                color: #031D30;
-                placeholder-text-color: #475E6C;
-                border: 1px solid #687C89;
-                border-radius: 5px;
-                padding: 5px 10px;
-                font-size: 14px;
-            }
-
-            QLineEdit:focus {
-                border: 2px solid #007BDF;
-            }
-        """)
 
         layout.addWidget(export_search)
 
@@ -1413,31 +1254,6 @@ class MainWindow(QMainWindow):
         for button in buttons:
             button.setMinimumHeight(36)
 
-            button.setStyleSheet("""
-                QPushButton {
-                    background-color: #031D30;
-                    color: #FFFFFF;
-                    border: 1px solid #031D30;
-                    border-radius: 5px;
-                    padding: 6px 16px;
-                    font-weight: bold;
-                }
-
-                QPushButton:hover {
-                    background-color: #005FA8;
-                }
-
-                QPushButton:pressed {
-                    background-color: #05090D;
-                }
-
-                QPushButton:disabled {
-                    background-color: #DFE6EB;
-                    color: #465A68;
-                    border-color: #80929E;
-                }
-            """)
-
             actions.addWidget(button)
 
         actions.addStretch()
@@ -1446,16 +1262,13 @@ class MainWindow(QMainWindow):
 
     def refresh_dashboard(self):
         content = QWidget()
+        content.setObjectName("dashboardContent")
         layout = QVBoxLayout(content)
         layout.setContentsMargins(24, 24, 24, 24)
         layout.setSpacing(16)
 
         heading = QLabel("Research Dashboard")
-        heading.setStyleSheet("""
-            font-size: 24px;
-            font-weight: bold;
-            color: #031D30;
-        """)
+        heading.setObjectName("dashboardHeading")
         layout.addWidget(heading)
 
         stats = get_library_stats([
@@ -1479,25 +1292,14 @@ class MainWindow(QMainWindow):
             stat.setAlignment(Qt.AlignmentFlag.AlignCenter)
             stat.setMinimumHeight(85)
 
-            stat.setStyleSheet("""
-                background-color: #FFFFFF;
-                color: #031D30;
-                border: 1px solid #BEC4C9;
-                border-radius: 6px;
-                font-size: 16px;
-                font-weight: bold;
-            """)
+            stat.setObjectName("dashboardStat")
 
             stats_layout.addWidget(stat, 1)
 
         layout.addLayout(stats_layout)
 
         reading_heading = QLabel("Continue Reading")
-        reading_heading.setStyleSheet("""
-            font-size: 19px;
-            font-weight: bold;
-            color: #031D30;
-        """)
+        reading_heading.setObjectName("dashboardSection")
         layout.addWidget(reading_heading)
 
         currently_reading = get_currently_reading(self.papers)
@@ -1530,15 +1332,7 @@ class MainWindow(QMainWindow):
 
             details.setTextFormat(Qt.TextFormat.PlainText)
             details.setWordWrap(True)
-            details.setStyleSheet("""
-                background-color: #FFFFFF;
-                color: #031D30;
-                border: 1px solid #BEC4C9;
-                border-left: 4px solid #007BDF;
-                border-radius: 6px;
-                padding: 14px;
-                font-size: 14px;
-            """)
+            details.setObjectName("readingDetails")
 
             layout.addWidget(details)
             layout.addLayout(
@@ -1549,11 +1343,7 @@ class MainWindow(QMainWindow):
             )
 
         recent_heading = QLabel("Recently Added")
-        recent_heading.setStyleSheet("""
-            font-size: 19px;
-            font-weight: bold;
-            color: #031D30;
-        """)
+        recent_heading.setObjectName("dashboardSection")
         layout.addWidget(recent_heading)
 
         recent_papers = get_recently_added(self.papers)
@@ -1571,14 +1361,7 @@ class MainWindow(QMainWindow):
             recent.setTextFormat(Qt.TextFormat.PlainText)
             recent.setWordWrap(True)
 
-            recent.setStyleSheet("""
-                background-color: #FFFFFF;
-                color: #031D30;
-                border: 1px solid #BEC4C9;
-                border-radius: 6px;
-                padding: 12px;
-                font-size: 14px;
-            """)
+            recent.setObjectName("recentPaper")
 
             layout.addWidget(recent)
             layout.addLayout(
@@ -2148,6 +1931,11 @@ class MainWindow(QMainWindow):
         dialog = ProtectedDialog(parent)
         dialog.setWindowTitle("Add Journal Entry")
         dialog.resize(650, 650)
+        theme = get_theme(self.theme_selector.currentData())
+
+        dialog.setStyleSheet(
+            get_research_stylesheet(theme)
+        )
 
         layout = QVBoxLayout(dialog)
 
@@ -2345,6 +2133,7 @@ class MainWindow(QMainWindow):
         previous_button = QPushButton("Previous Page")
         next_button = QPushButton("Next Page")
         page_counter = QLabel()
+        page_counter.setObjectName("pdfCounter")
 
         navigation_layout.addStretch()
         navigation_layout.addWidget(previous_button)
@@ -2352,14 +2141,16 @@ class MainWindow(QMainWindow):
         navigation_layout.addWidget(next_button)
         navigation_layout.addStretch()
 
-        zoom_out_button = QPushButton("-")
+        zoom_out_button = QPushButton("\u2212")
         zoom_in_button = QPushButton("+")
         zoom_label = QLabel("100%")
+        zoom_label.setObjectName("pdfCounter")
         fit_width_button = QPushButton("Fit Width")
         fit_page_button = QPushButton("Fit Page")
 
-        zoom_out_button.setFixedWidth(36)
-        zoom_in_button.setFixedWidth(36)
+        for button in [zoom_out_button, zoom_in_button]:
+            button.setObjectName("zoomButton")
+            button.setFixedSize(36, 36)
         zoom_label.setFixedWidth(60)
         zoom_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
@@ -2495,6 +2286,7 @@ class MainWindow(QMainWindow):
         return tab
 
     def create_pdf_text_tab(self, paper, row):
+        theme = get_theme(self.theme_selector.currentData())
         tab = QWidget()
         layout = QVBoxLayout(tab)
         layout.setContentsMargins(20, 20, 20, 20)
@@ -2558,6 +2350,7 @@ class MainWindow(QMainWindow):
         next_button.setAutoDefault(False)
 
         match_label = QLabel("")
+        match_label.setObjectName("matchCounter")
         match_label.setMinimumWidth(90)
 
         search_layout.addWidget(search_input, 1)
@@ -2600,14 +2393,14 @@ class MainWindow(QMainWindow):
                 selection.cursor = cursor
 
                 if index == current_match:
-                    background = QColor("#00D9EF")
+                    background = QColor(theme["search_active"])
+                    foreground = QColor(theme["search_active_text"])
                 else:
-                    background = QColor("#C9F1EF")
+                    background = QColor(theme["search_match"])
+                    foreground = QColor(theme["search_match_text"])
 
                 selection.format.setBackground(background)
-                selection.format.setForeground(
-                    QColor("#05090D")
-                )
+                selection.format.setForeground(foreground)
 
                 selections.append(selection)
 
@@ -2851,14 +2644,7 @@ class MainWindow(QMainWindow):
             paper.get("notes") or ""
         )
 
-        notes_editor.setStyleSheet("""
-            QPlainTextEdit {
-                font-size: 15px;
-                padding: 12px;
-                border: 1px solid #BEC4C9;
-                border-radius: 6px;
-            }
-        """)
+        notes_editor.setObjectName("personalNotes")
 
         layout.addWidget(notes_editor, 1)
 
@@ -2971,6 +2757,11 @@ class MainWindow(QMainWindow):
         dialog = ProtectedDialog(self)
         dialog.setWindowTitle("Paper Details")
         dialog.resize(1200, 750)
+        theme = get_theme(self.theme_selector.currentData())
+
+        dialog.setStyleSheet(
+            get_research_stylesheet(theme)
+        )
 
         layout = QVBoxLayout(dialog)
 
@@ -2997,23 +2788,7 @@ class MainWindow(QMainWindow):
         delete_paper_button.setMinimumHeight(34)
         delete_paper_button.setAutoDefault(False)
 
-        delete_paper_button.setStyleSheet("""
-            QPushButton {
-                color: #B42318;
-                background-color: #FFF5F5;
-                border: 1px solid #B42318;
-                border-radius: 4px;
-                padding: 6px 12px;
-            }
-
-            QPushButton:hover {
-                background-color: #FEE4E2;
-            }
-
-            QPushButton:pressed {
-                background-color: #FECDCA;
-            }
-        """)
+        delete_paper_button.setObjectName("deletePaperButton")
 
         header_layout = QHBoxLayout()
         header_layout.addWidget(author_label, 1)
@@ -3309,6 +3084,13 @@ class MainWindow(QMainWindow):
         else:
             dialog.setWindowTitle("Add Paper")
         dialog.resize(600, 500)
+
+        theme = get_theme(self.theme_selector.currentData())
+
+        dialog.setStyleSheet(
+            get_form_stylesheet(theme)
+        )
+
         form_layout = QFormLayout(dialog)
         form_layout.setContentsMargins(24, 24, 24, 24)
         form_layout.setSpacing(16)
