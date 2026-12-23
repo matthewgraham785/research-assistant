@@ -282,14 +282,14 @@ Quick Add saves only the basic fields through `pdf_path`. This example also incl
 - Version 1.8 (in progress): Build the Noetic Margins desktop interface with PySide6
 - Version 2.0 (planned): Package the tested GUI as a Windows desktop application
 
-### What's next in Version 1.8
+### Version 1.8 milestones
 
 The current preview opens original PDFs externally. **A dedicated Notes tab and a side-by-side PDF reader are planned for Version 1.8.** Notes will reuse each paper's existing personal notes for freeform writing. The Reading Journal will keep a separate, timestamped history of reading sessions.
 
-| Milestone | Planned work |
+| Milestone | Progress and plans |
 | --- | --- |
-| A. Paper management | Editing is available. Remaining work: warn before discarding unsaved changes and add paper deletion with confirmation. |
-| B. Notes | Add a freeform editor with automatic saving and a visible save status. |
+| A. Paper management | **Complete.** Add, edit, and delete papers with draft warnings, confirmation, and automatic backups. |
+| B. Notes | **Next.** Add a freeform editor with automatic saving and a visible save status. |
 | C. Reading workspace | Show the original PDF beside the notebook with a draggable divider, page navigation, zoom, and a remembered reading position. |
 | D. Library navigation | Add library-wide search, sorting, and filters. |
 | E. Dashboard | Show reading progress, next steps, and recent additions. |
@@ -314,9 +314,21 @@ The opening tab follows the paper's reading status: **To Read** opens Discovery,
 
 Choose **Edit Paper** above the tabs to update citation details, tags, reading status, personal notes, or the PDF path. Missing statuses appear as **Not specified**. Editing another field preserves a missing or unfamiliar status unless you explicitly choose a new one.
 
-**Save Changes** checks for duplicates against other papers and backs up the previous library before saving. The library and Paper Details update immediately without switching tabs or discarding open Discovery or Final Review drafts. A new reading status determines the opening tab the next time you open the paper. **Cancel** discards the form edits.
+**Save Changes** checks for duplicates against other papers and backs up the previous library before saving. The library and Paper Details update immediately without switching tabs or discarding open Discovery or Final Review drafts. A new reading status determines the opening tab the next time you open the paper.
 
 Changing or clearing the PDF path removes the saved text extraction, not the original PDF. The date added, journal entries, and research responses stay intact.
+
+### Protect unsaved work
+
+If you cancel or close a changed Add Paper, Edit Paper, or Add Journal Entry form, the app asks before discarding your work. In the warning, **Cancel** keeps your draft and is the default. **Discard** drops the changes.
+
+You can switch tabs without losing Discovery or Final Review drafts. Canceling an edit checks that tab only. Closing Paper Details checks both tabs, even when hidden, and shows one warning. Choosing **Discard** there drops all unsaved responses in that window. These warnings do not automatically save drafts.
+
+### Delete a paper
+
+In **Paper Details**, choose **Delete Paper**. Save or discard unfinished Discovery and Final Review responses first. Check the title in the confirmation and choose **Yes** to delete. **No** is the default.
+
+Deletion removes the library record, including notes, research responses, journal entries, and extracted text. **The original PDF stays on disk.** If the app detects an external library change or cannot create the backup, it stops without deleting the record. After a successful deletion, Paper Details closes and the library refreshes. To recover a record, see [Restore a backup](#restore-a-backup). Restoration replaces the whole library, not just one paper.
 
 ### Read and search PDF text
 
@@ -339,7 +351,7 @@ In **Paper Details**, choose the tab that fits your reading session:
 
 1. Choose **Edit Responses**. The editor opens at the first answer. You can answer as many questions as you like or clear a previous answer.
 2. Use **Tab** and **Shift+Tab** to move between questions. **Enter** starts a new line within an answer. Save and Cancel stay visible while you scroll.
-3. Choose **Save Responses** to back up the previous library, save your answers, and return to reading mode. **Cancel** discards the edits. Blank answers appear as "Not answered yet."
+3. Choose **Save Responses** to back up the previous library, save your answers, and return to reading mode. **Cancel** asks before discarding changed answers. Blank answers appear as "Not answered yet."
 
 Saving one tab leaves the other tab's answers intact. If the save fails or the app detects that the paper has changed since it was loaded, the editor stays open with your draft. Copy any text you want to keep before closing the dialog to reload the library.
 
@@ -349,7 +361,7 @@ Open **Paper Details > Reading Journal** to see your sessions, newest first. Eac
 
 1. Select **+ Add Journal Entry**. The button stays visible as you scroll through earlier sessions.
 2. Answer at least one of the six prompts. Use **Tab** and **Shift+Tab** to move between responses and **Enter** to start a new line.
-3. Choose **Save Entry** to back up the library and append a timestamped entry. The journal stays open and scrolls to the new entry. **Cancel** or **Esc** discards the draft without moving your place in the journal.
+3. Choose **Save Entry** to back up the library and append a timestamped entry. The journal stays open and scrolls to the new entry. **Cancel** or **Esc** asks before discarding a nonempty draft. Discarding leaves your place in the journal unchanged.
 
 If a save fails or the app detects that the paper changed elsewhere, the form stays open with your draft. Copy your responses before closing the form if you need to reload the library.
 
@@ -358,7 +370,7 @@ If a save fails or the app detects that the paper changed elsewhere, the form st
 1. Click **+ Add Paper** in the sidebar. Enter a title and author. The publication year defaults to the current year and the reading status defaults to **To Read**.
 2. Optionally enter a DOI, source URL, comma-separated tags, and multiline notes. **Browse** selects a PDF path without copying the file.
 3. Click **Save Paper**. The form requires a title and author, cleans up tags and the PDF path, normalizes the DOI, and records today's date.
-4. If the DOI or the title and publication year match an existing paper, choose **No** to keep editing or **Yes** to add another copy. **Cancel** or **Esc** in the form closes it without saving.
+4. If the DOI or the title and publication year match an existing paper, choose **No** to keep editing or **Yes** to add another copy. **Cancel** or **Esc** asks before discarding form changes.
 
 After a successful save, the table refreshes automatically. The first save creates `papers.json`. Each subsequent save backs up the previous library in `backups/` before replacing it. If the app can't read the JSON or write the file, it shows an error and keeps the form open. See the [design guide](DESIGN.md) for the planned interface.
 

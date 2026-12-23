@@ -104,6 +104,34 @@ class ActiveMatchHighlighter(QSyntaxHighlighter):
 
         self.setFormat(start, length, text_format)
 
+def confirm_discard_changes(parent):
+    answer = QMessageBox.warning(
+        parent,
+        "Unsaved Changes",
+        "You have unsaved changes.\n\n"
+        "Do you want to discard them?",
+        QMessageBox.StandardButton.Discard |
+        QMessageBox.StandardButton.Cancel,
+        QMessageBox.StandardButton.Cancel
+    )
+
+    return answer == QMessageBox.StandardButton.Discard
+
+class ProtectedDialog(QDialog):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.has_unsaved_changes = None
+
+    def reject(self):
+        if (
+            self.has_unsaved_changes is not None
+            and self.has_unsaved_changes()
+        ):
+            if not confirm_discard_changes(self):
+                return
+
+        super().reject()
+
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -462,7 +490,26 @@ class MainWindow(QMainWindow):
             edit_scroll.verticalScrollBar().setValue(0)
             next(iter(answer_inputs.values())).setFocus()
 
+        def has_unsaved_changes():
+            if stack.currentIndex() != 1:
+                return False
+
+            for field_key, answer_input in answer_inputs.items():
+                original_answer = paper.get(field_key) or ""
+                current_answer = answer_input.toPlainText()
+
+                if current_answer != original_answer:
+                    return True
+
+            return False
+
+        stack.has_unsaved_changes = has_unsaved_changes
+
         def cancel_editing():
+            if has_unsaved_changes():
+                if not confirm_discard_changes(stack):
+                    return
+
             stack.setCurrentIndex(0)
 
         def save_responses():
@@ -609,7 +656,7 @@ class MainWindow(QMainWindow):
     def open_journal_entry_dialog(self, parent, row):
         paper = self.papers[row]
 
-        dialog = QDialog(parent)
+        dialog = ProtectedDialog(parent)
         dialog.setWindowTitle("Add Journal Entry")
         dialog.resize(650, 650)
 
@@ -659,6 +706,14 @@ class MainWindow(QMainWindow):
         )
 
         save_button.setText("Save Entry")
+
+        def has_unsaved_changes():
+            return any(
+                answer_input.toPlainText().strip()
+                for answer_input in answer_inputs.values()
+            )
+
+        dialog.has_unsaved_changes = has_unsaved_changes
 
         def save_entry():
             entry = {}
@@ -1102,7 +1157,7 @@ class MainWindow(QMainWindow):
     def open_paper_details(self, row, column):
         paper = self.papers[row]
 
-        dialog = QDialog(self)
+        dialog = ProtectedDialog(self)
         dialog.setWindowTitle("Paper Details")
         dialog.resize(700, 550)
 
@@ -1127,10 +1182,33 @@ class MainWindow(QMainWindow):
         edit_paper_button = QPushButton("Edit Paper")
         edit_paper_button.setMinimumHeight(34)
 
+        delete_paper_button = QPushButton("Delete Paper")
+        delete_paper_button.setMinimumHeight(34)
+        delete_paper_button.setAutoDefault(False)
+
+        delete_paper_button.setStyleSheet("""
+            QPushButton {
+                color: #B42318;
+                background-color: #FFF5F5;
+                border: 1px solid #B42318;
+                border-radius: 4px;
+                padding: 6px 12px;
+            }
+
+            QPushButton:hover {
+                background-color: #FEE4E2;
+            }
+
+            QPushButton:pressed {
+                background-color: #FECDCA;
+            }
+        """)
+
         header_layout = QHBoxLayout()
         header_layout.addWidget(author_label, 1)
         header_layout.addWidget(status_label)
         header_layout.addWidget(edit_paper_button)
+        header_layout.addWidget(delete_paper_button)
 
         layout.addLayout(header_layout)
 
@@ -1152,6 +1230,14 @@ class MainWindow(QMainWindow):
         tabs.addTab(journal_tab, "Reading Journal")
         tabs.addTab(review_tab, "Final Review")
         tabs.addTab(pdf_text_tab, "PDF Text")
+
+        def has_unsaved_changes():
+            return (
+                discovery_tab.has_unsaved_changes()
+                or review_tab.has_unsaved_changes()
+            )
+
+        dialog.has_unsaved_changes = has_unsaved_changes
 
         default_tabs = {
             "to read": discovery_tab,
@@ -1226,7 +1312,77 @@ class MainWindow(QMainWindow):
 
         edit_paper_button.clicked.connect(edit_paper)
 
-        layout.addWidget(tabs)        
+        layout.addWidget(tabs) 
+
+        def delete_paper():
+            if has_unsaved_changes():
+                QMessageBox.warning(
+                    dialog,
+                    "Unsaved Changes",
+                    "Please save or discard your unfinished responses "
+                    "before deleting this paper."
+                )
+                return
+
+            title = paper.get("title") or "Untitled"
+
+            answer = QMessageBox.warning(
+                dialog,
+                "Delete Paper",
+                f'Are you sure you want to delete "{title}"?\n\n'
+                "This will remove the paper, personal notes, "
+                "research responses, reading journal, and extracted "
+                "PDF text from your library.\n\n"
+                "Your original PDF file will not be deleted.\n\n"
+                "A library backup will be created before deletion.",
+                QMessageBox.StandardButton.Yes |
+                QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No
+            )
+
+            if answer != QMessageBox.StandardButton.Yes:
+                return
+
+            try:
+                papers = load_papers()
+
+                if (
+                    row < 0
+                    or row >= len(papers)
+                    or papers != self.papers
+                ):
+                    QMessageBox.warning(
+                        dialog,
+                        "Library Changed",
+                        "The library has changed since it was loaded. "
+                        "Please reload the library before deleting "
+                        "this paper."
+                    )
+                    return
+
+                papers.pop(row)
+
+                save_papers(papers)
+
+            except (OSError, ValueError) as error:
+                QMessageBox.critical(
+                    dialog,
+                    "Unable to Delete Paper",
+                    f"The paper could not be deleted.\n\n{error}"
+                )
+                return
+
+            self.refresh_library()
+
+            QMessageBox.information(
+                dialog,
+                "Paper Deleted",
+                "The paper has been removed from your library."
+            )
+
+            dialog.accept()
+
+        delete_paper_button.clicked.connect(delete_paper)       
 
         dialog.exec()
         dialog.deleteLater()
@@ -1262,7 +1418,7 @@ class MainWindow(QMainWindow):
 
     def open_paper_form(self, paper=None, row=None):
         editing = paper is not None
-        dialog = QDialog(self)
+        dialog = ProtectedDialog(self)
         if editing:
             dialog.setWindowTitle("Edit Paper")
         else:
@@ -1383,6 +1539,26 @@ class MainWindow(QMainWindow):
             save_button.setText("Save Paper")
 
         form_layout.addRow(button_box)
+
+        def get_form_values():
+            return {
+                "title": title_input.text(),
+                "author": author_input.text(),
+                "publication_year": year_input.text(),
+                "doi": doi_input.text(),
+                "source_url": source_url_input.text(),
+                "tags": tags_input.text(),
+                "status": status_input.currentIndex(),
+                "pdf_path": pdf_input.text(),
+                "notes": notes_input.toPlainText()
+            }
+
+        original_values = get_form_values()
+
+        def has_unsaved_changes():
+            return get_form_values() != original_values
+
+        dialog.has_unsaved_changes = has_unsaved_changes
 
         def validate_form():
             if not title_input.text().strip():
