@@ -294,15 +294,21 @@ The desktop preview lets you search and sort your library, read a PDF beside you
 | D. Library navigation | **Complete.** Search, see where matches occur, sort columns, and combine status, tag, and year filters. |
 | E. Dashboard | **Complete.** Resume reading, open papers, and add journal entries from the dashboard. |
 | F. Export and recovery | **Complete.** Export selected papers to Markdown, create and preview backups, and restore the library. |
-| G. Design and testing | **Planned.** Start with shared themes and widget styles, then refine navigation, reading, accessibility, and recovery. |
+| G. Design and testing | **In progress.** G1 themes are complete. G2 branding and a collapsible sidebar are next. |
 
-### Next: Milestone G
+### Next: G2 branding and navigation
 
-The core workflows in A through F are available in the desktop preview. **G1 starts with the My Library toolbar**, moving its colors and styles into a shared theme system. The goal is consistent, readable controls in light, dark, and Windows system themes.
+The next step is a sidebar that can collapse to icons to leave more room for reading while keeping navigation within reach.
 
 The [design roadmap](DESIGN.md#milestone-g-roadmap) covers the planned MG Designs branding, adaptive sidebar and dashboard, full notebook beside the PDF, focus modes, preferences, accessibility, data protection, and release testing. Version 1.8 will include an About page with version and privacy information. Contact and feedback links are planned before public release. Windows packaging remains the Version 2.0 goal.
 
 ## Noetic Margins GUI Preview
+
+### Choose an appearance
+
+Use **Appearance** in the sidebar to choose **Light**, **Dark**, or **System Default**. System Default follows Windows, even when you change the Windows theme while the app is running. The app remembers your choice the next time you open it.
+
+The theme applies to the dashboard, library, paper forms, research tabs, PDF controls, search highlights, and app dialogs. The PDF pages keep their original colors.
 
 ### Resume work from the dashboard
 

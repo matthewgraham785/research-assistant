@@ -4,14 +4,12 @@
 edits and commits, and the README attribution and private journal conventions.
 These instructions apply even if your assistant does not load AGENTS.md automatically.
 
-**Baseline:** application and design reviewed at `6fb4e4d`. Version 1.8 desktop
-preview, Milestone G planned. **Resume at G1: My Library themes.**
+**Baseline:** Version 1.8 desktop preview at `a734f39`. G1 is complete.
+**Resume at G2: branding and collapsible sidebar.**
 This is a public snapshot, not a release certification. Check `git status` and
 `git log --oneline -8` for changes since this baseline.
 
-**Documentation review, December 23, 2026:** Claude reviewed the handoff at
-`64d77f0`. No Python changed. New findings are under known limitations,
-verification, and the now-resolved G1 design decisions.
+The earlier review at `64d77f0` predates G1. Its backup findings still apply.
 
 ## Project purpose and objectives
 
@@ -42,6 +40,7 @@ file launching uses `os.startfile()`; cross-platform support is not established.
 | Path | Role |
 | --- | --- |
 | [main.py](main.py) | GUI entry point. `MainWindow` builds the sidebar, stacked workspaces, dialogs, and paper tabs. `PdfViewer` and `ProtectedDialog` handle viewer events and draft warnings. |
+| [themes.py](themes.py), [assets/icons](assets/icons) | Light and dark color roles, system theme resolution, shared Qt stylesheets, and year control arrows. |
 | [paper_library.py](paper_library.py) | CLI entry point and shared data, validation, search, PDF, dashboard, export, and backup helpers. The terminal loop is guarded by `__main__`. |
 | [sample_papers.json](sample_papers.json) | Public example records. Not loaded automatically. |
 | [README.md](README.md), [DESIGN.md](DESIGN.md) | Current usage versus planned behavior and release checks. |
@@ -69,9 +68,9 @@ which paths were exercised and which still need testing.
 
 ## Features under development
 
-Milestone G is in planning, not implementation. Styling is still distributed
-across inline Qt stylesheets. No shared theme module or settings screen exists
-at this baseline. G1 is the next change, not an unfinished patch to recover.
+G1 covers the dashboard, library, forms, research tabs, PDF controls and search,
+export, backups, and message boxes. The sidebar still uses inline brand colors.
+G2 is next. A full Settings screen is deferred to G5.
 
 ## Known bugs and limitations
 
@@ -94,7 +93,18 @@ at this baseline. G1 is the next change, not an unfinished patch to recover.
 
 ## Verified functionality and tests performed
 
-**Rerun at the baseline:** temporary source copies, synthetic JSON, isolated
+**G1 checks at `a734f39`:** Offscreen tests using disposable data and isolated
+settings passed in light and dark for Add/Edit, review editors, journal,
+Notes saving and draft protection, PDF navigation, zoom, original page colors,
+search highlights, message boxes, export, and protected backup restoration.
+All three appearance choices persisted across window recreation. Library
+keyboard order, combined filters, sorting, view switching, and Clear All passed.
+
+**Manual Windows check:** The owner confirmed that System Default followed
+live Windows light/dark changes. Offscreen Qt reported an unknown system
+scheme, so this result comes from the owner's test, not automation.
+
+**Earlier checks at `6fb4e4d`:** temporary source copies, synthetic JSON, isolated
 Qt settings, offscreen PySide6, and simulated failures. These were ad hoc
 checks, not a committed test suite.
 
@@ -133,7 +143,7 @@ No tracked automated test suite or CI results establish full coverage. Offscreen
 checks do not certify native Windows dialogs, Explorer, visual contrast, screen
 readers, high contrast, 200% scaling, or real long-running sessions. Do not
 assume compatibility with every legacy record, malformed PDF, or simultaneous
-writer. Dark/system themes, crash recovery, and packaged installation are not
+writer. Crash recovery and packaged installation are not
 verified features. Use [release checks](DESIGN.md#checks-before-release).
 
 ## Architectural decisions and rationale
@@ -159,6 +169,7 @@ verified features. Use [release checks](DESIGN.md#checks-before-release).
 
 | Commit | Change |
 | --- | --- |
+| `a734f39` | Completed G1 shared themes, appearance selector, and year control icons. |
 | `6fb4e4d` | Approved G1-G7 design roadmap; documentation only. |
 | `f3cd206` | Desktop backup creation, preview, validation, and protected restore. |
 | `f3b4f9c` | Desktop Markdown export, selection, and remembered destination. |
@@ -176,35 +187,34 @@ for scope and deferrals; not every enhancement is a 1.8 release requirement.
 
 ## Recommended next development task
 
-**G1: theme the complete My Library workspace.** All four decisions below
-are approved. Check the working tree for the owner's implementation before
-giving instructions. Use the [approved palette](DESIGN.md#adaptive-academic-futurism-palette).
+**G2: branding and collapsible sidebar.** Start with the existing sidebar in
+`MainWindow.__init__` and `setup_theme_selector()`. Move its inline colors
+to `themes.py` before changing the layout. Check available fonts and icons
+before assuming any branding assets are bundled.
 
 ### Approved G1 decisions
 
 - Separate decorative borders from stronger interactive borders and focus rings.
 - Use blue with white text for light primary actions, cyan with navy text for dark.
-- Scope shared styles to My Library, including heading, background, toolbar,
-  result count, table, headers and selection. Do not restyle unrelated pages.
+- Scope styles by workspace or dialog. Application-level styles target
+  `QMessageBox` so unrelated controls keep their own styles.
 - Add a reusable System Default / Light / Dark sidebar selector with QSettings
   persistence. Reuse it in G5 Settings; no temporary development switch.
 
 ## Acceptance criteria for the next task
 
-- The toolbar's shared roles and styles have one source. The light baseline
-  remains recognizable. Exercise light, dark, and system choices for this
-  slice without requiring a finished Settings screen.
-- Search hint, entered text, dropdowns and expanded options, result count,
-  focus, and enabled/disabled Clear All are readable. Check keyboard order
-  and contrast on Windows; mark any environment you cannot check as pending.
-- Search plus all three filters and sorting still work. Clear All resets
-  search and filters, not sorting. Switching views preserves library state.
-- No change to library data, file formats, CLI dependencies, or unrelated
-  dialog styles. Record tested configurations and outstanding gaps here.
+- Check the wordmark, fonts, and icons in both themes. At default scale,
+  test the 250 px sidebar and 64 px rail, including narrow-window behavior.
+- Keep keyboard access, visible focus, a distinct active marker, accessible
+  names, and tooltips for icon-only actions. Exercise all existing actions.
+- Collapse and expand without losing the current view, library filters,
+  sorting, or appearance. Automatic narrowing must not overwrite user choice.
+- Recheck Light, Dark, and System Default. Keep the existing QSettings key
+  `appearance/theme` and document any manual checks still outstanding.
 
 ## Components to leave alone unless required
 
-G1 should not require edits to `paper_library.py`, data migrations, validation,
+G2 should not require edits to `paper_library.py`, data migrations, validation,
 backup or export formats, PDF paths, bookmark keys, or sort/index mapping.
 Do not replace the user's environment settings or edit private records.
 Keep changes focused; check before introducing dependencies or broad refactors.
@@ -228,13 +238,14 @@ library.** For development tests, use a disposable copy instead:
 $python = (Resolve-Path .\.venv\Scripts\python.exe).Path
 $scratch = Join-Path $env:TEMP ("noetic-test-" + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $scratch | Out-Null
-Copy-Item main.py,paper_library.py -Destination $scratch
+Copy-Item main.py,paper_library.py,themes.py -Destination $scratch
+Copy-Item assets -Destination $scratch -Recurse
 Copy-Item sample_papers.json -Destination (Join-Path $scratch 'papers.json')
 & $python (Join-Path $scratch 'paper_library.py')
 ```
 
 Exit the CLI with 17. For a GUI smoke test with isolated preferences, use the
-same PowerShell session. Copy any new local modules such as `themes.py` too.
+same PowerShell session.
 
 ```powershell
 Push-Location $scratch

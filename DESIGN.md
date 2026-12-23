@@ -16,7 +16,7 @@ to review and share manually. Nothing is uploaded automatically.
 
 ## Version 1.8 delivery order
 
-The core workflows for A through F are working. G is planned, not started.
+The core workflows for A through F are working. G is underway, with G1 complete.
 
 - **A. Paper management:** Share the Add/Edit form, check duplicates, support
   status and attachment changes, protect drafts, and confirm deletion.
@@ -41,13 +41,13 @@ the library or a second implementation of matching and validation rules.
 
 ## Milestone G roadmap
 
-**Next: G1.** Keep the current interface usable while changing one area at a time.
+**Next: G2.** Keep the current interface usable while changing one area at a time.
 The 17 decisions below set direction. G7 is the release check, not a reason
 to delay packaging for every optional enhancement.
 
 | Stage | Work in order | How to check it |
 | --- | --- | --- |
-| G1 | Centralize colors and scoped styles for the complete My Library page. Add a reusable sidebar theme selector backed by QSettings for later use in Settings. | Compare light, dark, and system appearance, including focus, disabled, and selected states. |
+| G1 | **Complete.** Shared themes cover the desktop workflows. The sidebar selector saves the appearance in QSettings for reuse in G5. | Light and dark checked offscreen. Live System Default switching confirmed on Windows. |
 | G2 | Apply the wordmark, fonts, icons, and collapsible sidebar. | Navigate with labels expanded and collapsed. |
 | G3 | Refine the dashboard and library preview. | Resize both views and return from a paper without losing context. |
 | G4 | Add the full notebook beside the PDF and adaptive focus modes. | Change modes without losing a draft, page, or zoom level. |
@@ -97,6 +97,10 @@ to delay packaging for every optional enhancement.
   year range, tags, author, date added, PDF availability, and search scope.
 - **Tools:** Export for ChatGPT and Backup & Restore. Keep Settings and About
   at the bottom of the sidebar.
+
+G1 keeps the navy sidebar in both themes. For G2, move its remaining inline
+brand colors into `themes.py` alongside the shared controls. Keep the existing
+Appearance preference so changing the sidebar does not reset the theme.
 
 Start with a 250 px sidebar and a 64 px compact rail at default scale.
 Adapt to narrow windows without overwriting the user's saved preference.
