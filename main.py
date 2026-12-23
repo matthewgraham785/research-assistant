@@ -56,6 +56,17 @@ from paper_library import (
     REVIEW_QUESTIONS,
 )
 
+STATUS_LABELS = {
+    "to read": "To Read",
+    "reading": "Reading",
+    "read": "Completed"
+}
+
+
+def format_reading_status(paper):
+    status = paper.get("status", "")
+    return STATUS_LABELS.get(status, status)
+
 class ActiveMatchHighlighter(QSyntaxHighlighter):
     def __init__(self, document):
         super().__init__(document)
@@ -147,7 +158,9 @@ class MainWindow(QMainWindow):
             }
         """)
 
-        self.add_paper_button.clicked.connect(self.open_add_paper_dialog)
+        self.add_paper_button.clicked.connect(
+            lambda: self.open_paper_form()
+        )
         self.sidebar_layout.addWidget(self.add_paper_button)    
         self.sidebar_layout.addStretch()
 
@@ -256,18 +269,11 @@ class MainWindow(QMainWindow):
         self.papers = papers
         self.library_table.setRowCount(len(papers))
 
-        status_labels = {
-            "to read": "To Read",
-            "reading": "Reading",
-            "read": "Completed"
-        }
-
         for row, paper in enumerate(papers):
             title = paper.get("title", "")
             author = paper.get("author", "")
             year = str(paper.get("publication_year", ""))
-            status = paper.get("status", "")
-            status_label = status_labels.get(status, status)
+            status_label = format_reading_status(paper)
 
             self.library_table.setItem(
                 row, 0, QTableWidgetItem(title)
@@ -1116,12 +1122,15 @@ class MainWindow(QMainWindow):
         )
         author_label.setWordWrap(True)
 
-        status = self.library_table.item(row, 3).text()
-        status_label = QLabel(status)
+        status_label = QLabel(format_reading_status(paper))
+
+        edit_paper_button = QPushButton("Edit Paper")
+        edit_paper_button.setMinimumHeight(34)
 
         header_layout = QHBoxLayout()
         header_layout.addWidget(author_label, 1)
         header_layout.addWidget(status_label)
+        header_layout.addWidget(edit_paper_button)
 
         layout.addLayout(header_layout)
 
@@ -1143,6 +1152,79 @@ class MainWindow(QMainWindow):
         tabs.addTab(journal_tab, "Reading Journal")
         tabs.addTab(review_tab, "Final Review")
         tabs.addTab(pdf_text_tab, "PDF Text")
+
+        default_tabs = {
+            "to read": discovery_tab,
+            "reading": journal_tab,
+            "read": review_tab
+        }
+
+        status = paper.get("status", "")
+        default_tab = default_tabs.get(status, overview_tab)
+
+        tabs.setCurrentWidget(default_tab)
+
+        def edit_paper():
+            previous_pdf_path = paper.get("pdf_path") or ""
+            selected_tab = tabs.currentIndex()
+
+            result = self.open_paper_form(paper, row)
+
+            if result != QDialog.DialogCode.Accepted:
+                return
+
+            self.library_table.item(row, 0).setText(
+                paper.get("title", "")
+            )
+
+            self.library_table.item(row, 1).setText(
+                paper.get("author", "")
+            )
+
+            self.library_table.item(row, 2).setText(
+                str(paper.get("publication_year", ""))
+            )
+
+            display_status = format_reading_status(paper)
+
+            self.library_table.item(row, 3).setText(display_status)
+
+            title_label.setText(
+                paper.get("title") or "Untitled"
+            )
+
+            author_label.setText(
+                paper.get("author") or "Unknown Author"
+            )
+
+            status_label.setText(display_status)
+
+            old_overview = tabs.widget(0)
+            tabs.removeTab(0)
+
+            tabs.insertTab(
+                0,
+                self.create_overview_tab(paper),
+                "Overview"
+            )
+
+            old_overview.deleteLater()
+
+            if previous_pdf_path != paper.get("pdf_path", ""):
+                old_pdf_tab = tabs.widget(4)
+                tabs.removeTab(4)
+
+                tabs.insertTab(
+                    4,
+                    self.create_pdf_text_tab(paper, row),
+                    "PDF Text"
+                )
+
+                old_pdf_tab.deleteLater()
+
+            tabs.setCurrentIndex(selected_tab)
+
+        edit_paper_button.clicked.connect(edit_paper)
 
         layout.addWidget(tabs)        
 
@@ -1170,7 +1252,7 @@ class MainWindow(QMainWindow):
             f"A paper with a {reason} already exists:\n\n"
             f"{duplicate['title']}\n"
             f"{duplicate['author']}\n\n"
-            "Do you want to add this paper anyway?",
+            "Do you want to save this paper anyway?",
             QMessageBox.StandardButton.Yes |
             QMessageBox.StandardButton.No,
             QMessageBox.StandardButton.No
@@ -1178,9 +1260,13 @@ class MainWindow(QMainWindow):
 
         return answer == QMessageBox.StandardButton.Yes
 
-    def open_add_paper_dialog(self):
+    def open_paper_form(self, paper=None, row=None):
+        editing = paper is not None
         dialog = QDialog(self)
-        dialog.setWindowTitle("Add Paper")
+        if editing:
+            dialog.setWindowTitle("Edit Paper")
+        else:
+            dialog.setWindowTitle("Add Paper")
         dialog.resize(600, 500)
         form_layout = QFormLayout(dialog)
         form_layout.setContentsMargins(24, 24, 24, 24)
@@ -1195,9 +1281,8 @@ class MainWindow(QMainWindow):
         source_url_input = QLineEdit()
         tags_input = QLineEdit()
         status_input = QComboBox()
-        status_input.addItem("To Read", "to read")
-        status_input.addItem("Reading", "reading")
-        status_input.addItem("Completed", "read")
+        for value, label in STATUS_LABELS.items():
+            status_input.addItem(label, value)
 
         def browse_pdf():
             file_path, _ = QFileDialog.getOpenFileName(
@@ -1233,6 +1318,46 @@ class MainWindow(QMainWindow):
         source_url_input.setPlaceholderText("Optional source URL")
         tags_input.setPlaceholderText("Separate tags with commas")
 
+        if editing:
+            title_input.setText(paper.get("title") or "")
+            author_input.setText(paper.get("author") or "")
+
+            publication_year = paper.get("publication_year")
+
+            if publication_year is not None:
+                year_input.setMinimum(
+                    min(year_input.minimum(), publication_year)
+                )
+                year_input.setMaximum(
+                    max(year_input.maximum(), publication_year)
+                )
+                year_input.setValue(publication_year)
+
+            doi_input.setText(paper.get("doi") or "")
+            source_url_input.setText(paper.get("source_url") or "")
+
+            tags = get_paper_tags(paper)
+            tags_input.setText(", ".join(tags))
+
+            status = paper.get("status", "")
+            status_index = status_input.findData(status)
+
+            if status_index >= 0:
+                status_input.setCurrentIndex(status_index)
+
+            elif status:
+                status_input.addItem(status, status)
+                status_input.setCurrentIndex(
+                    status_input.count() - 1
+                )
+
+            else:
+                status_input.setPlaceholderText("Not specified")
+                status_input.setCurrentIndex(-1)
+
+            pdf_input.setText(paper.get("pdf_path") or "")
+            notes_input.setPlainText(paper.get("notes") or "")
+
         form_layout.addRow("Title:", title_input)
         form_layout.addRow("Author:", author_input)
         form_layout.addRow("Publication Year:", year_input)
@@ -1252,7 +1377,10 @@ class MainWindow(QMainWindow):
             QDialogButtonBox.StandardButton.Save
         )
 
-        save_button.setText("Save Paper")
+        if editing:
+            save_button.setText("Save Changes")
+        else:
+            save_button.setText("Save Paper")
 
         form_layout.addRow(button_box)
 
@@ -1284,26 +1412,68 @@ class MainWindow(QMainWindow):
                 if cleaned_tag:
                     tags.append(cleaned_tag)
 
-            new_paper = {
+            if editing:
+                new_paper = paper.copy()
+            else:
+                new_paper = {
+                    "date_added": datetime.now().date().isoformat()
+                }
+
+            new_paper.update({
                 "title": title_input.text().strip(),
                 "author": author_input.text().strip(),
                 "publication_year": year_input.value(),
-                "date_added": datetime.now().date().isoformat(),
                 "tags": tags,
-                "status": status_input.currentData(),
-                "notes": notes_input.toPlainText().strip(),
+                "notes": notes_input.toPlainText(),
                 "pdf_path": clean_pdf_path(pdf_input.text()),
                 "doi": normalize_doi(doi_input.text()),
                 "source_url": source_url_input.text().strip()
-            }
+            })
+
+            if status_input.currentIndex() >= 0:
+                new_paper["status"] = status_input.currentData()
+
+            if editing:
+                old_pdf_path = paper.get("pdf_path") or ""
+
+                if old_pdf_path != new_paper["pdf_path"]:
+                    new_paper.pop("extracted_text", None)
 
             try:
                 papers = load_papers()
 
-                if not self.confirm_duplicate(dialog, papers, new_paper):
-                    return
+                if editing:
+                    if (
+                        row is None
+                        or row < 0
+                        or row >= len(papers)
+                        or papers[row] != paper
+                    ):
+                        QMessageBox.warning(
+                            dialog,
+                            "Library Changed",
+                            "This paper has changed since it was opened. "
+                            "Your changes have not been saved."
+                        )
+                        return
 
-                papers.append(new_paper)
+                    other_papers = papers[:row] + papers[row + 1:]
+
+                    if not self.confirm_duplicate(
+                        dialog, other_papers, new_paper
+                    ):
+                        return
+
+                    papers[row] = new_paper
+
+                else:
+                    if not self.confirm_duplicate(
+                        dialog, papers, new_paper
+                    ):
+                        return
+
+                    papers.append(new_paper)
+
                 save_papers(papers)
 
             except (OSError, ValueError) as error:
@@ -1314,10 +1484,20 @@ class MainWindow(QMainWindow):
                 )
                 return
 
+            if editing:
+                paper.update(new_paper)
+
+                if "extracted_text" not in new_paper:
+                    paper.pop("extracted_text", None)
+
+                message = "Your changes have been saved."
+            else:
+                message = "Your paper has been added to the library."
+
             QMessageBox.information(
                 dialog,
                 "Paper Saved",
-                "Your paper has been added to the library."
+                message
             )
 
             dialog.accept()
@@ -1329,7 +1509,10 @@ class MainWindow(QMainWindow):
         dialog.deleteLater()
 
         if result == QDialog.DialogCode.Accepted:
-            self.refresh_library()
+            if not editing:
+                self.refresh_library()
+
+        return result
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)

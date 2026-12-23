@@ -1,6 +1,6 @@
 # Research Assistant
 
-A local Python research workspace for academic papers. Use the Noetic Margins desktop preview or the command line to add papers, record why you chose them, keep a reading journal, and write your final reviews. The desktop preview can search within a paper's extracted text. Use the command line for library-wide search and citation editing.
+A local Python research workspace for academic papers. Use the Noetic Margins desktop preview or the command line to add and edit papers, record why you chose them, keep a reading journal, and write your final reviews. The desktop preview can search within a paper's extracted text. Use the command line for library-wide search.
 
 ## Project Goal
 
@@ -288,7 +288,7 @@ The current preview opens original PDFs externally. **A dedicated Notes tab and 
 
 | Milestone | Planned work |
 | --- | --- |
-| A. Paper management | Reuse the Add Paper form to edit citations, status, tags, and PDF attachments. Protect unsaved changes and confirm deletions. |
+| A. Paper management | Editing is available. Remaining work: warn before discarding unsaved changes and add paper deletion with confirmation. |
 | B. Notes | Add a freeform editor with automatic saving and a visible save status. |
 | C. Reading workspace | Show the original PDF beside the notebook with a draggable divider, page navigation, zoom, and a remembered reading position. |
 | D. Library navigation | Add library-wide search, sorting, and filters. |
@@ -306,7 +306,17 @@ See [the workspace design](DESIGN.md) for the planned Reading, Writing, and Rese
 
 Double-click any cell in a paper's row to open **Paper Details**. The title, author, and reading status stay visible above the tabs.
 
+The opening tab follows the paper's reading status: **To Read** opens Discovery, **Reading** opens Reading Journal, and **Completed** opens Final Review. Papers with missing or unfamiliar statuses open Overview. Switching tabs doesn't change the status.
+
 **Overview** shows the publication year, date added, DOI, source URL, tags, PDF path, and personal notes. Scroll to read long notes or select and copy text. Missing details appear as "Not provided" and empty notes as "No notes yet."
+
+### Edit a paper
+
+Choose **Edit Paper** above the tabs to update citation details, tags, reading status, personal notes, or the PDF path. Missing statuses appear as **Not specified**. Editing another field preserves a missing or unfamiliar status unless you explicitly choose a new one.
+
+**Save Changes** checks for duplicates against other papers and backs up the previous library before saving. The library and Paper Details update immediately without switching tabs or discarding open Discovery or Final Review drafts. A new reading status determines the opening tab the next time you open the paper. **Cancel** discards the form edits.
+
+Changing or clearing the PDF path removes the saved text extraction, not the original PDF. The date added, journal entries, and research responses stay intact.
 
 ### Read and search PDF text
 
