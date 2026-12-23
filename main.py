@@ -48,6 +48,7 @@ from paper_library import (
     normalize_doi,
     clean_pdf_path,
     load_papers,
+    find_search_matches,
     save_papers,
     find_duplicate_paper,
     get_paper_tags,
@@ -227,8 +228,31 @@ class MainWindow(QMainWindow):
 
         self.workspace_layout.addWidget(self.library_heading)
 
+        self.library_search = QLineEdit()
+        self.library_search.setPlaceholderText(
+            "Search papers, notes, tags, and PDF text..."
+        )
+        self.library_search.setClearButtonEnabled(True)
+        self.library_search.setMinimumHeight(38)
+
+        self.library_search.textChanged.connect(
+            self.search_library
+        )
+
+        self.workspace_layout.addWidget(self.library_search)
+
+        self.search_result_count = QLabel()
+
+        self.search_result_count.setStyleSheet("""
+            color: #031D30;
+            font-size: 13px;
+            font-weight: 500;
+        """)
+
+        self.workspace_layout.addWidget(self.search_result_count)
+
         self.library_table = QTableWidget()
-        self.library_table.setColumnCount(4)
+        self.library_table.setColumnCount(5)
 
         self.library_table.setStyleSheet("""
             QTableWidget {
@@ -257,7 +281,8 @@ class MainWindow(QMainWindow):
             "Title",
             "Author",
             "Year",
-            "Status"
+            "Status",
+            "Matched In"
         ])
 
         self.library_table.verticalHeader().setVisible(False)
@@ -269,6 +294,9 @@ class MainWindow(QMainWindow):
         self.library_table.setEditTriggers(
             QAbstractItemView.EditTrigger.NoEditTriggers
         )
+
+        self.sort_column = None
+        self.sort_descending = False
 
         header = self.library_table.horizontalHeader()
 
@@ -294,6 +322,16 @@ class MainWindow(QMainWindow):
 
         self.library_table.setColumnWidth(3, status_width)
 
+        header.setSectionResizeMode(
+            4, QHeaderView.ResizeMode.Interactive
+        )
+
+        self.library_table.setColumnWidth(4, 200)
+
+        header.setSectionsClickable(True)
+        header.setSortIndicatorShown(False)
+        header.sectionClicked.connect(self.sort_library)
+
         self.library_table.cellDoubleClicked.connect(
             self.open_paper_details
         )
@@ -313,9 +351,21 @@ class MainWindow(QMainWindow):
             )
             return
         self.papers = papers
-        self.library_table.setRowCount(len(papers))
+        self.display_library()
 
-        for row, paper in enumerate(papers):
+    def display_library(self):
+        self.paper_order = list(range(len(self.papers)))
+
+        if self.sort_column is not None:
+            self.paper_order.sort(
+                key=self.get_sort_value,
+                reverse=self.sort_descending
+            )
+
+        self.library_table.setRowCount(len(self.papers))
+
+        for row, paper_index in enumerate(self.paper_order):
+            paper = self.papers[paper_index]
             title = paper.get("title", "")
             author = paper.get("author", "")
             year = str(paper.get("publication_year", ""))
@@ -333,6 +383,102 @@ class MainWindow(QMainWindow):
             self.library_table.setItem(
                 row, 3, QTableWidgetItem(status_label)
             )
+
+        self.search_library()
+
+    def get_sort_value(self, paper_index):
+        paper = self.papers[paper_index]
+
+        if self.sort_column == 0:
+            return (paper.get("title") or "").casefold()
+
+        if self.sort_column == 1:
+            return (paper.get("author") or "").casefold()
+
+        if self.sort_column == 2:
+            return int(paper.get("publication_year") or 0)
+
+        if self.sort_column == 3:
+            status_order = {
+                "To Read": 0,
+                "Reading": 1,
+                "Completed": 2
+            }
+
+            status = format_reading_status(paper)
+            return status_order.get(status, 3)
+
+        return paper_index
+
+    def sort_library(self, column):
+        if column not in (0, 1, 2, 3):
+            header = self.library_table.horizontalHeader()
+
+            if self.sort_column is not None:
+                direction = (
+                    Qt.SortOrder.DescendingOrder
+                    if self.sort_descending
+                    else Qt.SortOrder.AscendingOrder
+                )
+
+                header.setSortIndicator(self.sort_column, direction)
+
+            return
+
+        if self.sort_column == column:
+            self.sort_descending = not self.sort_descending
+        else:
+            self.sort_column = column
+            self.sort_descending = False
+
+        header = self.library_table.horizontalHeader()
+
+        if self.sort_descending:
+            direction = Qt.SortOrder.DescendingOrder
+        else:
+            direction = Qt.SortOrder.AscendingOrder
+
+        header.setSortIndicator(column, direction)
+        header.setSortIndicatorShown(True)
+
+        self.display_library()
+
+
+    def search_library(self):
+        search_text = self.library_search.text().strip()
+        total_papers = len(self.papers)
+        matching_count = 0
+
+        self.library_table.setColumnHidden(4, not search_text)
+
+        for row, paper_index in enumerate(self.paper_order):
+            paper = self.papers[paper_index]
+
+            if search_text:
+                matches = find_search_matches(paper, search_text)
+
+                self.library_table.setRowHidden(row, not matches)
+
+                if matches:
+                    matching_count += 1
+
+                    match_text = ", ".join(matches)
+                    match_item = QTableWidgetItem(match_text)
+                    match_item.setToolTip(match_text)
+
+                    self.library_table.setItem(row, 4, match_item)
+            else:
+                self.library_table.setRowHidden(row, False)
+
+        if search_text:
+            self.search_result_count.setText(
+                f"Showing {matching_count} of {total_papers} papers"
+            )
+        else:
+            self.search_result_count.setText(
+                f"Total papers: {total_papers}"
+            )
+
 
     def create_overview_tab(self, paper):
         scroll_area = QScrollArea()
@@ -1493,7 +1639,8 @@ class MainWindow(QMainWindow):
 
         return tab
 
-    def open_paper_details(self, row, column):
+    def open_paper_details(self, display_row, column):
+        row = self.paper_order[display_row]
         paper = self.papers[row]
 
         dialog = ProtectedDialog(self)
@@ -1650,21 +1797,21 @@ class MainWindow(QMainWindow):
             if result != QDialog.DialogCode.Accepted:
                 return
 
-            self.library_table.item(row, 0).setText(
+            self.library_table.item(display_row, 0).setText(
                 paper.get("title", "")
             )
 
-            self.library_table.item(row, 1).setText(
+            self.library_table.item(display_row, 1).setText(
                 paper.get("author", "")
             )
 
-            self.library_table.item(row, 2).setText(
+            self.library_table.item(display_row, 2).setText(
                 str(paper.get("publication_year", ""))
             )
 
             display_status = format_reading_status(paper)
 
-            self.library_table.item(row, 3).setText(display_status)
+            self.library_table.item(display_row, 3).setText(display_status)
 
             title_label.setText(
                 paper.get("title") or "Untitled"
@@ -1793,6 +1940,7 @@ class MainWindow(QMainWindow):
         delete_paper_button.clicked.connect(delete_paper)       
 
         dialog.exec()
+        self.display_library()
         dialog.deleteLater()
 
     def confirm_duplicate(self, dialog, papers, new_paper):
