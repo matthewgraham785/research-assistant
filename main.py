@@ -1,5 +1,6 @@
 import sys
 import os
+import json
 from datetime import datetime
 from PySide6.QtCore import (
     Qt,
@@ -59,6 +60,9 @@ from paper_library import (
     load_papers,
     find_search_matches,
     save_chatgpt_export,
+    backup_library,
+    get_available_backups,
+    validate_backup,
     save_papers,
     find_duplicate_paper,
     get_paper_tags,
@@ -292,6 +296,18 @@ class MainWindow(QMainWindow):
         )
 
         self.sidebar_layout.addWidget(self.export_button)
+        self.backup_button = QPushButton("Backup && Restore")
+        self.backup_button.setMinimumHeight(42)
+
+        self.backup_button.setStyleSheet(
+            self.export_button.styleSheet()
+        )
+
+        self.backup_button.clicked.connect(
+            self.open_backup_dialog
+        )
+
+        self.sidebar_layout.addWidget(self.backup_button)
         self.sidebar_layout.addStretch()
 
         self.main_layout.addWidget(self.sidebar)
@@ -537,6 +553,477 @@ class MainWindow(QMainWindow):
 
         self.refresh_library()
         self.show_dashboard()
+
+    def open_backup_dialog(self):
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Backup & Restore")
+        dialog.resize(850, 550)
+
+        dialog.setStyleSheet("""
+            QDialog {
+                background-color: #F2F4F5;
+            }
+
+            QLabel {
+                color: #031D30;
+                font-size: 14px;
+            }
+
+            QTableWidget {
+                background-color: #FFFFFF;
+                color: #031D30;
+                border: 1px solid #687C89;
+                gridline-color: #BEC4C9;
+                font-size: 14px;
+            }
+
+            QHeaderView::section {
+                background-color: #031D30;
+                color: #F2F4F5;
+                padding: 10px;
+                border: none;
+                font-weight: bold;
+            }
+
+            QTableWidget::item:selected {
+                background-color: #00D9EF;
+                color: #05090D;
+            }
+
+            QPushButton {
+                background-color: #031D30;
+                color: #FFFFFF;
+                border: 1px solid #031D30;
+                border-radius: 5px;
+                padding: 8px 16px;
+                font-weight: bold;
+            }
+
+            QPushButton:hover {
+                background-color: #005FA8;
+            }
+
+            QPushButton:disabled {
+                background-color: #DFE6EB;
+                color: #465A68;
+                border-color: #80929E;
+            }
+        """)
+
+        layout = QVBoxLayout(dialog)
+        layout.setContentsMargins(24, 24, 24, 24)
+        layout.setSpacing(14)
+
+        heading = QLabel("Backup & Restore")
+        heading.setStyleSheet("""
+            font-size: 22px;
+            font-weight: bold;
+            color: #031D30;
+        """)
+
+        layout.addWidget(heading)
+
+        library_count = QLabel(
+            f"Current Library: {len(self.papers)} papers"
+        )
+
+        backup_count = QLabel()
+
+        layout.addWidget(library_count)
+        layout.addWidget(backup_count)
+
+        backup_table = QTableWidget()
+        backup_table.setColumnCount(3)
+
+        backup_table.setHorizontalHeaderLabels([
+            "Backup Date",
+            "Filename",
+            "Size"
+        ])
+
+        backup_table.verticalHeader().setVisible(False)
+
+        backup_table.setSelectionBehavior(
+            QAbstractItemView.SelectionBehavior.SelectRows
+        )
+
+        backup_table.setSelectionMode(
+            QAbstractItemView.SelectionMode.SingleSelection
+        )
+
+        backup_table.setEditTriggers(
+            QAbstractItemView.EditTrigger.NoEditTriggers
+        )
+
+        header = backup_table.horizontalHeader()
+
+        header.setSectionResizeMode(
+            0, QHeaderView.ResizeMode.ResizeToContents
+        )
+
+        header.setSectionResizeMode(
+            1, QHeaderView.ResizeMode.Stretch
+        )
+
+        header.setSectionResizeMode(
+            2, QHeaderView.ResizeMode.ResizeToContents
+        )
+
+        layout.addWidget(backup_table, 1)
+
+        backup_dir = os.path.join(PROJECT_DIR, "backups")
+
+        def refresh_backups():
+            try:
+                backups = get_available_backups()
+
+            except OSError as error:
+                QMessageBox.critical(
+                    dialog,
+                    "Unable to Load Backups",
+                    str(error)
+                )
+                return
+
+            backup_table.setRowCount(0)
+            backup_table.setRowCount(len(backups))
+
+            backup_count.setText(
+                f"Available Backups: {len(backups)}"
+            )
+
+            for row, filename in enumerate(backups):
+                backup_path = os.path.join(
+                    backup_dir,
+                    filename
+                )
+
+                try:
+                    timestamp = datetime.strptime(
+                        filename,
+                        "papers-%Y%m%d-%H%M%S-%f.json"
+                    )
+
+                    date_text = timestamp.strftime(
+                        "%m/%d/%Y %I:%M %p"
+                    )
+
+                except ValueError:
+                    date_text = "Unknown"
+
+                try:
+                    size = os.path.getsize(backup_path)
+                    size_text = f"{size / 1024:.1f} KB"
+
+                except OSError:
+                    size_text = "Unavailable"
+
+                backup_table.setItem(
+                    row, 0, QTableWidgetItem(date_text)
+                )
+
+                backup_table.setItem(
+                    row, 1, QTableWidgetItem(filename)
+                )
+
+                backup_table.setItem(
+                    row, 2, QTableWidgetItem(size_text)
+                )
+
+        def create_backup():
+            library_path = os.path.join(
+                PROJECT_DIR,
+                "papers.json"
+            )
+
+            if not os.path.isfile(library_path):
+                QMessageBox.information(
+                    dialog,
+                    "Create Backup",
+                    "There is no saved library to back up."
+                )
+                return
+
+            try:
+                backup_library()
+
+            except OSError as error:
+                QMessageBox.critical(
+                    dialog,
+                    "Backup Failed",
+                    str(error)
+                )
+                return
+
+            refresh_backups()
+
+            QMessageBox.information(
+                dialog,
+                "Backup Successful",
+                "Your library backup has been created."
+            )
+
+        def open_backup_folder():
+            try:
+                os.makedirs(backup_dir, exist_ok=True)
+                os.startfile(backup_dir)
+
+            except OSError as error:
+                QMessageBox.critical(
+                    dialog,
+                    "Unable to Open Backup Folder",
+                    str(error)
+                )
+
+        def load_selected_backup():
+            row = backup_table.currentRow()
+
+            if row < 0:
+                QMessageBox.information(
+                    dialog,
+                    "Select a Backup",
+                    "Please select a backup first."
+                )
+                return None
+
+            filename = backup_table.item(row, 1).text()
+            backup_path = os.path.join(backup_dir, filename)
+
+            try:
+                with open(backup_path, "r") as file:
+                    backup_papers = json.load(file)
+
+            except (OSError, ValueError) as error:
+                QMessageBox.critical(
+                    dialog,
+                    "Unable to Read Backup",
+                    f"The backup could not be opened.\n\n{error}"
+                )
+                return None
+
+            if not validate_backup(backup_papers):
+                QMessageBox.warning(
+                    dialog,
+                    "Invalid Backup",
+                    "This backup contains invalid research data.\n\n"
+                    "Your current library has not been changed."
+                )
+                return None
+
+            return filename, backup_papers
+
+        def preview_backup():
+            result = load_selected_backup()
+
+            if result is None:
+                return
+
+            filename, backup_papers = result
+
+            stats = get_library_stats(backup_papers)
+
+            titles = [
+                paper["title"]
+                for paper in backup_papers[:5]
+            ]
+
+            title_preview = "\n".join(
+                f"- {title}" for title in titles
+            )
+
+            if not title_preview:
+                title_preview = "This backup contains no papers."
+
+            if len(backup_papers) > 5:
+                remaining = len(backup_papers) - 5
+                title_preview += f"\n...and {remaining} more."
+
+            message = QMessageBox(dialog)
+            message.setWindowTitle("Backup Preview")
+            message.setIcon(QMessageBox.Icon.Information)
+            message.setTextFormat(Qt.TextFormat.PlainText)
+
+            message.setText(
+                f"Filename: {filename}\n\n"
+                "Backup validation: Passed\n\n"
+                f"Total Papers: {stats['total']}\n"
+                f"To Read: {stats['to read']}\n"
+                f"Reading: {stats['reading']}\n"
+                f"Completed: {stats['read']}\n\n"
+                f"Current Library: {len(self.papers)} papers\n\n"
+                f"Preview Titles:\n{title_preview}"
+            )
+
+            message.exec()
+
+        def restore_selected_backup():
+            result = load_selected_backup()
+
+            if result is None:
+                return
+
+            filename, backup_papers = result
+
+            warning = (
+                f"Selected backup: {filename}\n\n"
+                f"Current library: {len(self.papers)} papers\n"
+                f"Selected backup: {len(backup_papers)} papers\n\n"
+                "This will replace your entire current library.\n\n"
+                "Your existing saved library will be automatically "
+                "backed up before restoration.\n\n"
+            )
+
+            if not backup_papers:
+                warning += (
+                    "WARNING: This backup contains no papers. "
+                    "Restoring it will empty your library.\n\n"
+                )
+
+            warning += "Do you want to continue?"
+
+            confirmation = QMessageBox(dialog)
+            confirmation.setWindowTitle("Restore Backup")
+            confirmation.setIcon(QMessageBox.Icon.Warning)
+            confirmation.setTextFormat(Qt.TextFormat.PlainText)
+            confirmation.setText(warning)
+
+            confirmation.setStandardButtons(
+                QMessageBox.StandardButton.Yes |
+                QMessageBox.StandardButton.No
+            )
+
+            confirmation.setDefaultButton(
+                QMessageBox.StandardButton.No
+            )
+
+            answer = confirmation.exec()
+
+            if answer != QMessageBox.StandardButton.Yes:
+                return
+
+            try:
+                current_papers = load_papers()
+
+                if current_papers != self.papers:
+                    QMessageBox.warning(
+                        dialog,
+                        "Library Changed",
+                        "Your library has changed since it was "
+                        "loaded.\n\nPlease reopen the application "
+                        "before restoring a backup."
+                    )
+                    return
+
+                save_papers(backup_papers)
+
+            except (OSError, ValueError, TypeError) as error:
+                QMessageBox.critical(
+                    dialog,
+                    "Restore Failed",
+                    f"Unable to restore the backup.\n\n{error}"
+                )
+                return
+
+            self.papers = backup_papers
+            self.display_library()
+            self.refresh_dashboard()
+
+            library_count.setText(
+                f"Current Library: {len(self.papers)} papers"
+            )
+
+            refresh_backups()
+
+            QMessageBox.information(
+                dialog,
+                "Restore Successful",
+                f"Successfully restored {len(backup_papers)} papers."
+            )
+
+        def update_backup_buttons():
+            has_selection = bool(
+                backup_table.selectedItems()
+            )
+
+            preview_button.setEnabled(has_selection)
+            restore_button.setEnabled(has_selection)
+
+        preview_button = QPushButton("Preview Backup")
+        restore_button = QPushButton("Restore Backup")
+        restore_button.setStyleSheet("""
+            QPushButton {
+                background-color: #B42318;
+                color: #FFFFFF;
+                border: 1px solid #B42318;
+                border-radius: 5px;
+                padding: 8px 16px;
+                font-weight: bold;
+            }
+
+            QPushButton:hover {
+                background-color: #8F1C13;
+            }
+
+            QPushButton:pressed {
+                background-color: #70160F;
+            }
+
+            QPushButton:disabled {
+                background-color: #DFE6EB;
+                color: #465A68;
+                border-color: #80929E;
+            }
+        """)
+
+        preview_button.setEnabled(False)
+        restore_button.setEnabled(False)
+
+        preview_button.clicked.connect(preview_backup)
+        restore_button.clicked.connect(restore_selected_backup)
+
+        backup_table.itemSelectionChanged.connect(
+            update_backup_buttons
+        )
+        controls = QHBoxLayout()
+
+        create_button = QPushButton("Create Backup")
+        folder_button = QPushButton("Open Folder")
+        refresh_button = QPushButton("Refresh")
+
+        create_button.clicked.connect(create_backup)
+        folder_button.clicked.connect(open_backup_folder)
+        refresh_button.clicked.connect(refresh_backups)
+
+        controls.addWidget(create_button)
+        controls.addWidget(folder_button)
+        controls.addWidget(refresh_button)
+        controls.addWidget(preview_button)
+        controls.addWidget(restore_button)
+        controls.addStretch()
+
+        layout.addLayout(controls)
+
+        backup_notice = QLabel(
+            "Library backups include notes, research responses, "
+            "and PDF paths, but not the original PDF files."
+        )
+
+        backup_notice.setWordWrap(True)
+        layout.addWidget(backup_notice)
+
+        close_button = QPushButton("Close")
+        close_button.clicked.connect(dialog.reject)
+
+        footer = QHBoxLayout()
+        footer.addStretch()
+        footer.addWidget(close_button)
+
+        layout.addLayout(footer)
+
+        refresh_backups()
+
+        dialog.exec()
+        dialog.deleteLater()
 
     def open_export_dialog(self):
         if not self.papers:

@@ -293,8 +293,8 @@ The desktop preview lets you search and sort your library, read a PDF beside you
 | C. Reading workspace | **Complete.** Read and write side by side with page navigation, zoom, a saved divider position, and a bookmark for each PDF. |
 | D. Library navigation | **Complete.** Search, see where matches occur, sort columns, and combine status, tag, and year filters. |
 | E. Dashboard | **Complete.** Resume reading, open papers, and add journal entries from the dashboard. |
-| F. Export and recovery | **In progress.** Desktop Markdown export is available. Backup management and restoration are next. |
-| G. Design and testing | Refine themes, scaling, and keyboard access. Test complete research sessions. |
+| F. Export and recovery | **Complete.** Export selected papers to Markdown, create and preview backups, and restore the library. |
+| G. Design and testing | **Next.** Refine themes, scaling, and keyboard access. Test complete research sessions. |
 
 See [the workspace design](DESIGN.md) for the planned Reading, Writing, and Research focus modes.
 
@@ -318,6 +318,16 @@ In either section, **Open Paper** opens Paper Details on the tab for that paper'
 The first export defaults to `exports/`. The app remembers the folder after a successful save and falls back to `exports/` if that folder is missing. If you save elsewhere in the repository, check Git's staged files before committing.
 
 Nothing is sent to ChatGPT automatically. Review the file before sharing it. It includes your notes, journal entries, and research responses, but excludes PDFs, PDF paths, and extracted text. See [Export for ChatGPT](#export-for-chatgpt) for the full field list and command-line instructions.
+
+### Manage and restore backups
+
+Open **Backup & Restore** in the sidebar. Choose **Create Backup** to copy the saved library, **Open Folder** to view the files, or **Refresh** to update the list. Backups include PDF paths and extracted text, but not the original PDF files. Keep separate copies of those files.
+
+**Restoring replaces the entire library.** It does not merge papers. Restoring an empty backup clears the library.
+
+1. Select a backup and choose **Preview Backup**. Check the filename, paper counts, and up to five sample titles. Previewing leaves your library unchanged.
+2. Choose **Restore Backup**. The app validates the file again. Compare the current and backup paper counts before choosing **Yes**. The default, **No**, cancels the restore.
+3. After confirmation, the app checks for changes to the saved library and backs up the existing file before replacing it. If the library has changed or the protective backup fails, restoration stops. A successful restore refreshes My Library, the dashboard, and the backup list.
 
 ### Search, filter, and sort My Library
 
@@ -368,7 +378,7 @@ Discovery and Final Review still require manual saving. Switching tabs keeps tho
 
 In **Paper Details**, choose **Delete Paper**. Save or discard unfinished Discovery and Final Review responses first. Check the title in the confirmation and choose **Yes** to delete. **No** is the default.
 
-Deletion removes the library record, including notes, research responses, journal entries, and extracted text. **The original PDF stays on disk.** If the app detects an external library change or cannot create the backup, it stops without deleting the record. After a successful deletion, Paper Details closes and the library refreshes. To recover a record, see [Restore a backup](#restore-a-backup). Restoration replaces the whole library, not just one paper.
+Deletion removes the library record, including notes, research responses, journal entries, and extracted text. **The original PDF stays on disk.** If the app detects an external library change or cannot create the backup, it stops without deleting the record. After a successful deletion, Paper Details closes and the library refreshes. To recover a record, see [Manage and restore backups](#manage-and-restore-backups). Restoration replaces the whole library, not just one paper.
 
 ### Read and take notes side by side
 
