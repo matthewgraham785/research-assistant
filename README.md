@@ -294,15 +294,23 @@ The desktop preview lets you search and sort your library, read a PDF beside you
 | D. Library navigation | **Complete.** Search, see where matches occur, sort columns, and combine status, tag, and year filters. |
 | E. Dashboard | **Complete.** Resume reading, open papers, and add journal entries from the dashboard. |
 | F. Export and recovery | **Complete.** Export selected papers to Markdown, create and preview backups, and restore the library. |
-| G. Design and testing | **In progress.** G1 themes are complete. G2 branding and a collapsible sidebar are next. |
+| G. Design and testing | **In progress.** G1 themes and G2 sidebar navigation are complete. G3 is next. |
 
-### Next: G2 branding and navigation
+### Next: G3 adaptive dashboard and library preview
 
-The next step is a sidebar that can collapse to icons to leave more room for reading while keeping navigation within reach.
+G3 will adapt the dashboard to the available space and add an optional paper preview beside My Library so you can browse without opening each paper.
 
-The [design roadmap](DESIGN.md#milestone-g-roadmap) covers the planned MG Designs branding, adaptive sidebar and dashboard, full notebook beside the PDF, focus modes, preferences, accessibility, data protection, and release testing. Version 1.8 will include an About page with version and privacy information. Contact and feedback links are planned before public release. Windows packaging remains the Version 2.0 goal.
+The [design roadmap](DESIGN.md#milestone-g-roadmap) also covers the full notebook beside the PDF, focus modes, preferences, accessibility, data protection, and release testing. Version 1.8 will include an About page with version and privacy information. Contact and feedback links are planned before public release. Windows packaging remains the Version 2.0 goal.
 
 ## Noetic Margins GUI Preview
+
+### Make room for reading
+
+Choose **Collapse Sidebar** or press **Ctrl+B** to switch between labels and icons. Hover over an icon to see its name. In compact mode, use the palette icon to change **Appearance** and the expand icon below the logo to bring the labels back.
+
+The app remembers your choice. Below 950 pixels wide, the window automatically switches to icons and disables expansion. Widen the window to restore your preferred layout.
+
+The MG Designs identity pairs the Noetic Margins wordmark with an open-page N and bookmark. Orbitron, Source Serif 4, and Lucide icons are bundled for offline use. Keep the `assets` folder beside `main.py`. See the [asset licenses](assets/licenses).
 
 ### Choose an appearance
 
@@ -444,7 +452,7 @@ If a save fails or the app detects that the paper changed elsewhere, the form st
 
 ### Add a paper
 
-1. Click **+ Add Paper** in the sidebar. Enter a title and author. The publication year defaults to the current year and the reading status defaults to **To Read**.
+1. Click **Add Paper** (the plus icon) in the sidebar. Enter a title and author. The publication year defaults to the current year and the reading status defaults to **To Read**.
 2. Optionally enter a DOI, source URL, comma-separated tags, and multiline notes. **Browse** selects a PDF path without copying the file.
 3. Click **Save Paper**. The form requires a title and author, cleans up tags and the PDF path, normalizes the DOI, and records today's date.
 4. If the DOI or the title and publication year match an existing paper, choose **No** to keep editing or **Yes** to add another copy. **Cancel** or **Esc** asks before discarding form changes.

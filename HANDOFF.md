@@ -4,8 +4,8 @@
 edits and commits, and the README attribution and private journal conventions.
 These instructions apply even if your assistant does not load AGENTS.md automatically.
 
-**Baseline:** Version 1.8 desktop preview at `a734f39`. G1 is complete.
-**Resume at G2: branding and collapsible sidebar.**
+**Baseline:** Version 1.8 desktop preview, G2 complete after `f7f48a0`.
+**Resume at G3: adaptive dashboard and library preview.**
 This is a public snapshot, not a release certification. Check `git status` and
 `git log --oneline -8` for changes since this baseline.
 
@@ -40,7 +40,8 @@ file launching uses `os.startfile()`; cross-platform support is not established.
 | Path | Role |
 | --- | --- |
 | [main.py](main.py) | GUI entry point. `MainWindow` builds the sidebar, stacked workspaces, dialogs, and paper tabs. `PdfViewer` and `ProtectedDialog` handle viewer events and draft warnings. |
-| [themes.py](themes.py), [assets/icons](assets/icons) | Light and dark color roles, system theme resolution, shared Qt stylesheets, and year control arrows. |
+| [themes.py](themes.py) | Theme resolution, shared Qt stylesheets, sidebar styling and wordmark. |
+| [assets](assets) | Bundled Orbitron and Source Serif 4 fonts, Lucide icons, D1 SVG, year arrows, and license texts. Copy the entire tree for GUI tests. |
 | [paper_library.py](paper_library.py) | CLI entry point and shared data, validation, search, PDF, dashboard, export, and backup helpers. The terminal loop is guarded by `__main__`. |
 | [sample_papers.json](sample_papers.json) | Public example records. Not loaded automatically. |
 | [README.md](README.md), [DESIGN.md](DESIGN.md) | Current usage versus planned behavior and release checks. |
@@ -69,8 +70,9 @@ which paths were exercised and which still need testing.
 ## Features under development
 
 G1 covers the dashboard, library, forms, research tabs, PDF controls and search,
-export, backups, and message boxes. The sidebar still uses inline brand colors.
-G2 is next. A full Settings screen is deferred to G5.
+export, backups, and message boxes. G2 adds a branded, collapsible sidebar
+with Workspace and Tools sections. G3's adaptive dashboard and optional
+library preview are next. Research navigation and full Settings are not built.
 
 ## Known bugs and limitations
 
@@ -92,6 +94,19 @@ G2 is next. A full Settings screen is deferred to G5.
   but there is no multi-process locking guarantee.
 
 ## Verified functionality and tests performed
+
+**G2 checkpoint:** The owner tested and approved the typography, icons, layout,
+and integrated D1 logo. Offscreen checks with disposable records and isolated
+preferences passed for Light, Dark, and System Default selection. They covered
+navigation, opening Add Paper, Export and Backup, the compact palette menu,
+Ctrl+B, saved preferences across window recreation, and search/sort retention.
+These sidebar tests opened and dismissed dialogs, not full save/restore flows.
+
+The resize regression check crossed 949/950 px with both manual preferences.
+It verified the toggle and tooltip even when the rail was already compact.
+Rendering checks confirmed the full wordmark, centered 40 px D1, both logo
+colors, and the fallback N with the SVG omitted from a temporary copy.
+These checks do not establish mixed-DPI or screen-reader behavior.
 
 **G1 checks at `a734f39`:** Offscreen tests using disposable data and isolated
 settings passed in light and dark for Add/Edit, review editors, journal,
@@ -169,6 +184,8 @@ verified features. Use [release checks](DESIGN.md#checks-before-release).
 
 | Commit | Change |
 | --- | --- |
+| G2 checkpoint | Bundled local assets, integrated D1, and added responsive sidebar navigation. |
+| `f7f48a0` | Documented G1 results and G2 plan. |
 | `a734f39` | Completed G1 shared themes, appearance selector, and year control icons. |
 | `6fb4e4d` | Approved G1-G7 design roadmap; documentation only. |
 | `f3cd206` | Desktop backup creation, preview, validation, and protected restore. |
@@ -178,7 +195,7 @@ verified features. Use [release checks](DESIGN.md#checks-before-release).
 
 ## Planned features
 
-After G1: G2 branding and collapsible sidebar; G3 adaptive dashboard and
+After G2: G3 adaptive dashboard and
 library preview; G4 full notebook beside the PDF and focus modes; G5 settings,
 About, keyboard access, and scaling; G6 data protection and cleanup; G7
 end-to-end release testing. Contact and voluntary feedback links are planned
@@ -187,10 +204,19 @@ for scope and deferrals; not every enhancement is a 1.8 release requirement.
 
 ## Recommended next development task
 
-**G2: branding and collapsible sidebar.** Start with the existing sidebar in
-`MainWindow.__init__` and `setup_theme_selector()`. Move its inline colors
-to `themes.py` before changing the layout. Check available fonts and icons
-before assuming any branding assets are bundled.
+**G3: adaptive dashboard and library preview.** Start with `refresh_dashboard()`,
+`create_dashboard_actions()`, and `open_dashboard_paper()`. Reuse the current
+actions when arranging Continue Reading and recent papers. Then connect an
+optional preview to My Library using `display_library()`, `search_library()`,
+and `paper_order`. A displayed row is not necessarily the saved paper index.
+
+### Preserve G2 behavior
+
+Keep `sidebar/collapsed` separate from `appearance/theme`. Only a manual toggle
+changes the saved layout. Below 950 px, `MainWindow.resizeEvent()` forces the
+64 px rail. Above that boundary the sidebar may still be compact by choice.
+Measure available content space instead of assuming a 250 px sidebar. Keep
+the existing resize handler if adding new layout logic.
 
 ### Approved G1 decisions
 
@@ -203,18 +229,18 @@ before assuming any branding assets are bundled.
 
 ## Acceptance criteria for the next task
 
-- Check the wordmark, fonts, and icons in both themes. At default scale,
-  test the 250 px sidebar and 64 px rail, including narrow-window behavior.
-- Keep keyboard access, visible focus, a distinct active marker, accessible
-  names, and tooltips for icon-only actions. Exercise all existing actions.
-- Collapse and expand without losing the current view, library filters,
-  sorting, or appearance. Automatic narrowing must not overwrite user choice.
-- Recheck Light, Dark, and System Default. Keep the existing QSettings key
-  `appearance/theme` and document any manual checks still outstanding.
+- On wide dashboards, use roughly 65% for Continue Reading and the remainder
+  for recent activity. Stack on narrow screens. Check empty and long records.
+- Keep dashboard counts and paper, PDF, and journal actions tied to the right
+  records. Verify behavior with missing attachments and no journal entries.
+- Preview the selected paper after sorting and filtering. Clear stale content
+  when there is no visible selection. Keep the library usable without preview.
+- Return from Paper Details without losing search, filters, sort, or selection
+  when the paper is still visible. Check both sidebar widths and both themes.
 
 ## Components to leave alone unless required
 
-G2 should not require edits to `paper_library.py`, data migrations, validation,
+G3 should not require edits to `paper_library.py`, data migrations, validation,
 backup or export formats, PDF paths, bookmark keys, or sort/index mapping.
 Do not replace the user's environment settings or edit private records.
 Keep changes focused; check before introducing dependencies or broad refactors.

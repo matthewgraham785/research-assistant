@@ -16,7 +16,7 @@ to review and share manually. Nothing is uploaded automatically.
 
 ## Version 1.8 delivery order
 
-The core workflows for A through F are working. G is underway, with G1 complete.
+The core workflows for A through F are working. G is underway, with G1 and G2 complete.
 
 - **A. Paper management:** Share the Add/Edit form, check duplicates, support
   status and attachment changes, protect drafts, and confirm deletion.
@@ -41,14 +41,14 @@ the library or a second implementation of matching and validation rules.
 
 ## Milestone G roadmap
 
-**Next: G2.** Keep the current interface usable while changing one area at a time.
+**Next: G3.** Keep the current interface usable while changing one area at a time.
 The 17 decisions below set direction. G7 is the release check, not a reason
 to delay packaging for every optional enhancement.
 
 | Stage | Work in order | How to check it |
 | --- | --- | --- |
 | G1 | **Complete.** Shared themes cover the desktop workflows. The sidebar selector saves the appearance in QSettings for reuse in G5. | Light and dark checked offscreen. Live System Default switching confirmed on Windows. |
-| G2 | Apply the wordmark, fonts, icons, and collapsible sidebar. | Navigate with labels expanded and collapsed. |
+| G2 | **Complete.** Branded sidebar with a full wordmark, compact D1 symbol, Lucide icons, and remembered layout. | Both layouts tested, including the 949/950 px boundary. Owner approved the visual result. |
 | G3 | Refine the dashboard and library preview. | Resize both views and return from a paper without losing context. |
 | G4 | Add the full notebook beside the PDF and adaptive focus modes. | Change modes without losing a draft, page, or zoom level. |
 | G5 | Build Settings and About, scaling, keyboard access, and accessibility controls. | Check keyboard-only use, high contrast, and saved preferences. |
@@ -98,14 +98,15 @@ to delay packaging for every optional enhancement.
 - **Tools:** Export for ChatGPT and Backup & Restore. Keep Settings and About
   at the bottom of the sidebar.
 
-G1 keeps the navy sidebar in both themes. For G2, move its remaining inline
-brand colors into `themes.py` alongside the shared controls. Keep the existing
-Appearance preference so changing the sidebar does not reset the theme.
+G2 keeps the navy sidebar and cyan selection marker in both themes. Workspace
+and Tools group the current actions. Research navigation, Settings, and About
+remain planned. The compact palette menu uses the same Appearance selector.
 
-Start with a 250 px sidebar and a 64 px compact rail at default scale.
-Adapt to narrow windows without overwriting the user's saved preference.
-Use cyan for active navigation, with a visible selection marker and accessible
-labels in both layouts. Hide navigation during focus mode.
+The sidebar is 250 px expanded or 64 px compact. Below 950 px window width,
+force compact mode without changing the saved preference. At 950 px and above,
+restore that preference and allow the toggle button or Ctrl+B. G3 should size
+content using the remaining workspace width. Hiding navigation in focus mode
+is planned for G4.
 
 ### Paper workspace
 
@@ -156,7 +157,10 @@ Keep Quick Add short, with optional details and overridable duplicate warnings.
 
 Refined Academic Futurism: prioritize a calm reading surface, with geometric accents.
 Use the flat D1 open-page N and bookmark, not a metallic finish. Credit MG
-Designs in About and documentation. Final production icons are still pending.
+Designs in About and documentation. The approved [D1 SVG](assets/icons/noetic-margins.svg)
+renders at 40 logical pixels in compact mode, with a text N as a fallback.
+The expanded wordmark pairs Orbitron with italic Source Serif 4. The remaining
+type specifications below are design targets outside the sidebar.
 
 | Element | Typeface |
 | --- | --- |
