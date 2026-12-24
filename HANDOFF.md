@@ -4,8 +4,8 @@
 edits and commits, and the README attribution and private journal conventions.
 These instructions apply even if your assistant does not load AGENTS.md automatically.
 
-**Baseline:** Version 1.8 desktop preview, G4 notebook checkpoint after `c1c1d99`.
-**Resume at G4: Reading, Writing, and Research Focus.**
+**Baseline:** Version 1.8 desktop preview, G4 focus checkpoint after `519331e`.
+**Resume:** Confirm whether to proceed to G5 or prioritize native PDF search.
 This is a public snapshot, not a release certification. Check `git status` and
 `git log --oneline -8` for changes since this baseline.
 
@@ -23,7 +23,7 @@ is no automatic upload, AI API, account system, hosting, or shared database.
 
 The Version 1.7 CLI remains usable alongside the PySide6 preview. The core
 workflows for A through F are implemented. The broader design still includes
-unfinished work, notably focus modes, persistent paper IDs, and crash recovery.
+unfinished work, notably Settings, persistent paper IDs, and crash recovery.
 Version 1.8 is not a packaged release. See the [milestones](README.md#version-18-milestones)
 and [approved design decisions](DESIGN.md#milestone-g-roadmap).
 
@@ -75,9 +75,14 @@ export, backups, and message boxes. G2 adds a branded, collapsible sidebar
 with Workspace and Tools sections. G3 includes the adaptive dashboard, journal
 activity, and a resizable, read-only My Library preview. G4 now shows the full
 notebook alongside the PDF. Show PDF and Hide PDF are ordinary pane controls;
-dedicated focus modes and their shortcuts are not implemented.
+Focus or F11 enters full-screen Reading, Writing, or Research mode.
 
 ## Known bugs and limitations
+
+- At a simulated 800 × 800, minimum widths interfered with full-screen
+  behavior. This remains open for G5. Do not generalize the larger-screen results.
+- PDF Text searches extracted text only. Native rendered-page search has not
+  been implemented or approved as the next task.
 
 - Failed backup creation or replacement during a save can leave
   `papers.json.tmp`. The original survived simulated failures; a later
@@ -98,6 +103,17 @@ dedicated focus modes and their shortcuts are not implemented.
 
 ## Verified functionality and tests performed
 
+**G4 focus checkpoint:** The owner reported the layout looked fine. Offscreen
+tests with disposable records and isolated settings reproduced a page jump at
+1280 × 720 before the fix. Afterward, at 1280 × 720 and 1920 × 1080, tests
+kept page two and custom zoom through all three modes and exit. F11, Escape,
+return to the original tab, independent divider settings, editor size choices,
+an unfinished Discovery draft, Notes autosave, and unreadable-PDF fallback
+passed. A simulated Notes write failure showed the failure status, retained
+the draft, and allowed a successful manual retry. Dashboard, activity, notebook,
+and library regression checks passed. These were not native Windows display,
+high-DPI, or exhaustive nested-dialog keyboard tests.
+
 **G4 notebook checkpoint:** The owner approved the toolbar and available
 notebook space. Offscreen tests with disposable data and isolated settings
 opened a multipage PDF from the dashboard, switched through all six tabs,
@@ -109,8 +125,8 @@ left the notebook available. The attachment test stubbed the edit form.
 
 Library preview, double-click, and Read PDF routing passed in Light and Dark.
 Dashboard journal routing after sorting and saving a new entry also passed.
-These checks did not simulate a G4 save failure, test every attachment change,
-or verify focus modes. Zoom persistence across restarts was not tested.
+These earlier notebook checks predated focus. Not every attachment change or
+zoom persistence across restarts was tested.
 
 **G3 dashboard checkpoint:** The owner tested and approved the adaptive
 dashboard and activity feed. Offscreen checks with disposable data and
@@ -220,7 +236,8 @@ verified features. Use [release checks](DESIGN.md#checks-before-release).
 
 | Commit | Change |
 | --- | --- |
-| G4 notebook checkpoint | One viewer beside all six notebook tabs, independent PDF visibility. |
+| G4 focus checkpoint | Three focus modes, workspace restoration, and PDF page preservation. |
+| `519331e` | One viewer beside all six notebook tabs, independent PDF visibility. |
 | `c1c1d99` | Interactive library preview and selection protection on reload and restore. |
 | `f304ae6` | Adaptive layout, count shortcuts, and Recent Research Activity. |
 | `022085a` | Documented G2 results and G3 plan. |
@@ -235,7 +252,7 @@ verified features. Use [release checks](DESIGN.md#checks-before-release).
 
 ## Planned features
 
-Remaining: G4 adaptive focus modes; G5 settings,
+Remaining on the roadmap: G5 settings,
 About, keyboard access, and scaling; G6 data protection and cleanup; G7
 end-to-end release testing. Contact and voluntary feedback links are planned
 before public release. Version 2.0 targets Windows packaging. See DESIGN.md
@@ -243,11 +260,19 @@ for scope and deferrals; not every enhancement is a 1.8 release requirement.
 
 ## Recommended next development task
 
-**G4: adaptive focus modes.** In `open_paper_details()`, inspect
-`reading_splitter`, `update_pdf_visibility()`, `restore_splitter_position()`,
-and the draft guards before implementing the [focus controls](DESIGN.md#adaptive-focus-modes).
-Capture the ordinary layout before entering focus and restore it on exit.
-Keep focus preferences separate from the normal `reading/splitter` setting.
+**Recommended G5 starting point:** Resolve the small-display issue before adding
+more controls. Inspect `FocusDialog.setup_focus_workspace()`, the PDF toolbar,
+notebook tab minimum widths, and `update_writing_margins()`. Preserve the
+approved larger-screen layout. Confirm sequencing with the owner first.
+
+### Preserve G4 focus behavior
+
+`FocusDialog` inherits `ProtectedDialog`. Keep focus logic there rather than
+adding a second implementation inside `open_paper_details()`. Preserve the
+deferred page check in `preserve_pdf_page()` on entry, mode changes, and exit.
+Keep `focus/preferred_mode`, `focus/writing_text_size`,
+`focus/research_text_size`, and `focus/research_splitter` separate from
+`reading/splitter`. Writing fallback must not overwrite a preferred PDF mode.
 
 The splitter owns the viewer pane at index 0 and the notebook at index 1.
 Do not recreate the viewer or editors when changing modes. Attachment edits
@@ -295,8 +320,9 @@ the existing resize handler if adding new layout logic.
 
 ## Acceptance criteria for the next task
 
-- Reading shows the PDF, Writing the notebook, and Research both. Keep Writing
-  usable with no readable PDF. Retain a visible title, save state, and exit.
+- Reproduce at 800 × 800 and test larger displays and scaling. Keep the title,
+  save state, mode selector, and exit reachable without clipping. Verify all
+  three modes and Writing fallback without a readable PDF.
 - Test F11 and Escape, including nested dialogs. Exiting focus must not close
   Paper Details or bypass draft protection. Restore the previous layout.
 - Switch modes with an unfinished response and pending Notes autosave. Verify
@@ -307,7 +333,7 @@ the existing resize handler if adding new layout logic.
 
 ## Components to leave alone unless required
 
-G4 should not require edits to `paper_library.py`, data migrations, validation,
+G5 layout work should not require edits to `paper_library.py`, data migrations, validation,
 backup or export formats, PDF paths, bookmark keys, or sort/index mapping.
 Do not replace the user's environment settings or edit private records.
 Keep changes focused; check before introducing dependencies or broad refactors.

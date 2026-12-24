@@ -169,6 +169,495 @@ class ProtectedDialog(QDialog):
 
         super().reject()
 
+class FocusDialog(ProtectedDialog):
+    def __init__(self, parent=None):
+        super().__init__(parent)
+
+        self.settings = QSettings(
+            "MG Design",
+            "Noetic Margins"
+        )
+
+        self.focus_active = False
+        self.focus_mode = None
+        self.restoring_layout = False
+
+        self.normal_geometry = None
+        self.normal_state = None
+        self.normal_splitter = None
+        self.normal_tab = None
+        self.normal_pdf_visible = False
+
+    def setup_focus_workspace(
+        self,
+        layout,
+        header_layout,
+        title_label,
+        splitter,
+        tabs,
+        notes_tab,
+        paper,
+        external_reader,
+        update_pdf_visibility
+    ):
+        self.workspace_layout = layout
+        self.header_layout = header_layout
+        self.title_label = title_label
+        self.reading_splitter = splitter
+        self.notebook_tabs = tabs
+        self.notes_tab = notes_tab
+        self.paper = paper
+        self.external_reader = external_reader
+        self.update_pdf_visibility = update_pdf_visibility
+
+        self.normal_tab_stylesheet = tabs.styleSheet()
+
+        self.header_widgets = []
+
+        for index in range(header_layout.count()):
+            widget = header_layout.itemAt(index).widget()
+
+            if widget is not None:
+                self.header_widgets.append(widget)
+
+        self.focus_button = QPushButton("Focus")
+        self.focus_button.setMinimumHeight(34)
+        self.focus_button.setAutoDefault(False)
+        self.focus_button.setToolTip("Enter Focus Mode (F11)")
+
+        self.focus_button.clicked.connect(
+            self.toggle_focus
+        )
+
+        header_layout.insertWidget(
+            2,
+            self.focus_button
+        )
+
+        self.focus_toolbar = QWidget()
+
+        toolbar_layout = QHBoxLayout(self.focus_toolbar)
+        toolbar_layout.setContentsMargins(0, 0, 0, 0)
+        toolbar_layout.setSpacing(12)
+
+        self.focus_selector = QComboBox()
+        self.focus_selector.setMinimumHeight(36)
+        self.focus_selector.setAccessibleName("Focus Mode")
+
+        self.focus_selector.addItem(
+            "Reading Focus", "reading"
+        )
+
+        self.focus_selector.addItem(
+            "Writing Focus", "writing"
+        )
+
+        self.focus_selector.addItem(
+            "Research Focus", "research"
+        )
+
+        toolbar_layout.addWidget(self.focus_selector)
+
+        self.focus_save_status = QLabel()
+        self.focus_save_status.setAccessibleName(
+            "Research save status"
+        )
+
+        toolbar_layout.addWidget(self.focus_save_status)
+        toolbar_layout.addStretch()
+
+        self.external_pdf_button = QPushButton(
+            "Open Externally"
+        )
+
+        self.external_pdf_button.setMinimumHeight(36)
+        self.external_pdf_button.setAutoDefault(False)
+
+        self.external_pdf_button.clicked.connect(
+            lambda: self.external_reader(self.paper)
+        )
+
+        toolbar_layout.addWidget(self.external_pdf_button)
+
+        self.text_size_label = QLabel("Text Size")
+
+        toolbar_layout.addWidget(self.text_size_label)
+
+        self.focus_text_size = QSpinBox()
+        self.focus_text_size.setRange(12, 28)
+        self.focus_text_size.setSuffix(" px")
+        self.focus_text_size.setMinimumHeight(36)
+        self.focus_text_size.setAccessibleName(
+            "Notebook text size"
+        )
+
+        toolbar_layout.addWidget(self.focus_text_size)
+
+        self.exit_focus_button = QPushButton("Exit Focus")
+        self.exit_focus_button.setMinimumHeight(36)
+        self.exit_focus_button.setAutoDefault(False)
+
+        self.exit_focus_button.setToolTip(
+            "Exit Focus Mode (F11 or Esc)"
+        )
+
+        self.exit_focus_button.clicked.connect(
+            self.exit_focus
+        )
+
+        toolbar_layout.addWidget(self.exit_focus_button)
+
+        layout.insertWidget(2, self.focus_toolbar)
+
+        self.focus_toolbar.hide()
+
+        self.focus_selector.currentIndexChanged.connect(
+            self.change_focus_mode
+        )
+
+        self.focus_text_size.valueChanged.connect(
+            self.update_focus_text_size
+        )
+
+        self.focus_shortcut = QShortcut(
+            QKeySequence("F11"),
+            self
+        )
+
+        self.focus_shortcut.activated.connect(
+            self.toggle_focus
+        )
+
+        self.focus_status_timer = QTimer(self)
+        self.focus_status_timer.setInterval(300)
+
+        self.focus_status_timer.timeout.connect(
+            self.update_focus_status
+        )
+
+        self.refresh_focus_availability()
+
+    def pdf_available(self):
+        pdf_panel = self.reading_splitter.widget(0)
+
+        return (
+            pdf_panel is not None
+            and pdf_panel.findChild(PdfViewer) is not None
+        )
+
+    def refresh_focus_availability(self):
+        available = self.pdf_available()
+
+        for index in [0, 2]:
+            item = self.focus_selector.model().item(index)
+            item.setEnabled(available)
+
+        self.external_pdf_button.setEnabled(available)
+
+        if self.focus_active and not available:
+            self.apply_focus_mode("writing")
+
+    def toggle_focus(self):
+        if self.focus_active:
+            self.exit_focus()
+        else:
+            self.enter_focus()
+
+    def preserve_pdf_page(self):
+        viewer = self.reading_splitter.widget(0).findChild(
+            PdfViewer
+        )
+
+        if viewer is None or not viewer.isVisible():
+            return
+
+        navigator = viewer.pageNavigator()
+        page = navigator.currentPage()
+
+        def restore_page():
+            if (
+                viewer.isVisible()
+                and navigator.currentPage() != page
+            ):
+                navigator.jump(page, QPointF())
+
+        QTimer.singleShot(0, viewer, restore_page)
+
+    def enter_focus(self):
+        if self.focus_active:
+            return
+        
+        self.preserve_pdf_page()
+        self.normal_geometry = self.saveGeometry()
+        self.normal_state = self.windowState()
+
+        self.normal_splitter = (
+            self.reading_splitter.saveState()
+        )
+
+        self.normal_tab = self.notebook_tabs.currentIndex()
+
+        self.normal_pdf_visible = (
+            not self.reading_splitter.widget(0).isHidden()
+        )
+
+        self.focus_active = True
+
+        for widget in self.header_widgets:
+            widget.hide()
+
+        self.focus_button.hide()
+        self.focus_toolbar.show()
+
+        preferred_mode = self.settings.value(
+            "focus/preferred_mode",
+            "research",
+            type=str
+        )
+
+        if preferred_mode not in (
+            "reading",
+            "writing",
+            "research"
+        ):
+            preferred_mode = "research"
+
+        if not self.pdf_available():
+            preferred_mode = "writing"
+
+        self.showFullScreen()
+
+        self.apply_focus_mode(preferred_mode)
+
+        self.update_focus_status()
+        self.focus_status_timer.start()
+
+    def change_focus_mode(self):
+        if not self.focus_active:
+            return
+        
+        self.preserve_pdf_page()
+        mode = self.focus_selector.currentData()
+
+        if mode is None:
+            return
+
+        if mode != "writing" and not self.pdf_available():
+            return
+
+        self.settings.setValue(
+            "focus/preferred_mode",
+            mode
+        )
+
+        self.apply_focus_mode(mode)
+
+    def apply_focus_mode(self, mode):
+        if not self.focus_active:
+            return
+
+        if not self.pdf_available():
+            mode = "writing"
+
+        self.focus_mode = mode
+        self.restoring_layout = True
+
+        try:
+            index = self.focus_selector.findData(mode)
+
+            with QSignalBlocker(self.focus_selector):
+                self.focus_selector.setCurrentIndex(index)
+
+            pdf_panel = self.reading_splitter.widget(0)
+
+            show_pdf = mode in ("reading", "research")
+            show_notebook = mode in ("writing", "research")
+
+            self.external_pdf_button.setVisible(show_pdf)
+            self.text_size_label.setVisible(show_notebook)
+            self.focus_text_size.setVisible(show_notebook)
+
+            if show_pdf:
+                pdf_panel.show()
+
+            if show_notebook:
+                self.notebook_tabs.show()
+
+            if not show_pdf:
+                pdf_panel.hide()
+
+            if not show_notebook:
+                self.notebook_tabs.hide()
+
+            if mode == "writing":
+                self.update_writing_margins()
+            else:
+                self.reading_splitter.setContentsMargins(
+                    0, 0, 0, 0
+                )
+
+            if mode == "research":
+                saved_state = self.settings.value(
+                    "focus/research_splitter"
+                )
+
+                restored = False
+
+                if saved_state is not None:
+                    restored = (
+                        self.reading_splitter.restoreState(
+                            saved_state
+                        )
+                    )
+
+                if not restored:
+                    self.reading_splitter.setSizes(
+                        [700, 500]
+                    )
+
+            if show_notebook:
+                size = self.settings.value(
+                    f"focus/{mode}_text_size",
+                    16,
+                    type=int
+                )
+
+                with QSignalBlocker(self.focus_text_size):
+                    self.focus_text_size.setValue(size)
+
+                self.apply_notebook_font(
+                    self.focus_text_size.value()
+                )
+
+            self.update_focus_status()
+
+        finally:
+            self.restoring_layout = False
+
+    def update_writing_margins(self):
+        available_width = self.reading_splitter.width()
+
+        margin = max(
+            0,
+            (available_width - 950) // 2
+        )
+
+        self.reading_splitter.setContentsMargins(
+            margin, 0, margin, 0
+        )
+
+    def apply_notebook_font(self, size):
+        self.notebook_tabs.setStyleSheet(
+            self.normal_tab_stylesheet
+            + f"""
+                QTextEdit, QPlainTextEdit {{
+                    font-size: {size}px;
+                }}
+            """
+        )
+
+    def update_focus_text_size(self, size):
+        if not self.focus_active:
+            return
+
+        if self.focus_mode not in ("writing", "research"):
+            return
+
+        self.settings.setValue(
+            f"focus/{self.focus_mode}_text_size",
+            size
+        )
+
+        self.apply_notebook_font(size)
+
+    def update_focus_status(self):
+        if not self.focus_active:
+            return
+
+        notes_status = self.notes_tab.save_status.text()
+
+        if notes_status == "Save failed":
+            status = "Notes: Save failed"
+        elif notes_status == "Saving...":
+            status = "Notes: Saving..."
+        elif self.has_unsaved_changes():
+            status = "Unsaved changes"
+        else:
+            status = "Saved"
+
+        self.focus_save_status.setText(status)
+
+    def exit_focus(self):
+        if not self.focus_active:
+            return
+        
+        self.preserve_pdf_page()
+        self.focus_status_timer.stop()
+
+        self.restoring_layout = True
+
+        try:
+            self.focus_active = False
+            self.focus_mode = None
+
+            self.focus_toolbar.hide()
+
+            self.reading_splitter.setContentsMargins(
+                0, 0, 0, 0
+            )
+
+            self.notebook_tabs.setStyleSheet(
+                self.normal_tab_stylesheet
+            )
+
+            self.notebook_tabs.show()
+
+            for widget in self.header_widgets:
+                widget.show()
+
+            self.focus_button.show()
+
+            self.setWindowState(self.normal_state)
+            self.restoreGeometry(self.normal_geometry)
+
+            self.update_pdf_visibility(
+                self.normal_pdf_visible
+            )
+
+            if self.normal_splitter is not None:
+                self.reading_splitter.restoreState(
+                    self.normal_splitter
+                )
+
+            if self.normal_tab is not None:
+                self.notebook_tabs.setCurrentIndex(
+                    self.normal_tab
+                )
+
+        finally:
+            self.restoring_layout = False
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+
+        if self.focus_active and self.focus_mode == "writing":
+            QTimer.singleShot(
+                0,
+                self,
+                self.update_writing_margins
+            )
+
+    def keyPressEvent(self, event):
+        if (
+            event.key() == Qt.Key.Key_Escape
+            and self.focus_active
+        ):
+            self.exit_focus()
+            event.accept()
+            return
+
+        super().keyPressEvent(event)
+
 class PdfViewer(QPdfView):
     resized = Signal()
     first_shown = Signal()
@@ -3403,6 +3892,7 @@ class MainWindow(QMainWindow):
         controls_layout = QHBoxLayout()
 
         save_status = QLabel("Saved")
+        tab.save_status = save_status
 
         save_button = QPushButton("Save Notes")
         save_button.setMinimumHeight(36)
@@ -3512,7 +4002,7 @@ class MainWindow(QMainWindow):
         row = self.paper_order[display_row]
         paper = self.papers[row]
 
-        dialog = ProtectedDialog(self)
+        dialog = FocusDialog(self)
         dialog.setWindowTitle("Paper Details")
         dialog.resize(1200, 750)
         theme = get_theme(self.theme_selector.currentData())
@@ -3607,6 +4097,17 @@ class MainWindow(QMainWindow):
         )
 
         def save_splitter_position():
+            if dialog.restoring_layout:
+                return
+
+            if dialog.focus_active:
+                if dialog.focus_mode == "research":
+                    settings.setValue(
+                        "focus/research_splitter",
+                        reading_splitter.saveState()
+                    )
+                return
+
             if not pdf_reader_tab.isHidden():
                 settings.setValue(
                     "reading/splitter",
@@ -3795,12 +4296,25 @@ class MainWindow(QMainWindow):
                 old_reader_tab.deleteLater()
 
                 update_pdf_visibility(was_visible)
+                dialog.refresh_focus_availability()
 
             tabs.setCurrentIndex(selected_tab)
 
         edit_paper_button.clicked.connect(edit_paper)
 
         layout.addWidget(reading_splitter, 1)
+
+        dialog.setup_focus_workspace(
+            layout=layout,
+            header_layout=header_layout,
+            title_label=title_label,
+            splitter=reading_splitter,
+            tabs=tabs,
+            notes_tab=notes_tab,
+            paper=paper,
+            external_reader=self.open_attached_pdf,
+            update_pdf_visibility=update_pdf_visibility
+        )
         
         def delete_paper():
             if has_unsaved_changes():

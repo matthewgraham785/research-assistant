@@ -16,7 +16,7 @@ to review and share manually. Nothing is uploaded automatically.
 
 ## Version 1.8 delivery order
 
-The core workflows for A through F are working. G is underway, with G1 through G3 complete.
+The core workflows for A through F are working. G is underway, with the core features of G1 through G4 implemented.
 
 - **A. Paper management:** Share the Add/Edit form, check duplicates, support
   status and attachment changes, protect drafts, and confirm deletion.
@@ -41,7 +41,7 @@ the library or a second implementation of matching and validation rules.
 
 ## Milestone G roadmap
 
-**Next: G4 adaptive focus modes.** Keep the current interface usable while changing one area at a time.
+**Next on the roadmap: G5 settings and accessibility.** Keep the current interface usable while changing one area at a time.
 The 17 decisions below set direction. G7 is the release check, not a reason
 to delay packaging for every optional enhancement.
 
@@ -50,7 +50,7 @@ to delay packaging for every optional enhancement.
 | G1 | **Complete.** Shared themes cover the desktop workflows. The sidebar selector saves the appearance in QSettings for reuse in G5. | Light and dark checked offscreen. Live System Default switching confirmed on Windows. |
 | G2 | **Complete.** Branded sidebar with a full wordmark, compact D1 symbol, Lucide icons, and remembered layout. | Both layouts tested, including the 949/950 px boundary. Owner approved the visual result. |
 | G3 | **Complete.** Adaptive dashboard, journal activity, and optional read-only My Library preview. | Checked resizing, selection after sorting and editing, and clearing after deletion or restore. |
-| G4 | **In progress.** Full notebook beside the PDF complete. Reading, Writing, and Research Focus remain planned. | Change modes without losing a draft, page, or zoom level. |
+| G4 | **Core complete.** Full notebook beside the PDF and three focus modes. | Page and zoom checks passed at 1280 × 720 and 1920 × 1080. Revisit very small displays in G5. |
 | G5 | Build Settings and About, scaling, keyboard access, and accessibility controls. | Check keyboard-only use, high contrast, and saved preferences. |
 | G6 | Address failed-save cleanup, draft recovery, stable paper IDs, and backup retention. | Simulate failures on disposable data and verify recovery before enabling any pruning. |
 | G7 | Run the release checks below in complete research sessions. | Record blockers and defer nonessential refinements before Windows packaging. |
@@ -112,8 +112,7 @@ remain planned. The compact palette menu uses the same Appearance selector.
 The sidebar is 250 px expanded or 64 px compact. Below 950 px window width,
 force compact mode without changing the saved preference. At 950 px and above,
 restore that preference and allow the toggle button or Ctrl+B. G3 sizes
-content using the remaining workspace width. Hiding navigation in focus mode
-is planned for G4.
+content using the remaining workspace width. Full-screen focus hides the main navigation.
 
 ### Paper workspace
 
@@ -147,12 +146,12 @@ Keep Quick Add short, with optional details and overridable duplicate warnings.
 
 ### Adaptive focus modes
 
-**Planned:** Build on the existing splitter and editors. Show PDF and Hide PDF
-currently change pane visibility without entering a focus mode.
+**Implemented:** Focus reuses the existing viewer, splitter, and editors.
+Show PDF and Hide PDF still work independently in ordinary Paper Details.
 
 | Mode | Workspace | Main controls |
 | --- | --- | --- |
-| Reading | PDF only | Page navigation, search, zoom, external reader |
+| Reading | PDF only | Page navigation, zoom, external reader |
 | Writing | Centered notebook with comfortable line lengths | Text size, editing, save status |
 | Research | PDF and notebook side by side | Resizable divider, separate PDF zoom and text size |
 
@@ -160,14 +159,18 @@ currently change pane visibility without entering a focus mode.
   paper title, save state, and a visible Exit Focus control. Keep failures visible.
 - Let `Esc` dismiss the active dialog first, then exit focus. Restore the previous
   layout, reading position, and draft. Remember each mode's layout locally.
-- Default to Research Focus when opening an attached PDF inside the app.
-  Show the original pages, figures, and tables on the left and all six tabs
-  on the right. Changing tabs must not close the PDF or reset its page or zoom.
-  Preserve the existing local PDF-path bookmarks and divider preference.
+- Enter focus explicitly. Default to Research when a PDF is readable and no
+  preference exists. Remember the chosen mode, separate Writing and Research
+  editor sizes (12–28 px), and a Research divider independent of normal mode.
+  Preserve the original tab, window geometry, PDF visibility, and divider on exit.
 - Reuse `QPdfDocument`, `QPdfView`, and `QSplitter`. Keep PDF Text separate
   for searching extracted text.
-- If the PDF is missing or unreadable, keep the notebook available in Writing
-  Focus and offer to locate the file. Do not require a PDF to take notes.
+- If the PDF is missing or unreadable, fall back to Writing without replacing
+  the user's preferred mode. Attachment changes are made outside focus.
+- **Open decision:** Native search on rendered pages is separate from PDF Text
+  search. Its scope and scheduling are not settled.
+- **G5 follow-up:** At 800 × 800 the workspace can exceed the screen width.
+  Check toolbar reflow and minimum sizes before treating small displays as supported.
 
 ## Visual identity
 

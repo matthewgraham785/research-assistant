@@ -294,11 +294,11 @@ The desktop preview lets you search and sort your library, read a PDF beside you
 | D. Library navigation | **Complete.** Search, see where matches occur, sort columns, and combine status, tag, and year filters. |
 | E. Dashboard | **Complete.** Resume reading, open papers, and add journal entries from the dashboard. |
 | F. Export and recovery | **Complete.** Export selected papers to Markdown, create and preview backups, and restore the library. |
-| G. Design and testing | **In progress.** G1 through G3 are complete. G4 now puts the full notebook beside the PDF. Focus modes are next. |
+| G. Design and testing | **In progress.** G1 through G4 now include themes, sidebar navigation, an adaptive dashboard, a library preview, and three full-screen focus modes. |
 
-### Next: G4 focus modes
+### Next on the roadmap: G5 settings and accessibility
 
-The planned focus modes will let you concentrate on the PDF, the notebook, or both together and then return to your previous layout.
+G5 will bring preferences together in Settings, add an About page, and improve keyboard access and scaling. On very small displays, the focus workspace can still exceed the available width.
 
 The [design roadmap](DESIGN.md#milestone-g-roadmap) also covers preferences, accessibility, data protection, and release testing. Version 1.8 will include an About page with version and privacy information. Contact and feedback links are planned before public release. Windows packaging remains the Version 2.0 goal.
 
@@ -427,6 +427,22 @@ When you reopen the PDF, the app returns to the last page you viewed, not the ex
 The app stores bookmarks and the divider position in local settings, separate from `papers.json` and library backups.
 
 If the button says **PDF Unavailable**, you can still use the notebook. Choose **Edit Paper** to attach a readable PDF. Saving a changed PDF path refreshes the reader without closing Paper Details.
+
+### Work in full screen
+
+In **Paper Details**, choose **Focus** or press **F11**. Use the mode selector to switch without closing the paper. The title and save status stay visible.
+
+| Mode | What you can do |
+| --- | --- |
+| Reading Focus | Give the PDF the full workspace. Navigate pages, adjust zoom, or choose **Open Externally**. |
+| Writing Focus | Work in the centered notebook without the PDF. All six tabs remain available. |
+| Research Focus | Read the PDF and use the notebook side by side. Drag the divider without changing your ordinary layout. |
+
+The first time you enter focus with a readable PDF, the app selects Research Focus. It remembers your last mode choice and separate editor text sizes for Writing and Research. If the PDF is missing or unreadable, Writing Focus remains available. Exit focus and use **Edit Paper** to change the attachment.
+
+Choose **Exit Focus** or press **F11** to return to your previous tab and layout. **Esc** exits focus unless a dialog or search field handles it first. Switching modes keeps your draft open; it doesn't replace saving your responses.
+
+To search extracted text, use **PDF Text** in Writing or Research Focus. Search directly on the rendered PDF pages isn't available.
 
 ### Read and search PDF text
 
