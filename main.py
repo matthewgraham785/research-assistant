@@ -2,6 +2,10 @@ import sys
 import os
 import json
 from datetime import datetime
+from pathlib import Path
+from PySide6.QtCore import QSize
+from PySide6.QtGui import QFontDatabase, QIcon, QPixmap
+from PySide6.QtWidgets import QMenu
 from PySide6.QtCore import (
     Qt,
     QTimer,
@@ -61,6 +65,8 @@ from themes import (
     get_research_stylesheet,
     get_tool_dialog_stylesheet,
     get_message_box_stylesheet,
+    get_sidebar_stylesheet,
+    get_sidebar_wordmark,
 )
 
 from paper_library import (
@@ -192,49 +198,27 @@ class MainWindow(QMainWindow):
         self.main_layout.setSpacing(0)
 
         self.sidebar = QFrame()
+        self.sidebar.setObjectName("sidebar")
         self.sidebar.setFixedWidth(250)
-        self.sidebar.setStyleSheet("background-color: #031D30;")
 
         self.sidebar_layout = QVBoxLayout(self.sidebar)
         self.sidebar_layout.setContentsMargins(16, 24, 16, 16)
         self.sidebar_layout.setSpacing(12)
 
-        self.brand_label = QLabel(
-            '<span style="color: #00D9EF; font-weight: bold;">NOETIC</span> '
-            '<span style="color: #F2F4F5; font-style: italic;">Margins</span>'
-        )
-
-        self.brand_label.setStyleSheet("""
-            font-size: 20px;
-        """)
-
+        self.brand_label = QLabel()
+        self.brand_label.setObjectName("brandLabel")
         self.sidebar_layout.addWidget(self.brand_label)
+
         self.add_paper_button = QPushButton("+ Add Paper")
+        self.add_paper_button.setObjectName("addPaperButton")
         self.add_paper_button.setMinimumHeight(42)
-
-        self.add_paper_button.setStyleSheet("""
-            QPushButton {
-                background-color: #00D9EF;
-                color: #031D30;
-                font-size: 15px;
-                font-weight: bold;
-                border: none;
-                border-radius: 6px;
-            }
-
-            QPushButton:hover {
-                background-color: #45E7F7;
-            }
-
-            QPushButton:pressed {
-                background-color: #00B8CC;
-            }
-        """)
 
         self.add_paper_button.clicked.connect(
             lambda: self.open_paper_form()
         )
+
         self.sidebar_layout.addWidget(self.add_paper_button)
+
         self.dashboard_button = QPushButton("Dashboard")
         self.library_button = QPushButton("My Library")
 
@@ -245,29 +229,6 @@ class MainWindow(QMainWindow):
             button.setCheckable(True)
             button.setAutoExclusive(True)
             button.setMinimumHeight(42)
-
-            button.setStyleSheet("""
-                QPushButton {
-                    background-color: transparent;
-                    color: #F2F4F5;
-                    border: none;
-                    border-radius: 6px;
-                    padding-left: 14px;
-                    text-align: left;
-                    font-size: 15px;
-                }
-
-                QPushButton:hover {
-                    background-color: #064469;
-                }
-
-                QPushButton:checked {
-                    background-color: #005FA8;
-                    color: #FFFFFF;
-                    font-weight: bold;
-                }
-            """)
-
             self.sidebar_layout.addWidget(button)
 
         self.dashboard_button.clicked.connect(
@@ -277,40 +238,18 @@ class MainWindow(QMainWindow):
         self.library_button.clicked.connect(
             self.show_library
         )
+
         self.export_button = QPushButton("Export for ChatGPT")
         self.export_button.setMinimumHeight(42)
-
-        self.export_button.setStyleSheet("""
-            QPushButton {
-                background-color: transparent;
-                color: #F2F4F5;
-                border: none;
-                border-radius: 6px;
-                padding-left: 14px;
-                text-align: left;
-                font-size: 15px;
-            }
-
-            QPushButton:hover {
-                background-color: #064469;
-            }
-
-            QPushButton:pressed {
-                background-color: #005FA8;
-            }
-        """)
 
         self.export_button.clicked.connect(
             self.open_export_dialog
         )
 
         self.sidebar_layout.addWidget(self.export_button)
+
         self.backup_button = QPushButton("Backup && Restore")
         self.backup_button.setMinimumHeight(42)
-
-        self.backup_button.setStyleSheet(
-            self.export_button.styleSheet()
-        )
 
         self.backup_button.clicked.connect(
             self.open_backup_dialog
@@ -476,12 +415,8 @@ class MainWindow(QMainWindow):
     def setup_theme_selector(self):
         self.settings = QSettings("MG Design", "Noetic Margins")
 
-        appearance_label = QLabel("Appearance")
-        appearance_label.setStyleSheet("""
-            color: #BEC4C9;
-            font-size: 13px;
-            font-weight: bold;
-        """)
+        self.appearance_label = QLabel("Appearance")
+        self.appearance_label.setObjectName("appearanceLabel")
 
         self.theme_selector = QComboBox()
         self.theme_selector.setMinimumHeight(38)
@@ -491,7 +426,7 @@ class MainWindow(QMainWindow):
         self.theme_selector.addItem("Light", "light")
         self.theme_selector.addItem("Dark", "dark")
 
-        self.sidebar_layout.addWidget(appearance_label)
+        self.sidebar_layout.addWidget(self.appearance_label)
         self.sidebar_layout.addWidget(self.theme_selector)
 
         preference = self.settings.value(
@@ -511,7 +446,270 @@ class MainWindow(QMainWindow):
             self.system_theme_changed
         )
 
+        self.setup_sidebar_controls()
         self.apply_theme()
+
+    def load_sidebar_fonts(self):
+        font_folder = Path(__file__).parent / "assets" / "fonts"
+
+        for filename in [
+            "Orbitron.ttf",
+            "SourceSerif4.ttf",
+            "SourceSerif4-Italic.ttf"
+        ]:
+            font_path = font_folder / filename
+
+            if font_path.is_file():
+                QFontDatabase.addApplicationFont(str(font_path))
+
+    def get_sidebar_icon(self, name, color="#F2F4F5"):
+        icon_path = (
+            Path(__file__).parent
+            / "assets"
+            / "icons"
+            / f"{name}.svg"
+        )
+
+        if not icon_path.is_file():
+            return QIcon()
+
+        svg = icon_path.read_text(encoding="utf-8")
+        svg = svg.replace("currentColor", color)
+
+        pixmap = QPixmap()
+        pixmap.loadFromData(svg.encode("utf-8"), "SVG")
+
+        return QIcon(pixmap)
+
+    def setup_sidebar_controls(self):
+        self.load_sidebar_fonts()
+
+        logo_path = (
+            Path(__file__).parent
+            / "assets"
+            / "icons"
+            / "noetic-margins.svg"
+        )
+
+        self.brand_icon = QIcon(str(logo_path))
+
+        self.sidebar_collapsed = self.settings.value(
+            "sidebar/collapsed",
+            False,
+            type=bool
+        )
+
+        self.sidebar_buttons = [
+            (self.add_paper_button, "Add Paper", "plus"),
+            (self.dashboard_button, "Dashboard", "layout-dashboard"),
+            (self.library_button, "My Library", "library"),
+            (self.export_button, "Export for ChatGPT", "file-output"),
+            (self.backup_button, "Backup && Restore", "database-backup")
+        ]
+
+        for button, label, icon_name in self.sidebar_buttons:
+            color = (
+                "#031D30"
+                if button == self.add_paper_button
+                else "#F2F4F5"
+            )
+
+            button.setIcon(
+                self.get_sidebar_icon(icon_name, color)
+            )
+            button.setIconSize(QSize(20, 20))
+            button.setAccessibleName(label.replace("&&", "&"))
+            button.setToolTip(label.replace("&&", "&"))
+
+        self.sidebar_toggle = QPushButton()
+        self.sidebar_toggle.setObjectName("sidebarToggle")
+        self.sidebar_toggle.setMinimumHeight(36)
+        self.sidebar_toggle.setIconSize(QSize(20, 20))
+        self.sidebar_toggle.clicked.connect(self.toggle_sidebar)
+
+        self.sidebar_layout.insertWidget(1, self.sidebar_toggle)
+
+        self.workspace_section = QLabel("WORKSPACE")
+        self.workspace_section.setObjectName("sidebarSection")
+
+        self.sidebar_layout.insertWidget(
+            self.sidebar_layout.indexOf(self.dashboard_button),
+            self.workspace_section
+        )
+
+        self.tools_section = QLabel("TOOLS")
+        self.tools_section.setObjectName("sidebarSection")
+
+        self.sidebar_layout.insertWidget(
+            self.sidebar_layout.indexOf(self.export_button),
+            self.tools_section
+        )
+
+        self.appearance_button = QPushButton()
+        self.appearance_button.setMinimumHeight(42)
+        self.appearance_button.setIconSize(QSize(20, 20))
+        self.appearance_button.setIcon(
+            self.get_sidebar_icon("palette")
+        )
+        self.appearance_button.setAccessibleName("Appearance")
+        self.appearance_button.setToolTip("Appearance")
+        self.appearance_button.clicked.connect(
+            self.open_appearance_menu
+        )
+
+        self.sidebar_layout.addWidget(self.appearance_button)
+
+        self.sidebar_shortcut = QShortcut(
+            QKeySequence("Ctrl+B"),
+            self
+        )
+
+        self.sidebar_shortcut.activated.connect(
+            self.toggle_sidebar
+        )
+
+    def open_appearance_menu(self):
+        menu = QMenu(self.sidebar)
+
+        choices = [
+            ("System Default", "system", "monitor"),
+            ("Light", "light", "sun"),
+            ("Dark", "dark", "moon")
+        ]
+
+        theme = get_theme(self.theme_selector.currentData())
+
+        for label, value, icon_name in choices:
+            action = menu.addAction(
+                self.get_sidebar_icon(icon_name, theme["text"]),
+                label
+            )
+
+            action.setCheckable(True)
+            action.setChecked(
+                self.theme_selector.currentData() == value
+            )
+            action.setData(value)
+
+        position = self.appearance_button.mapToGlobal(
+            self.appearance_button.rect().topRight()
+        )
+
+        selected_action = menu.exec(position)
+
+        if selected_action:
+            index = self.theme_selector.findData(
+                selected_action.data()
+            )
+
+            if index >= 0:
+                self.theme_selector.setCurrentIndex(index)
+
+        menu.deleteLater()
+
+    def toggle_sidebar(self):
+        if self.width() < 950:
+            return
+
+        self.sidebar_collapsed = not self.sidebar_collapsed
+
+        self.settings.setValue(
+            "sidebar/collapsed",
+            self.sidebar_collapsed
+        )
+
+        self.update_sidebar_layout()
+
+    def update_sidebar_layout(self):
+        narrow_window = self.width() < 950
+        compact = self.sidebar_collapsed or narrow_window
+
+        self.sidebar.setProperty("compact", compact)
+        self.sidebar.setFixedWidth(64 if compact else 250)
+
+        margin = 8 if compact else 16
+
+        self.sidebar_layout.setContentsMargins(
+            margin, 20, margin, 16
+        )
+
+        self.sidebar_layout.setSpacing(8)
+
+        if compact and not self.brand_icon.isNull():
+            self.brand_label.setPixmap(
+                self.brand_icon.pixmap(
+                    QSize(40, 40),
+                    self.devicePixelRatioF()
+                )
+            )
+        else:
+            self.brand_label.setText(
+                get_sidebar_wordmark(compact)
+            )
+
+        self.brand_label.setAlignment(
+            Qt.AlignmentFlag.AlignCenter
+        )
+
+        self.brand_label.setToolTip("Noetic Margins")
+        self.brand_label.setAccessibleName("Noetic Margins")
+        self.brand_label.setMinimumHeight(38)
+
+        self.workspace_section.setVisible(not compact)
+        self.tools_section.setVisible(not compact)
+
+        for button, label, icon_name in self.sidebar_buttons:
+            button.setText("" if compact else label)
+
+        self.appearance_label.setVisible(not compact)
+        self.theme_selector.setVisible(not compact)
+        self.appearance_button.setVisible(compact)
+
+        if compact:
+            toggle_icon = "panel-left-open"
+            toggle_text = "Expand Sidebar"
+        else:
+            toggle_icon = "panel-left-close"
+            toggle_text = "Collapse Sidebar"
+
+        self.sidebar_toggle.setIcon(
+            self.get_sidebar_icon(toggle_icon)
+        )
+
+        self.sidebar_toggle.setText(
+            "" if compact else toggle_text
+        )
+
+        self.sidebar_toggle.setAccessibleName(toggle_text)
+        self.sidebar_toggle.setEnabled(not narrow_window)
+
+        if narrow_window:
+            self.sidebar_toggle.setToolTip(
+                "Expand the window to restore the sidebar"
+            )
+        else:
+            self.sidebar_toggle.setToolTip(
+                f"{toggle_text} (Ctrl+B)"
+            )
+
+        for widget in [
+            self.sidebar,
+            *self.sidebar.findChildren(QPushButton)
+        ]:
+            widget.style().unpolish(widget)
+            widget.style().polish(widget)
+            widget.update()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+
+        if hasattr(self, "sidebar_collapsed"):
+            was_narrow = event.oldSize().width() < 950
+            is_narrow = event.size().width() < 950
+
+            if was_narrow != is_narrow:
+                self.update_sidebar_layout()
+
 
     def apply_theme(self):
         preference = self.theme_selector.currentData()
@@ -521,9 +719,12 @@ class MainWindow(QMainWindow):
             get_message_box_stylesheet(theme)
         )
 
-        self.workspace.setStyleSheet(
-            get_library_stylesheet(theme)
+        self.sidebar.setStyleSheet(
+            get_sidebar_stylesheet(theme)
         )
+
+        self.update_sidebar_layout()
+
 
         self.theme_selector.setStyleSheet(
             get_library_stylesheet(theme)

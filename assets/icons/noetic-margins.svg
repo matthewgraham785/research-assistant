@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>Noetic Margins</title>
+  <path fill="#F2F4F5" d="M10 43V9l9 3 27 25V12l8-3v34l-9 3-27-25v25z"/>
+  <path fill="#00D9EF" d="M33 12l9-3v15l-4.5-3-4.5 3z"/>
+  <path fill="#00D9EF" d="M3 19l4 2v25l25 9 25-9V21l4-2v30L32 60 3 49z"/>
+</svg>

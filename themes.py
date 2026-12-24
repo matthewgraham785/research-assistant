@@ -545,3 +545,124 @@ def get_message_box_stylesheet(theme):
             border: 2px solid {theme["text"]};
         }}
     """
+
+def get_sidebar_stylesheet(theme):
+    return f"""
+        QFrame#sidebar {{
+            background-color: {theme["sidebar"]};
+            font-family: "Segoe UI";
+        }}
+
+        QLabel#brandLabel {{
+            background-color: transparent;
+        }}
+
+        QLabel#appearanceLabel {{
+            background-color: transparent;
+            color: #BEC4C9;
+            font-size: 13px;
+            font-weight: bold;
+        }}
+
+        QLabel#sidebarSection {{
+            background-color: transparent;
+            color: #BEC4C9;
+            font-size: 11px;
+            font-weight: 600;
+            padding-top: 6px;
+        }}
+
+        QFrame#sidebar > QPushButton {{
+            background-color: transparent;
+            color: #F2F4F5;
+            border: 2px solid transparent;
+            border-radius: 6px;
+            padding-left: 12px;
+            text-align: left;
+            font-family: "Segoe UI";
+            font-size: 15px;
+        }}
+
+        QFrame#sidebar > QPushButton:hover {{
+            background-color: #064469;
+        }}
+
+        QFrame#sidebar > QPushButton:pressed {{
+            background-color: #005FA8;
+        }}
+
+        QFrame#sidebar > QPushButton:checked {{
+            background-color: #064469;
+            border-left: 3px solid #00D9EF;
+            color: #FFFFFF;
+            font-weight: bold;
+        }}
+
+        QFrame#sidebar > QPushButton:focus {{
+            border: 2px solid #00D9EF;
+        }}
+
+        QFrame#sidebar > QPushButton#addPaperButton {{
+            background-color: #00D9EF;
+            color: #031D30;
+            padding-left: 0px;
+            text-align: center;
+            font-weight: bold;
+        }}
+
+        QFrame#sidebar > QPushButton#addPaperButton:hover {{
+            background-color: #45E7F7;
+        }}
+
+        QFrame#sidebar > QPushButton#addPaperButton:pressed {{
+            background-color: #00B8CC;
+        }}
+
+        QFrame#sidebar > QPushButton#addPaperButton:focus {{
+            border: 2px solid #FFFFFF;
+        }}
+
+        QFrame#sidebar[compact="true"] > QPushButton {{
+            padding: 0px;
+            text-align: center;
+        }}
+
+        QPushButton#sidebarToggle {{
+            color: #BEC4C9;
+            font-size: 13px;
+        }}
+
+        QMenu {{
+            background-color: {theme["panel"]};
+            color: {theme["text"]};
+            border: 1px solid {theme["control_border"]};
+            padding: 5px;
+        }}
+
+        QMenu::item {{
+            padding: 8px 24px;
+        }}
+
+        QMenu::item:selected {{
+            background-color: {theme["selection"]};
+            color: {theme["selection_text"]};
+        }}
+    """
+
+
+def get_sidebar_wordmark(compact=False):
+    if compact:
+        return (
+            '<span style="font-family: Orbitron; '
+            'font-size: 24px; font-weight: 600; '
+            'color: #00D9EF;">N</span>'
+        )
+
+    return (
+        '<span style="font-family: Orbitron; '
+        'font-size: 22px; font-weight: 600; '
+        'color: #00D9EF;">NOETIC</span> '
+        '<span style="font-family: Source Serif 4; '
+        'font-size: 20px; font-style: italic; '
+        'color: #F2F4F5;">Margins</span>'
+    )
