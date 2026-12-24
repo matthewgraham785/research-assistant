@@ -294,11 +294,11 @@ The desktop preview lets you search and sort your library, read a PDF beside you
 | D. Library navigation | **Complete.** Search, see where matches occur, sort columns, and combine status, tag, and year filters. |
 | E. Dashboard | **Complete.** Resume reading, open papers, and add journal entries from the dashboard. |
 | F. Export and recovery | **Complete.** Export selected papers to Markdown, create and preview backups, and restore the library. |
-| G. Design and testing | **In progress.** G1 themes and G2 sidebar navigation are complete. G3 is next. |
+| G. Design and testing | **In progress.** G1 themes, G2 sidebar navigation, and the G3 dashboard are complete. The G3 library preview is next. |
 
-### Next: G3 adaptive dashboard and library preview
+### Next: G3 My Library preview
 
-G3 will adapt the dashboard to the available space and add an optional paper preview beside My Library so you can browse without opening each paper.
+An optional preview beside My Library will let you browse papers without opening each one in Paper Details.
 
 The [design roadmap](DESIGN.md#milestone-g-roadmap) also covers the full notebook beside the PDF, focus modes, preferences, accessibility, data protection, and release testing. Version 1.8 will include an About page with version and privacy information. Contact and feedback links are planned before public release. Windows packaging remains the Version 2.0 goal.
 
@@ -320,12 +320,16 @@ The theme applies to the dashboard, library, paper forms, research tabs, PDF con
 
 ### Resume work from the dashboard
 
-The desktop app opens on **Research Dashboard**. It shows your library total and counts for **To Read**, **Reading**, and **Completed**. Use the sidebar to switch between **Dashboard** and **My Library** without losing your search, filters, or sort order.
+The desktop app opens on **Research Dashboard**. Select **To Read**, **Reading**, or **Completed** to see papers with that status in My Library. **Total Papers** shows the entire library. These shortcuts clear previous searches and filters so the list matches the count. To keep your current search and filters, switch views using the sidebar instead.
+
+On wide screens, recent papers and research activity appear beside **Continue Reading**. When space is limited, they move below it. Expanding or collapsing the sidebar can also change the layout.
 
 - **Continue Reading** lists papers marked Reading. Each paper shows the latest journal entry's date, progress, and next steps when available. Choose **Add Journal Entry** to record a session and refresh the dashboard.
 - **Recently Added** shows up to five papers with a date added, newest first.
 
 In either section, **Open Paper** opens Paper Details on the tab for that paper's reading status. **Read PDF** takes you directly to the PDF and Notes workspace at your last saved page. The button is disabled if the attachment is missing or the path doesn't end in `.pdf`.
+
+**Recent Research Activity** shows the five newest dated journal entries across all papers, including completed ones. Each preview shows reading progress or, if that's blank, next steps. Choose **View Journal** to open that paper's full Reading Journal. Personal note edits aren't included.
 
 ### Export selected papers for ChatGPT
 

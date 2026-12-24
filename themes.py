@@ -151,26 +151,27 @@ def get_dashboard_stylesheet(theme):
         QLabel {{
             background-color: transparent;
             color: {theme["text"]};
+            font-family: "Segoe UI";
             font-size: 14px;
         }}
 
         QLabel#dashboardHeading {{
-            font-size: 24px;
-            font-weight: bold;
+            font-family: "Orbitron";
+            font-size: 22px;
+            font-weight: 600;
         }}
 
         QLabel#dashboardSection {{
             font-size: 19px;
-            font-weight: bold;
+            font-weight: 600;
+            padding-bottom: 6px;
+            border-bottom: 2px solid {theme["accent"]};
         }}
 
-        QLabel#dashboardStat {{
-            background-color: {theme["panel"]};
-            color: {theme["text"]};
-            border: 1px solid {theme["border"]};
-            border-radius: 6px;
-            font-size: 16px;
-            font-weight: bold;
+        QLabel#dashboardEmpty {{
+            color: {theme["secondary_text"]};
+            font-size: 14px;
+            padding: 12px;
         }}
 
         QLabel#readingDetails {{
@@ -179,8 +180,8 @@ def get_dashboard_stylesheet(theme):
             border: 1px solid {theme["border"]};
             border-left: 4px solid {theme["accent"]};
             border-radius: 6px;
-            padding: 14px;
-            font-size: 14px;
+            padding: 16px;
+            font-size: 15px;
         }}
 
         QLabel#recentPaper {{
@@ -193,6 +194,32 @@ def get_dashboard_stylesheet(theme):
         }}
 
         {get_button_stylesheet(theme)}
+
+        QPushButton#dashboardStat {{
+            background-color: {theme["panel"]};
+            color: {theme["text"]};
+            border: 1px solid {theme["control_border"]};
+            border-radius: 6px;
+            font-family: "Segoe UI";
+            font-size: 16px;
+            font-weight: 600;
+            padding: 8px;
+        }}
+
+        QPushButton#dashboardStat:hover {{
+            background-color: {theme["selection"]};
+            color: {theme["selection_text"]};
+            border: 1px solid {theme["accent"]};
+        }}
+
+        QPushButton#dashboardStat:pressed {{
+            background-color: {theme["primary"]};
+            color: {theme["primary_text"]};
+        }}
+
+        QPushButton#dashboardStat:focus {{
+            border: 2px solid {theme["focus"]};
+        }}
     """
 
 def get_button_stylesheet(theme):

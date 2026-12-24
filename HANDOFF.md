@@ -4,8 +4,8 @@
 edits and commits, and the README attribution and private journal conventions.
 These instructions apply even if your assistant does not load AGENTS.md automatically.
 
-**Baseline:** Version 1.8 desktop preview, G2 complete after `f7f48a0`.
-**Resume at G3: adaptive dashboard and library preview.**
+**Baseline:** Version 1.8 desktop preview, G3 dashboard checkpoint after `022085a`.
+**Resume at G3: optional My Library preview.**
 This is a public snapshot, not a release certification. Check `git status` and
 `git log --oneline -8` for changes since this baseline.
 
@@ -62,8 +62,9 @@ which paths were exercised and which still need testing.
   bookmarks, external viewer, and separate extraction and search in PDF Text.
 - **Library:** live matching across metadata, responses, notes, journal, and
   saved PDF text; match context, counts, combined filters, and sortable columns.
-- **Dashboard:** status counts, reading progress, next steps, recent papers,
-  and direct links to details, the PDF workspace, and new journal entries.
+- **Dashboard:** clickable status counts, reading progress, next steps, recent
+  papers, and the five newest dated journal entries. Open details, read an
+  attached PDF, add an entry, or go directly to a paper's Reading Journal.
 - **Tools:** local Markdown export with selectable papers and Save As; automatic
   and manual library backups, validated preview, and confirmed full replacement.
 
@@ -71,8 +72,9 @@ which paths were exercised and which still need testing.
 
 G1 covers the dashboard, library, forms, research tabs, PDF controls and search,
 export, backups, and message boxes. G2 adds a branded, collapsible sidebar
-with Workspace and Tools sections. G3's adaptive dashboard and optional
-library preview are next. Research navigation and full Settings are not built.
+with Workspace and Tools sections. G3's adaptive dashboard and journal activity
+are implemented. The optional library preview is next. Research navigation
+and full Settings are not built.
 
 ## Known bugs and limitations
 
@@ -94,6 +96,17 @@ library preview are next. Research navigation and full Settings are not built.
   but there is no multi-process locking guarantee.
 
 ## Verified functionality and tests performed
+
+**G3 dashboard checkpoint:** The owner tested and approved the adaptive
+dashboard and activity feed. Offscreen checks with disposable data and
+isolated preferences covered both themes, wide and stacked layouts, sidebar
+reflow, empty states, long titles, count shortcuts with existing filters,
+and PDF button availability. Paper and PDF action routing used mocked targets.
+All five View Journal buttons opened the expected paper and tab after reverse
+sorting, including completed papers. Checks covered newest-first ordering,
+the five-entry limit, missing and invalid timestamps, preview truncation,
+next-step fallback, and refresh after saving a temporary journal entry.
+The library preview has not been implemented or tested.
 
 **G2 checkpoint:** The owner tested and approved the typography, icons, layout,
 and integrated D1 logo. Offscreen checks with disposable records and isolated
@@ -184,7 +197,9 @@ verified features. Use [release checks](DESIGN.md#checks-before-release).
 
 | Commit | Change |
 | --- | --- |
-| G2 checkpoint | Bundled local assets, integrated D1, and added responsive sidebar navigation. |
+| G3 dashboard checkpoint | Adaptive layout, count shortcuts, and Recent Research Activity. |
+| `022085a` | Documented G2 results and G3 plan. |
+| `ddb1e91` | Bundled local assets, integrated D1, and added responsive sidebar navigation. |
 | `f7f48a0` | Documented G1 results and G2 plan. |
 | `a734f39` | Completed G1 shared themes, appearance selector, and year control icons. |
 | `6fb4e4d` | Approved G1-G7 design roadmap; documentation only. |
@@ -195,8 +210,7 @@ verified features. Use [release checks](DESIGN.md#checks-before-release).
 
 ## Planned features
 
-After G2: G3 adaptive dashboard and
-library preview; G4 full notebook beside the PDF and focus modes; G5 settings,
+Remaining: G3 library preview; G4 full notebook beside the PDF and focus modes; G5 settings,
 About, keyboard access, and scaling; G6 data protection and cleanup; G7
 end-to-end release testing. Contact and voluntary feedback links are planned
 before public release. Version 2.0 targets Windows packaging. See DESIGN.md
@@ -204,11 +218,21 @@ for scope and deferrals; not every enhancement is a 1.8 release requirement.
 
 ## Recommended next development task
 
-**G3: adaptive dashboard and library preview.** Start with `refresh_dashboard()`,
-`create_dashboard_actions()`, and `open_dashboard_paper()`. Reuse the current
-actions when arranging Continue Reading and recent papers. Then connect an
-optional preview to My Library using `display_library()`, `search_library()`,
-and `paper_order`. A displayed row is not necessarily the saved paper index.
+**G3: optional My Library preview.** Start with the table setup in
+`MainWindow.__init__`, `display_library()`, `search_library()`, and
+`open_paper_details()`. Map the selected display row through `paper_order`
+before reading the paper. Guard against no selection and hidden rows.
+Keep double-click access to full details.
+
+### Preserve G3 dashboard behavior
+
+- `DashboardScrollArea` changes the existing layout direction at 850 px of
+  viewport width, independently of the sidebar's window-width threshold.
+- `open_dashboard_filter()` clears previous filters so counts match results.
+  Ordinary sidebar navigation preserves the user's search and sort.
+- `get_recent_activity()` uses journal timestamps, not paper dates. Notes lack
+  modification times. `open_journal=True` targets the journal tab, not a
+  specific entry. Keep status-based defaults for ordinary opens.
 
 ### Preserve G2 behavior
 
@@ -229,10 +253,10 @@ the existing resize handler if adding new layout logic.
 
 ## Acceptance criteria for the next task
 
-- On wide dashboards, use roughly 65% for Continue Reading and the remainder
-  for recent activity. Stack on narrow screens. Check empty and long records.
-- Keep dashboard counts and paper, PDF, and journal actions tied to the right
-  records. Verify behavior with missing attachments and no journal entries.
+- Select papers by mouse and keyboard. Test empty libraries, long titles,
+  duplicate titles, and papers without notes or PDF attachments.
+- Resize the workspace and hide the preview without losing the selected paper.
+  Verify dashboard count shortcuts still produce matching library results.
 - Preview the selected paper after sorting and filtering. Clear stale content
   when there is no visible selection. Keep the library usable without preview.
 - Return from Paper Details without losing search, filters, sort, or selection

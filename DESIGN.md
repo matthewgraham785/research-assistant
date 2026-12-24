@@ -41,7 +41,7 @@ the library or a second implementation of matching and validation rules.
 
 ## Milestone G roadmap
 
-**Next: G3.** Keep the current interface usable while changing one area at a time.
+**Next: G3 My Library preview.** Keep the current interface usable while changing one area at a time.
 The 17 decisions below set direction. G7 is the release check, not a reason
 to delay packaging for every optional enhancement.
 
@@ -49,7 +49,7 @@ to delay packaging for every optional enhancement.
 | --- | --- | --- |
 | G1 | **Complete.** Shared themes cover the desktop workflows. The sidebar selector saves the appearance in QSettings for reuse in G5. | Light and dark checked offscreen. Live System Default switching confirmed on Windows. |
 | G2 | **Complete.** Branded sidebar with a full wordmark, compact D1 symbol, Lucide icons, and remembered layout. | Both layouts tested, including the 949/950 px boundary. Owner approved the visual result. |
-| G3 | Refine the dashboard and library preview. | Resize both views and return from a paper without losing context. |
+| G3 | **In progress.** Adaptive dashboard and journal activity complete. Optional My Library preview next. | Resize both views and return from a paper without losing context. |
 | G4 | Add the full notebook beside the PDF and adaptive focus modes. | Change modes without losing a draft, page, or zoom level. |
 | G5 | Build Settings and About, scaling, keyboard access, and accessibility controls. | Check keyboard-only use, high contrast, and saved preferences. |
 | G6 | Address failed-save cleanup, draft recovery, stable paper IDs, and backup retention. | Simulate failures on disposable data and verify recovery before enabling any pruning. |
@@ -80,14 +80,17 @@ to delay packaging for every optional enhancement.
 - **Sidebar:** Expand to icons and labels or collapse to labeled, keyboard-
   accessible icons with tooltips. Show the full wordmark or D1 symbol respectively.
   Keep Add Paper available throughout normal navigation.
-- **Dashboard:** Show status counts, Continue Reading with the latest progress
-  and next steps, and up to five recent additions. Offer direct access to the
-  paper, its PDF when available, and its journal. Explain empty states.
-  On wide screens, give Continue Reading about 65% of the width and use the
-  remainder for recent papers and activity. Stack sections on narrow screens.
-  Link counts to filters and show the last PDF page when available. Use recorded
-  journal and note dates for activity; don't infer edit dates from date added.
-  Let users hide optional sections.
+- **Dashboard (implemented):** At 850 px or more of dashboard viewport width,
+  Continue Reading gets about 65% and the right column holds Recently Added
+  and Recent Research Activity. Below that width the sections stack. Count
+  shortcuts reset the search and filters; sidebar navigation preserves them.
+  Recently Added lists up to five papers by date added. Activity lists up to
+  five journal entries by recorded timestamp, regardless of reading status.
+  View Journal overrides the usual status-based tab. Keep the full history
+  in the journal rather than truncating the stored entry to its preview.
+- **Dashboard (future):** Show the last PDF page when available and let users
+  hide optional sections. Only include note edits if actual edit dates are
+  recorded. Never infer them from the date a paper was added.
 - **Library:** Currently Reading, Reading List, and Completed filter the same
   library by `reading`, `to read`, and `read`. Browse a sortable list beside a
   paper preview. Expand the paper and return without losing selection or filters.

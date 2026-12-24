@@ -183,6 +183,41 @@ class PdfViewer(QPdfView):
         super().resizeEvent(event)
         self.resized.emit()
 
+class DashboardScrollArea(QScrollArea):
+    def __init__(self):
+        super().__init__()
+
+        self.dashboard_columns = None
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.update_dashboard_layout()
+
+    def update_dashboard_layout(self):
+        if self.dashboard_columns is None:
+            return
+
+        available_width = self.viewport().width()
+
+        if available_width < 850:
+            direction = QHBoxLayout.Direction.TopToBottom
+            reading_stretch = 0
+            recent_stretch = 0
+        else:
+            direction = QHBoxLayout.Direction.LeftToRight
+            reading_stretch = 65
+            recent_stretch = 35
+
+        self.dashboard_columns.setDirection(direction)
+
+        self.dashboard_columns.setStretch(
+            0, reading_stretch
+        )
+
+        self.dashboard_columns.setStretch(
+            1, recent_stretch
+        )
+
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -395,7 +430,7 @@ class MainWindow(QMainWindow):
         )
         self.workspace_layout.addWidget(self.library_table)
 
-        self.dashboard_page = QScrollArea()
+        self.dashboard_page = DashboardScrollArea()
         self.dashboard_page.setWidgetResizable(True)
 
 
@@ -1380,7 +1415,12 @@ class MainWindow(QMainWindow):
         self.workspace_stack.setCurrentWidget(self.workspace)
         self.library_button.setChecked(True)
 
-    def open_dashboard_paper(self, paper, open_pdf=False):
+    def open_dashboard_paper(
+        self,
+        paper,
+        open_pdf=False,
+        open_journal=False
+    ):
         paper_index = next(
             index
             for index, item in enumerate(self.papers)
@@ -1392,7 +1432,8 @@ class MainWindow(QMainWindow):
         self.open_paper_details(
             display_row,
             0,
-            open_pdf=open_pdf
+            open_pdf=open_pdf,
+            open_journal=open_journal
         )
 
     def add_dashboard_journal_entry(self, paper):
@@ -1461,17 +1502,18 @@ class MainWindow(QMainWindow):
 
         return actions
 
-    def refresh_dashboard(self):
-        content = QWidget()
-        content.setObjectName("dashboardContent")
-        layout = QVBoxLayout(content)
-        layout.setContentsMargins(24, 24, 24, 24)
-        layout.setSpacing(16)
+    def open_dashboard_filter(self, status):
+        self.clear_library_filters()
 
-        heading = QLabel("Research Dashboard")
-        heading.setObjectName("dashboardHeading")
-        layout.addWidget(heading)
+        if status is not None:
+            index = self.status_filter.findData(status)
 
+            if index >= 0:
+                self.status_filter.setCurrentIndex(index)
+
+        self.show_library()
+
+    def create_dashboard_stats(self):
         stats = get_library_stats([
             {"status": paper.get("status", "")}
             for paper in self.papers
@@ -1480,44 +1522,72 @@ class MainWindow(QMainWindow):
         stats_layout = QHBoxLayout()
         stats_layout.setSpacing(12)
 
-        for label, key in [
-            ("Total Papers", "total"),
-            ("To Read", "to read"),
-            ("Reading", "reading"),
-            ("Completed", "read")
+        for label, key, status in [
+            ("Total Papers", "total", None),
+            ("To Read", "to read", "to read"),
+            ("Reading", "reading", "reading"),
+            ("Completed", "read", "read")
         ]:
-            stat = QLabel(
+            button = QPushButton(
                 f"{label}\n{stats[key]}"
             )
 
-            stat.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            stat.setMinimumHeight(85)
+            button.setObjectName("dashboardStat")
+            button.setMinimumHeight(85)
+            button.setAccessibleName(
+                f"{label}: {stats[key]} papers"
+            )
 
-            stat.setObjectName("dashboardStat")
+            button.setCursor(
+                Qt.CursorShape.PointingHandCursor
+            )
 
-            stats_layout.addWidget(stat, 1)
+            button.clicked.connect(
+                lambda checked=False, value=status:
+                    self.open_dashboard_filter(value)
+            )
 
-        layout.addLayout(stats_layout)
+            stats_layout.addWidget(button, 1)
 
-        reading_heading = QLabel("Continue Reading")
-        reading_heading.setObjectName("dashboardSection")
-        layout.addWidget(reading_heading)
+        return stats_layout
 
-        currently_reading = get_currently_reading(self.papers)
+    def create_reading_section(self):
+        section = QVBoxLayout()
+        section.setSpacing(12)
+
+        heading = QLabel("Continue Reading")
+        heading.setObjectName("dashboardSection")
+        section.addWidget(heading)
+
+        currently_reading = get_currently_reading(
+            self.papers
+        )
 
         if not currently_reading:
-            layout.addWidget(
-                QLabel("No papers currently being read.")
-            )
+            empty = QLabel("No papers currently being read.")
+            empty.setObjectName("dashboardEmpty")
+            empty.setWordWrap(True)
+            section.addWidget(empty)
 
         for paper, entry in currently_reading:
             title = paper.get("title") or "Untitled"
             author = paper.get("author") or "Unknown Author"
 
             if entry:
-                progress = entry.get("reading_progress") or "Not recorded"
-                next_steps = entry.get("next_steps") or "Not recorded"
-                last_session = (entry.get("timestamp") or "Unknown")[:10]
+                progress = (
+                    entry.get("reading_progress")
+                    or "Not recorded"
+                )
+
+                next_steps = (
+                    entry.get("next_steps")
+                    or "Not recorded"
+                )
+
+                last_session = (
+                    entry.get("timestamp")
+                    or "Unknown"
+                )[:10]
             else:
                 progress = "No journal entries yet"
                 next_steps = "Not recorded"
@@ -1531,47 +1601,229 @@ class MainWindow(QMainWindow):
                 f"Next Steps: {next_steps}"
             )
 
-            details.setTextFormat(Qt.TextFormat.PlainText)
+            details.setTextFormat(
+                Qt.TextFormat.PlainText
+            )
+
             details.setWordWrap(True)
             details.setObjectName("readingDetails")
 
-            layout.addWidget(details)
-            layout.addLayout(
+            section.addWidget(details)
+
+            section.addLayout(
                 self.create_dashboard_actions(
                     paper,
                     include_journal=True
                 )
             )
 
-        recent_heading = QLabel("Recently Added")
-        recent_heading.setObjectName("dashboardSection")
-        layout.addWidget(recent_heading)
+            section.addSpacing(8)
+
+        section.addStretch()
+
+        return section
+
+    def get_recent_activity(self, limit=5):
+        activity = []
+
+        for paper in self.papers:
+            journal = paper.get("reading_journal", [])
+
+            for entry in journal:
+                timestamp = entry.get("timestamp")
+
+                if not timestamp:
+                    continue
+
+                try:
+                    activity_date = datetime.fromisoformat(
+                        timestamp
+                    )
+                    sort_time = activity_date.timestamp()
+                except (
+                    ValueError,
+                    TypeError,
+                    OverflowError,
+                    OSError
+                ):
+                    continue
+
+                activity.append({
+                    "paper": paper,
+                    "entry": entry,
+                    "date": activity_date,
+                    "sort_time": sort_time
+                })
+
+        activity.sort(
+            key=lambda item: item["sort_time"],
+            reverse=True
+        )
+
+        return activity[:limit]
+
+    def create_activity_section(self):
+        section = QVBoxLayout()
+        section.setSpacing(12)
+
+        heading = QLabel("Recent Research Activity")
+        heading.setObjectName("dashboardSection")
+        heading.setWordWrap(True)
+
+        section.addWidget(heading)
+
+        activity = self.get_recent_activity()
+
+        if not activity:
+            empty = QLabel("No research activity yet.")
+            empty.setObjectName("dashboardEmpty")
+            empty.setWordWrap(True)
+            section.addWidget(empty)
+
+        for item in activity:
+            paper = item["paper"]
+            entry = item["entry"]
+            activity_date = item["date"]
+
+            title = paper.get("title") or "Untitled"
+
+            date_text = activity_date.strftime(
+                "%b %d, %Y - %I:%M %p"
+            )
+
+            progress = (
+                entry.get("reading_progress")
+                or entry.get("next_steps")
+                or "Journal entry added"
+            )
+
+            preview = " ".join(progress.split())
+
+            if len(preview) > 100:
+                preview = preview[:97] + "..."
+
+            details = QLabel(
+                f"{date_text}\n"
+                f"{title}\n\n"
+                f"Reading Journal\n"
+                f"{preview}"
+            )
+
+            details.setTextFormat(
+                Qt.TextFormat.PlainText
+            )
+
+            details.setWordWrap(True)
+            details.setObjectName("recentPaper")
+
+            section.addWidget(details)
+
+            journal_button = QPushButton("View Journal")
+            journal_button.setMinimumHeight(36)
+
+            journal_button.setAccessibleName(
+                f"View journal for {title}"
+            )
+
+            journal_button.clicked.connect(
+                lambda checked=False, selected=paper:
+                    self.open_dashboard_paper(
+                        selected,
+                        open_journal=True
+                    )
+            )
+
+            section.addWidget(
+                journal_button,
+                0,
+                Qt.AlignmentFlag.AlignLeft
+            )
+
+            section.addSpacing(8)
+
+        return section
+ 
+    def create_recent_section(self):
+        section = QVBoxLayout()
+        section.setSpacing(12)
+
+        heading = QLabel("Recently Added")
+        heading.setObjectName("dashboardSection")
+        section.addWidget(heading)
 
         recent_papers = get_recently_added(self.papers)
 
         if not recent_papers:
-            layout.addWidget(
-                QLabel("No recently added papers.")
-            )
+            empty = QLabel("No recently added papers.")
+            empty.setObjectName("dashboardEmpty")
+            empty.setWordWrap(True)
+            section.addWidget(empty)
 
         for paper in recent_papers:
             title = paper.get("title") or "Untitled"
             date_added = paper.get("date_added") or "Unknown"
 
-            recent = QLabel(f"{title}\nAdded: {date_added}")
-            recent.setTextFormat(Qt.TextFormat.PlainText)
-            recent.setWordWrap(True)
+            recent = QLabel(
+                f"{title}\n"
+                f"Added: {date_added}"
+            )
 
+            recent.setTextFormat(
+                Qt.TextFormat.PlainText
+            )
+
+            recent.setWordWrap(True)
             recent.setObjectName("recentPaper")
 
-            layout.addWidget(recent)
-            layout.addLayout(
+            section.addWidget(recent)
+
+            section.addLayout(
                 self.create_dashboard_actions(paper)
             )
 
-        layout.addStretch()
+            section.addSpacing(8)
 
+        section.addSpacing(8)
+
+        section.addLayout(
+            self.create_activity_section()
+        )
+        section.addStretch()
+
+        return section
+
+    def refresh_dashboard(self):
+        content = QWidget()
+        content.setObjectName("dashboardContent")
+
+        layout = QVBoxLayout(content)
+        layout.setContentsMargins(24, 24, 24, 24)
+        layout.setSpacing(20)
+
+        heading = QLabel("Research Dashboard")
+        heading.setObjectName("dashboardHeading")
+        layout.addWidget(heading)
+
+        layout.addLayout(
+            self.create_dashboard_stats()
+        )
+
+        columns = QHBoxLayout()
+        columns.setSpacing(24)
+
+        columns.addLayout(
+            self.create_reading_section(), 65
+        )
+
+        columns.addLayout(
+            self.create_recent_section(), 35
+        )
+
+        layout.addLayout(columns)
+
+        self.dashboard_page.dashboard_columns = columns
         self.dashboard_page.setWidget(content)
+        self.dashboard_page.update_dashboard_layout()
 
     def refresh_library(self):
         try:
@@ -2951,7 +3203,13 @@ class MainWindow(QMainWindow):
 
         return tab
 
-    def open_paper_details(self, display_row, column, open_pdf=False):
+    def open_paper_details(
+        self,
+        display_row,
+        column,
+        open_pdf=False,
+        open_journal=False
+    ):
         row = self.paper_order[display_row]
         paper = self.papers[row]
 
@@ -3078,6 +3336,8 @@ class MainWindow(QMainWindow):
 
         if open_pdf:
             tabs.setCurrentWidget(reading_splitter)
+        elif open_journal:
+            tabs.setCurrentWidget(journal_tab)
         else:
             tabs.setCurrentWidget(default_tab)
 
