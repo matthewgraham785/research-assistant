@@ -93,7 +93,56 @@ def get_library_stylesheet(theme):
             font-size: 13px;
             font-weight: 500;
         }}
+        QFrame#libraryPreview {{
+            background-color: {theme["panel"]};
+            border: 1px solid {theme["border"]};
+            border-radius: 6px;
+        }}
 
+        QLabel#previewHeading {{
+            background-color: transparent;
+            color: {theme["text"]};
+            font-family: "Segoe UI";
+            font-size: 18px;
+            font-weight: 600;
+            padding-bottom: 8px;
+            border-bottom: 2px solid {theme["accent"]};
+        }}
+
+        QLabel#previewTitle {{
+            background-color: transparent;
+            color: {theme["text"]};
+            font-family: "Segoe UI";
+            font-size: 17px;
+            font-weight: 600;
+        }}
+
+        QLabel#previewMetadata {{
+            background-color: transparent;
+            color: {theme["secondary_text"]};
+            font-size: 13px;
+        }}
+
+        QTextEdit#previewContent {{
+            background-color: {theme["panel"]};
+            color: {theme["text"]};
+            border: none;
+            padding: 2px;
+            font-family: "Segoe UI";
+            font-size: 14px;
+        }}
+
+        QTextEdit#previewContent:focus {{
+            border: 1px solid {theme["focus"]};
+        }}
+
+        QSplitter#librarySplitter::handle {{
+            background-color: {theme["border"]};
+        }}
+
+        QSplitter#librarySplitter::handle:hover {{
+            background-color: {theme["accent"]};
+        }}
         {get_form_controls_stylesheet(theme)}
 
         {get_button_stylesheet(theme)}

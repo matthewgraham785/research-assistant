@@ -3,6 +3,7 @@ import os
 import json
 from datetime import datetime
 from pathlib import Path
+from html import escape
 from PySide6.QtCore import QSize
 from PySide6.QtGui import QFontDatabase, QIcon, QPixmap
 from PySide6.QtWidgets import QMenu
@@ -218,6 +219,26 @@ class DashboardScrollArea(QScrollArea):
             1, recent_stretch
         )
 
+class LibrarySplitter(QSplitter):
+    def __init__(self):
+        super().__init__(Qt.Orientation.Horizontal)
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+
+        if self.width() < 850:
+            direction = Qt.Orientation.Vertical
+        else:
+            direction = Qt.Orientation.Horizontal
+
+        if self.orientation() != direction:
+            self.setOrientation(direction)
+
+            if direction == Qt.Orientation.Horizontal:
+                self.setSizes([650, 350])
+            else:
+                self.setSizes([400, 300])
+
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -304,7 +325,17 @@ class MainWindow(QMainWindow):
         self.library_heading = QLabel("My Library")
         self.library_heading.setObjectName("libraryHeading")
 
-        self.workspace_layout.addWidget(self.library_heading)
+        library_header = QHBoxLayout()
+
+        library_header.addWidget(self.library_heading)
+        library_header.addStretch()
+
+        self.preview_toggle = QPushButton("Hide Preview")
+        self.preview_toggle.setMinimumHeight(36)
+
+        library_header.addWidget(self.preview_toggle)
+
+        self.workspace_layout.addLayout(library_header)
 
         self.library_search = QLineEdit()
         self.library_search.setPlaceholderText(
@@ -428,7 +459,10 @@ class MainWindow(QMainWindow):
         self.library_table.cellDoubleClicked.connect(
             self.open_paper_details
         )
-        self.workspace_layout.addWidget(self.library_table)
+        self.papers = []
+        self.paper_order = []
+
+        self.setup_library_preview()
 
         self.dashboard_page = DashboardScrollArea()
         self.dashboard_page.setWidgetResizable(True)
@@ -439,9 +473,6 @@ class MainWindow(QMainWindow):
         self.workspace_stack.addWidget(self.workspace)
 
         self.main_layout.addWidget(self.workspace_stack, 1)
-
-        self.papers = []
-        self.paper_order = []
 
         self.setup_theme_selector()
         self.refresh_library()
@@ -1103,6 +1134,7 @@ class MainWindow(QMainWindow):
                 )
                 return
 
+            self.library_table.selectionModel().clear()
             self.papers = backup_papers
             self.display_library()
             self.refresh_dashboard()
@@ -1835,11 +1867,17 @@ class MainWindow(QMainWindow):
                 f"The library could not be loaded.\n\n{error}"
             )
             return
+
+        self.library_table.selectionModel().clear()
         self.papers = papers
         self.display_library()
         self.refresh_dashboard()
 
     def display_library(self):
+        selected_paper = self.get_selected_library_paper()
+
+        self.library_table.clearSelection()
+
         self.paper_order = list(range(len(self.papers)))
 
         if self.sort_column is not None:
@@ -1872,6 +1910,265 @@ class MainWindow(QMainWindow):
 
         self.update_filter_options()
         self.search_library()
+
+        if selected_paper is not None:
+            for row, paper_index in enumerate(self.paper_order):
+                if self.papers[paper_index] is selected_paper:
+                    if not self.library_table.isRowHidden(row):
+                        self.library_table.selectRow(row)
+                    break
+
+    def setup_library_preview(self):
+        self.preview_panel = QFrame()
+        self.preview_panel.setObjectName("libraryPreview")
+
+        preview_layout = QVBoxLayout(self.preview_panel)
+        preview_layout.setContentsMargins(16, 16, 16, 16)
+        preview_layout.setSpacing(12)
+
+        heading = QLabel("Paper Preview")
+        heading.setObjectName("previewHeading")
+        preview_layout.addWidget(heading)
+
+        self.preview_title = QLabel()
+        self.preview_title.setObjectName("previewTitle")
+        self.preview_title.setWordWrap(True)
+        self.preview_title.setTextFormat(
+            Qt.TextFormat.PlainText
+        )
+
+        preview_layout.addWidget(self.preview_title)
+
+        self.preview_metadata = QLabel()
+        self.preview_metadata.setObjectName("previewMetadata")
+        self.preview_metadata.setWordWrap(True)
+        self.preview_metadata.setTextFormat(
+            Qt.TextFormat.PlainText
+        )
+
+        preview_layout.addWidget(self.preview_metadata)
+
+        self.preview_content = QTextEdit()
+        self.preview_content.setObjectName("previewContent")
+        self.preview_content.setReadOnly(True)
+        self.preview_content.setTabChangesFocus(True)
+        self.preview_content.setAccessibleName(
+            "Selected paper information"
+        )
+
+        preview_layout.addWidget(self.preview_content, 1)
+
+        actions = QHBoxLayout()
+        actions.setSpacing(8)
+
+        self.preview_open_button = QPushButton("Open Paper")
+        self.preview_pdf_button = QPushButton("Read PDF")
+
+        self.preview_open_button.setMinimumHeight(36)
+        self.preview_pdf_button.setMinimumHeight(36)
+
+        self.preview_open_button.clicked.connect(
+            lambda: self.open_preview_paper()
+        )
+
+        self.preview_pdf_button.clicked.connect(
+            lambda: self.open_preview_paper(open_pdf=True)
+        )
+
+        actions.addWidget(self.preview_open_button)
+        actions.addWidget(self.preview_pdf_button)
+
+        preview_layout.addLayout(actions)
+
+        self.library_splitter = LibrarySplitter()
+        self.library_splitter.setObjectName("librarySplitter")
+        self.library_splitter.setChildrenCollapsible(False)
+        self.library_splitter.setHandleWidth(6)
+
+        self.library_splitter.addWidget(self.library_table)
+        self.library_splitter.addWidget(self.preview_panel)
+
+        self.library_splitter.setStretchFactor(0, 65)
+        self.library_splitter.setStretchFactor(1, 35)
+        self.library_splitter.setSizes([650, 350])
+
+        self.workspace_layout.addWidget(
+            self.library_splitter, 1
+        )
+
+        self.library_table.setSelectionMode(
+            QAbstractItemView.SelectionMode.SingleSelection
+        )
+
+        self.library_table.itemSelectionChanged.connect(
+            self.update_library_preview
+        )
+
+        self.preview_toggle.clicked.connect(
+            self.toggle_library_preview
+        )
+
+        settings = QSettings("MG Design", "Noetic Margins")
+
+        self.preview_visible = settings.value(
+            "library/preview_visible",
+            True,
+            type=bool
+        )
+
+        self.apply_preview_visibility()
+
+    def apply_preview_visibility(self):
+        self.preview_panel.setVisible(self.preview_visible)
+
+        if self.preview_visible:
+            self.preview_toggle.setText("Hide Preview")
+        else:
+            self.preview_toggle.setText("Show Preview")
+
+        self.update_library_preview()
+
+    def toggle_library_preview(self):
+        self.preview_visible = not self.preview_visible
+
+        self.settings.setValue(
+            "library/preview_visible",
+            self.preview_visible
+        )
+
+        self.apply_preview_visibility()
+
+    def get_selected_library_paper(self):
+        selected_rows = (
+            self.library_table.selectionModel().selectedRows()
+        )
+
+        if not selected_rows:
+            return None
+
+        row = selected_rows[0].row()
+
+        if row < 0 or row >= len(self.paper_order):
+            return None
+
+        if self.library_table.isRowHidden(row):
+            return None
+
+        paper_index = self.paper_order[row]
+
+        if paper_index >= len(self.papers):
+            return None
+
+        return self.papers[paper_index]
+
+    def clear_library_preview(self):
+        self.preview_title.setText("No paper selected")
+        self.preview_metadata.clear()
+
+        self.preview_content.setPlainText(
+            "Select a paper to preview its information."
+        )
+
+        self.preview_open_button.setEnabled(False)
+        self.preview_pdf_button.setEnabled(False)
+        self.preview_pdf_button.setToolTip("")
+
+    def update_library_preview(self):
+        paper = self.get_selected_library_paper()
+
+        if paper is None:
+            self.clear_library_preview()
+            return
+
+        title = paper.get("title") or "Untitled"
+        author = paper.get("author") or "Unknown Author"
+        year = paper.get("publication_year") or "Unknown"
+        status = format_reading_status(paper) or "Unknown"
+
+        self.preview_title.setText(title)
+
+        self.preview_metadata.setText(
+            f"{author} ({year})\n{status}"
+        )
+
+        tags = ", ".join(get_paper_tags(paper))
+
+        sections = [
+            ("Tags", tags),
+            ("Date Added", paper.get("date_added")),
+            ("DOI", paper.get("doi")),
+            ("Source URL", paper.get("source_url")),
+            (
+                "One-Sentence Takeaway",
+                paper.get("one_sentence_takeaway")
+            ),
+            ("Personal Notes", paper.get("notes"))
+        ]
+
+        journal = paper.get("reading_journal", [])
+
+        if journal:
+            latest_entry = journal[-1]
+
+            sections.extend([
+                (
+                    "Latest Reading Progress",
+                    latest_entry.get("reading_progress")
+                ),
+                (
+                    "Next Steps",
+                    latest_entry.get("next_steps")
+                )
+            ])
+
+        content = []
+
+        for label, value in sections:
+            if value and str(value).strip():
+                content.append(
+                    f"<p><b>{escape(label)}</b><br>"
+                    f"{escape(str(value)).replace(chr(10), '<br>')}</p>"
+                )
+
+        if content:
+            self.preview_content.setHtml(
+                "".join(content)
+            )
+        else:
+            self.preview_content.setPlainText(
+                "No additional research information yet."
+            )
+
+        self.preview_open_button.setEnabled(True)
+
+        pdf_path = paper.get("pdf_path") or ""
+
+        pdf_available = (
+            pdf_path.lower().endswith(".pdf")
+            and pdf_file_exists(pdf_path)
+        )
+
+        self.preview_pdf_button.setEnabled(pdf_available)
+
+        if pdf_available:
+            self.preview_pdf_button.setToolTip(
+                "Open PDF Reader"
+            )
+        else:
+            self.preview_pdf_button.setToolTip(
+                "No PDF file available"
+            )
+
+    def open_preview_paper(self, open_pdf=False):
+        paper = self.get_selected_library_paper()
+
+        if paper is None:
+            return
+
+        self.open_dashboard_paper(
+            paper,
+            open_pdf=open_pdf
+        )
 
     def get_sort_value(self, paper_index):
         paper = self.papers[paper_index]
@@ -2040,6 +2337,8 @@ class MainWindow(QMainWindow):
             )
 
         self.clear_filters_button.setEnabled(filters_active)
+
+        self.update_library_preview()
 
     def create_overview_tab(self, paper):
         scroll_area = QScrollArea()

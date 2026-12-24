@@ -16,7 +16,7 @@ to review and share manually. Nothing is uploaded automatically.
 
 ## Version 1.8 delivery order
 
-The core workflows for A through F are working. G is underway, with G1 and G2 complete.
+The core workflows for A through F are working. G is underway, with G1 through G3 complete.
 
 - **A. Paper management:** Share the Add/Edit form, check duplicates, support
   status and attachment changes, protect drafts, and confirm deletion.
@@ -41,7 +41,7 @@ the library or a second implementation of matching and validation rules.
 
 ## Milestone G roadmap
 
-**Next: G3 My Library preview.** Keep the current interface usable while changing one area at a time.
+**Next: G4 notebook and adaptive focus modes.** Keep the current interface usable while changing one area at a time.
 The 17 decisions below set direction. G7 is the release check, not a reason
 to delay packaging for every optional enhancement.
 
@@ -49,7 +49,7 @@ to delay packaging for every optional enhancement.
 | --- | --- | --- |
 | G1 | **Complete.** Shared themes cover the desktop workflows. The sidebar selector saves the appearance in QSettings for reuse in G5. | Light and dark checked offscreen. Live System Default switching confirmed on Windows. |
 | G2 | **Complete.** Branded sidebar with a full wordmark, compact D1 symbol, Lucide icons, and remembered layout. | Both layouts tested, including the 949/950 px boundary. Owner approved the visual result. |
-| G3 | **In progress.** Adaptive dashboard and journal activity complete. Optional My Library preview next. | Resize both views and return from a paper without losing context. |
+| G3 | **Complete.** Adaptive dashboard, journal activity, and optional read-only My Library preview. | Checked resizing, selection after sorting and editing, and clearing after deletion or restore. |
 | G4 | Add the full notebook beside the PDF and adaptive focus modes. | Change modes without losing a draft, page, or zoom level. |
 | G5 | Build Settings and About, scaling, keyboard access, and accessibility controls. | Check keyboard-only use, high contrast, and saved preferences. |
 | G6 | Address failed-save cleanup, draft recovery, stable paper IDs, and backup retention. | Simulate failures on disposable data and verify recovery before enabling any pruning. |
@@ -91,9 +91,13 @@ to delay packaging for every optional enhancement.
 - **Dashboard (future):** Show the last PDF page when available and let users
   hide optional sections. Only include note edits if actual edit dates are
   recorded. Never infer them from the date a paper was added.
-- **Library:** Currently Reading, Reading List, and Completed filter the same
-  library by `reading`, `to read`, and `read`. Browse a sortable list beside a
-  paper preview. Expand the paper and return without losing selection or filters.
+- **Library:** The optional read-only preview follows single-row selection.
+  The resizable splitter places it beside the table at 850 px or wider and
+  below the table otherwise. Remember visibility separately from orientation.
+  Preserve the selected paper when sorting or editing. Clear the preview if
+  filtering hides it. Clear selection and the current row before replacing
+  the library so the next record cannot silently take the old one's place.
+  Future status shortcuts should filter this same library, not duplicate it.
 - **Research:** Provide Search, Research Journal, and Tags. Global search
   (`Ctrl+K`) and advanced search share the same matching logic. Show matched
   fields and journal entries. Plan excerpts and combined filters for status,
@@ -107,7 +111,7 @@ remain planned. The compact palette menu uses the same Appearance selector.
 
 The sidebar is 250 px expanded or 64 px compact. Below 950 px window width,
 force compact mode without changing the saved preference. At 950 px and above,
-restore that preference and allow the toggle button or Ctrl+B. G3 should size
+restore that preference and allow the toggle button or Ctrl+B. G3 sizes
 content using the remaining workspace width. Hiding navigation in focus mode
 is planned for G4.
 

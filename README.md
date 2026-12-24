@@ -294,11 +294,11 @@ The desktop preview lets you search and sort your library, read a PDF beside you
 | D. Library navigation | **Complete.** Search, see where matches occur, sort columns, and combine status, tag, and year filters. |
 | E. Dashboard | **Complete.** Resume reading, open papers, and add journal entries from the dashboard. |
 | F. Export and recovery | **Complete.** Export selected papers to Markdown, create and preview backups, and restore the library. |
-| G. Design and testing | **In progress.** G1 themes, G2 sidebar navigation, and the G3 dashboard are complete. The G3 library preview is next. |
+| G. Design and testing | **In progress.** G1 themes, G2 sidebar navigation, and G3's adaptive dashboard and library preview are complete. |
 
-### Next: G3 My Library preview
+### Next: G4 notebook and focus modes
 
-An optional preview beside My Library will let you browse papers without opening each one in Paper Details.
+Today you can write personal notes beside a PDF. G4 will bring the rest of the notebook into that workspace and add reading, writing, and research focus modes.
 
 The [design roadmap](DESIGN.md#milestone-g-roadmap) also covers the full notebook beside the PDF, focus modes, preferences, accessibility, data protection, and release testing. Version 1.8 will include an About page with version and privacy information. Contact and feedback links are planned before public release. Windows packaging remains the Version 2.0 goal.
 
@@ -364,6 +364,14 @@ Type a word or phrase in the search box. Results update as you type and ignore c
 - Click **Title**, **Author**, **Year**, or **Status** to sort. Click the same heading again to reverse the order. Status starts with **To Read**, then **Reading**, then **Completed**.
 
 Choose **Clear All** to remove the search term and all filters without changing your sort order. Sorting changes only the display, not the order in `papers.json`.
+
+### Preview a paper in My Library
+
+Click a row or use the up and down arrow keys in the table. **Paper Preview** shows the citation, reading status, and available details such as tags, DOI, source URL, takeaway, personal notes, and the latest journal progress and next steps. You can copy text from the preview. Open the paper to edit it.
+
+- Choose **Open Paper** for full details or **Read PDF** for the PDF workspace. The PDF button is disabled when the attachment is missing or the path doesn't end in `.pdf`.
+- Drag the divider to resize the preview. It moves below the table when space is limited. **Hide Preview** gives the table the full workspace. Choose **Show Preview** to bring it back. The app remembers this choice.
+- Sorting keeps the same paper selected. If a filter hides that paper, the preview clears. Deleting the paper or restoring a backup also clears the selection.
 
 ### View paper details
 

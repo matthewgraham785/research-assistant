@@ -4,8 +4,8 @@
 edits and commits, and the README attribution and private journal conventions.
 These instructions apply even if your assistant does not load AGENTS.md automatically.
 
-**Baseline:** Version 1.8 desktop preview, G3 dashboard checkpoint after `022085a`.
-**Resume at G3: optional My Library preview.**
+**Baseline:** Version 1.8 desktop preview, G3 complete after `f304ae6`.
+**Resume at G4: full notebook beside the PDF, then adaptive focus modes.**
 This is a public snapshot, not a release certification. Check `git status` and
 `git log --oneline -8` for changes since this baseline.
 
@@ -72,9 +72,9 @@ which paths were exercised and which still need testing.
 
 G1 covers the dashboard, library, forms, research tabs, PDF controls and search,
 export, backups, and message boxes. G2 adds a branded, collapsible sidebar
-with Workspace and Tools sections. G3's adaptive dashboard and journal activity
-are implemented. The optional library preview is next. Research navigation
-and full Settings are not built.
+with Workspace and Tools sections. G3 includes the adaptive dashboard, journal
+activity, and a resizable, read-only My Library preview. The PDF Reader currently
+shares the Notes editor, not the full notebook. G4 extends that workspace.
 
 ## Known bugs and limitations
 
@@ -106,7 +106,15 @@ All five View Journal buttons opened the expected paper and tab after reverse
 sorting, including completed papers. Checks covered newest-first ordering,
 the five-entry limit, missing and invalid timestamps, preview truncation,
 next-step fallback, and refresh after saving a temporary journal entry.
-The library preview has not been implemented or tested.
+
+**G3 library checkpoint:** The owner tested and approved the preview. Offscreen
+checks with disposable data and isolated preferences covered empty records,
+duplicate titles, mouse and keyboard selection, sorting, filtering, long notes
+with literal HTML characters, missing attachments, resizing, divider movement,
+and visibility after reopening. Open Paper, double-click, and Read PDF reached
+the expected paper and tab in Light and Dark. Editing retained the selected
+paper. After the final fix, deletion and equal-size and smaller backup restores
+left no current row or selection and disabled both preview actions.
 
 **G2 checkpoint:** The owner tested and approved the typography, icons, layout,
 and integrated D1 logo. Offscreen checks with disposable records and isolated
@@ -197,7 +205,8 @@ verified features. Use [release checks](DESIGN.md#checks-before-release).
 
 | Commit | Change |
 | --- | --- |
-| G3 dashboard checkpoint | Adaptive layout, count shortcuts, and Recent Research Activity. |
+| G3 library checkpoint | Interactive library preview and selection protection on reload and restore. |
+| `f304ae6` | Adaptive layout, count shortcuts, and Recent Research Activity. |
 | `022085a` | Documented G2 results and G3 plan. |
 | `ddb1e91` | Bundled local assets, integrated D1, and added responsive sidebar navigation. |
 | `f7f48a0` | Documented G1 results and G2 plan. |
@@ -210,7 +219,7 @@ verified features. Use [release checks](DESIGN.md#checks-before-release).
 
 ## Planned features
 
-Remaining: G3 library preview; G4 full notebook beside the PDF and focus modes; G5 settings,
+Remaining: G4 full notebook beside the PDF and focus modes; G5 settings,
 About, keyboard access, and scaling; G6 data protection and cleanup; G7
 end-to-end release testing. Contact and voluntary feedback links are planned
 before public release. Version 2.0 targets Windows packaging. See DESIGN.md
@@ -218,11 +227,22 @@ for scope and deferrals; not every enhancement is a 1.8 release requirement.
 
 ## Recommended next development task
 
-**G3: optional My Library preview.** Start with the table setup in
-`MainWindow.__init__`, `display_library()`, `search_library()`, and
-`open_paper_details()`. Map the selected display row through `paper_order`
-before reading the paper. Guard against no selection and hidden rows.
-Keep double-click access to full details.
+**G4: full notebook beside the PDF.** First inspect `open_paper_details()`,
+`reading_splitter`, its nested `update_notes_location()`, and `create_notes_tab()`.
+Keep one PDF viewer and one set of notebook editors. Make the six notebook
+tabs available beside the PDF before adding the focus controls described in
+[DESIGN.md](DESIGN.md#adaptive-focus-modes). Do not duplicate draft state.
+
+### Preserve G3 library behavior
+
+- `LibrarySplitter` switches orientation at 850 px of splitter width.
+  `library/preview_visible` stores visibility, not the divider position.
+- `get_selected_library_paper()` rejects hidden or missing selections and maps
+  through `paper_order`. Sorting preserves the same object, not a title or row.
+- Keep `selectionModel().clear()` before replacing `self.papers` during reload
+  and restore. `clearSelection()` alone left Qt's current row pointing at a
+  different paper after deletion or a smaller restore. It remains appropriate
+  inside `display_library()` when rebuilding the view of the same objects.
 
 ### Preserve G3 dashboard behavior
 
@@ -253,18 +273,18 @@ the existing resize handler if adding new layout logic.
 
 ## Acceptance criteria for the next task
 
-- Select papers by mouse and keyboard. Test empty libraries, long titles,
-  duplicate titles, and papers without notes or PDF attachments.
-- Resize the workspace and hide the preview without losing the selected paper.
-  Verify dashboard count shortcuts still produce matching library results.
-- Preview the selected paper after sorting and filtering. Clear stale content
-  when there is no visible selection. Keep the library usable without preview.
-- Return from Paper Details without losing search, filters, sort, or selection
-  when the paper is still visible. Check both sidebar widths and both themes.
+- Keep the PDF visible while switching among Overview, Discovery, Notes,
+  Reading Journal, Final Review, and PDF Text. Preserve page, zoom, and divider.
+- Preserve drafts, Notes autosave, manual saves, and unsaved-change warnings.
+  Test switching tabs with unsaved edits and with a simulated save failure.
+- Keep the notebook usable without a readable attachment. Check normal opens,
+  Read PDF, and View Journal from the dashboard and applicable library actions.
+- Recheck both themes, resizing, and return to the selected library paper.
+  Full focus-mode controls and shortcuts are a later part of G4.
 
 ## Components to leave alone unless required
 
-G3 should not require edits to `paper_library.py`, data migrations, validation,
+G4 should not require edits to `paper_library.py`, data migrations, validation,
 backup or export formats, PDF paths, bookmark keys, or sort/index mapping.
 Do not replace the user's environment settings or edit private records.
 Keep changes focused; check before introducing dependencies or broad refactors.
