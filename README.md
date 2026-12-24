@@ -284,7 +284,7 @@ Quick Add saves only the basic fields through `pdf_path`. This example also incl
 
 ### Version 1.8 milestones
 
-The desktop preview lets you search and sort your library, read a PDF beside your notes, and return to the page where you stopped.
+The desktop preview lets you search and sort your library, read a PDF beside your full research notebook, and return to the page where you stopped.
 
 | Milestone | Progress and plans |
 | --- | --- |
@@ -294,13 +294,13 @@ The desktop preview lets you search and sort your library, read a PDF beside you
 | D. Library navigation | **Complete.** Search, see where matches occur, sort columns, and combine status, tag, and year filters. |
 | E. Dashboard | **Complete.** Resume reading, open papers, and add journal entries from the dashboard. |
 | F. Export and recovery | **Complete.** Export selected papers to Markdown, create and preview backups, and restore the library. |
-| G. Design and testing | **In progress.** G1 themes, G2 sidebar navigation, and G3's adaptive dashboard and library preview are complete. |
+| G. Design and testing | **In progress.** G1 through G3 are complete. G4 now puts the full notebook beside the PDF. Focus modes are next. |
 
-### Next: G4 notebook and focus modes
+### Next: G4 focus modes
 
-Today you can write personal notes beside a PDF. G4 will bring the rest of the notebook into that workspace and add reading, writing, and research focus modes.
+The planned focus modes will let you concentrate on the PDF, the notebook, or both together and then return to your previous layout.
 
-The [design roadmap](DESIGN.md#milestone-g-roadmap) also covers the full notebook beside the PDF, focus modes, preferences, accessibility, data protection, and release testing. Version 1.8 will include an About page with version and privacy information. Contact and feedback links are planned before public release. Windows packaging remains the Version 2.0 goal.
+The [design roadmap](DESIGN.md#milestone-g-roadmap) also covers preferences, accessibility, data protection, and release testing. Version 1.8 will include an About page with version and privacy information. Contact and feedback links are planned before public release. Windows packaging remains the Version 2.0 goal.
 
 ## Noetic Margins GUI Preview
 
@@ -327,7 +327,7 @@ On wide screens, recent papers and research activity appear beside **Continue Re
 - **Continue Reading** lists papers marked Reading. Each paper shows the latest journal entry's date, progress, and next steps when available. Choose **Add Journal Entry** to record a session and refresh the dashboard.
 - **Recently Added** shows up to five papers with a date added, newest first.
 
-In either section, **Open Paper** opens Paper Details on the tab for that paper's reading status. **Read PDF** takes you directly to the PDF and Notes workspace at your last saved page. The button is disabled if the attachment is missing or the path doesn't end in `.pdf`.
+In either section, **Open Paper** opens Paper Details on the tab for that paper's reading status. **Read PDF** opens the PDF at your last saved page with **Notes** selected in the notebook. The button is disabled if the attachment is missing or the path doesn't end in `.pdf`.
 
 **Recent Research Activity** shows the five newest dated journal entries across all papers, including completed ones. Each preview shows reading progress or, if that's blank, next steps. Choose **View Journal** to open that paper's full Reading Journal. Personal note edits aren't included.
 
@@ -411,21 +411,22 @@ In **Paper Details**, choose **Delete Paper**. Save or discard unfinished Discov
 
 Deletion removes the library record, including notes, research responses, journal entries, and extracted text. **The original PDF stays on disk.** If the app detects an external library change or cannot create the backup, it stops without deleting the record. After a successful deletion, Paper Details closes and the library refreshes. To recover a record, see [Manage and restore backups](#manage-and-restore-backups). Restoration replaces the whole library, not just one paper.
 
-### Read and take notes side by side
+### Read beside the full notebook
 
-Open **Paper Details > PDF Reader** to see the attached PDF with its original layout, figures, and tables. You don't need to extract the text first.
+In **Paper Details**, choose **Show PDF** to see the original pages, figures, and tables beside the current notebook tab. You don't need to extract text first. You can also choose **Read PDF** from the dashboard or library preview to start with the PDF visible and **Notes** selected.
 
-- Write beside the PDF or switch to **Notes** for more room. Both views use the same editor, so your draft and autosave follow you.
+- Switch among **Overview**, **Discovery**, **Notes**, **Reading Journal**, **Final Review**, and **PDF Text** without closing the PDF or losing your place. For example, compare a figure with your review answers, then record your next steps in the journal.
+- Choose **Hide PDF** for a full-width notebook. **Show PDF** brings the document back. Notes continue to autosave when you switch tabs.
 - Drag the divider to give either side more space. The app remembers the layout across papers and restarts.
 - Scroll or use **Previous Page** and **Next Page**. The counter shows the current page and total pages.
 - Use **+** and **-** to zoom manually from 25% to 400%.
 - Choose **Fit Width** to fill the reader horizontally or **Fit Page** to see a whole page. In either mode, the zoom percentage updates as you resize the window.
 
-When you reopen **PDF Reader**, the app returns to the last page you viewed, not the exact spot on that page. Bookmarks use the PDF's file path. Two papers linked to the same file share a bookmark. Moving or renaming the file gives it a new path, so reading starts on page one.
+When you reopen the PDF, the app returns to the last page you viewed, not the exact spot on that page. Bookmarks use the PDF's file path. Two papers linked to the same file share a bookmark. Moving or renaming the file gives it a new path, so reading starts on page one.
 
 The app stores bookmarks and the divider position in local settings, separate from `papers.json` and library backups.
 
-If the file is missing or unreadable, use **Edit Paper** to select a working PDF. Saving a changed PDF path refreshes the reader without closing Paper Details.
+If the button says **PDF Unavailable**, you can still use the notebook. Choose **Edit Paper** to attach a readable PDF. Saving a changed PDF path refreshes the reader without closing Paper Details.
 
 ### Read and search PDF text
 

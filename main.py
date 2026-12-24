@@ -3570,50 +3570,116 @@ class MainWindow(QMainWindow):
         pdf_text_tab = self.create_pdf_text_tab(paper, row)
         pdf_reader_tab = self.create_pdf_reader_tab(paper)
 
-        notes_container = QWidget()
-        notes_layout = QVBoxLayout(notes_container)
-        notes_layout.setContentsMargins(0, 0, 0, 0)
-        notes_layout.addWidget(notes_tab)
+        tabs.setUsesScrollButtons(True)
+        tabs.setMovable(False)
 
-        reading_splitter = QSplitter(Qt.Orientation.Horizontal)
+        tabs.addTab(overview_tab, "Overview")
+        tabs.addTab(discovery_tab, "Discovery")
+        tabs.addTab(notes_tab, "Notes")
+        tabs.addTab(journal_tab, "Reading Journal")
+        tabs.addTab(review_tab, "Final Review")
+        tabs.addTab(pdf_text_tab, "PDF Text")
+
+        reading_splitter = QSplitter(
+            Qt.Orientation.Horizontal
+        )
+
+        reading_splitter.setObjectName("readingSplitter")
         reading_splitter.setChildrenCollapsible(False)
         reading_splitter.setHandleWidth(6)
+
         reading_splitter.addWidget(pdf_reader_tab)
+        reading_splitter.addWidget(tabs)
+
+        reading_splitter.setStretchFactor(0, 55)
+        reading_splitter.setStretchFactor(1, 45)
+
         settings = QSettings("MG Design", "Noetic Margins")
 
+        pdf_toggle_button = QPushButton("Show PDF")
+        pdf_toggle_button.setMinimumHeight(34)
+        pdf_toggle_button.setAutoDefault(False)
+        pdf_toggle_button.setAccessibleName("Show PDF")
+
+        header_layout.insertWidget(
+            2,
+            pdf_toggle_button
+        )
+
         def save_splitter_position():
-            settings.setValue(
-                "reading/splitter",
-                reading_splitter.saveState()
+            if not pdf_reader_tab.isHidden():
+                settings.setValue(
+                    "reading/splitter",
+                    reading_splitter.saveState()
+                )
+
+        def restore_splitter_position():
+            saved_state = settings.value(
+                "reading/splitter"
             )
+
+            if saved_state is not None:
+                restored = reading_splitter.restoreState(
+                    saved_state
+                )
+
+                if restored:
+                    return
+
+            reading_splitter.setSizes([660, 540])
+
+        def update_pdf_visibility(show_pdf):
+            viewer = pdf_reader_tab.findChild(PdfViewer)
+            pdf_available = viewer is not None
+
+            pdf_toggle_button.setEnabled(pdf_available)
+
+            if not pdf_available:
+                pdf_reader_tab.hide()
+
+                pdf_toggle_button.setText("PDF Unavailable")
+
+                pdf_toggle_button.setAccessibleName(
+                    "PDF Unavailable"
+                )
+
+                pdf_toggle_button.setToolTip(
+                    "No readable PDF is attached to this paper."
+                )
+
+                return
+
+            pdf_toggle_button.setToolTip("")
+
+            if show_pdf:
+                pdf_reader_tab.show()
+
+                pdf_toggle_button.setText("Hide PDF")
+
+                pdf_toggle_button.setAccessibleName(
+                    "Hide PDF"
+                )
+
+                restore_splitter_position()
+
+            else:
+                pdf_reader_tab.hide()
+
+                pdf_toggle_button.setText("Show PDF")
+
+                pdf_toggle_button.setAccessibleName(
+                    "Show PDF"
+                )
+
+        def toggle_pdf():
+            show_pdf = pdf_reader_tab.isHidden()
+            update_pdf_visibility(show_pdf)
+
+        pdf_toggle_button.clicked.connect(toggle_pdf)
 
         reading_splitter.splitterMoved.connect(
             save_splitter_position
         )
-
-        tabs.addTab(overview_tab, "Overview")
-        tabs.addTab(discovery_tab, "Discovery")
-        tabs.addTab(notes_container, "Notes")
-        tabs.addTab(journal_tab, "Reading Journal")
-        tabs.addTab(review_tab, "Final Review")
-        tabs.addTab(pdf_text_tab, "PDF Text")
-        tabs.addTab(reading_splitter, "PDF Reader")
-
-        def update_notes_location():
-            if tabs.currentWidget() == reading_splitter:
-                reading_splitter.addWidget(notes_tab)
-                saved_state = settings.value("reading/splitter")
-
-                if saved_state is None or not reading_splitter.restoreState(
-                    saved_state
-                ):
-                    reading_splitter.setSizes([700, 400])
-            else:
-                notes_layout.addWidget(notes_tab)
-
-            notes_tab.show()
-
-        tabs.currentChanged.connect(update_notes_location)
 
         def has_unsaved_changes():
             return (
@@ -3634,11 +3700,13 @@ class MainWindow(QMainWindow):
         default_tab = default_tabs.get(status, overview_tab)
 
         if open_pdf:
-            tabs.setCurrentWidget(reading_splitter)
+            tabs.setCurrentWidget(notes_tab)
         elif open_journal:
             tabs.setCurrentWidget(journal_tab)
         else:
             tabs.setCurrentWidget(default_tab)
+
+        update_pdf_visibility(open_pdf)
 
         def edit_paper():
             nonlocal pdf_text_tab, pdf_reader_tab
@@ -3714,7 +3782,7 @@ class MainWindow(QMainWindow):
                     "PDF Text"
                 )
 
-                old_pdf_tab.deleteLater()
+                was_visible = not pdf_reader_tab.isHidden()
 
                 old_reader_tab = pdf_reader_tab
 
@@ -3726,12 +3794,14 @@ class MainWindow(QMainWindow):
 
                 old_reader_tab.deleteLater()
 
+                update_pdf_visibility(was_visible)
+
             tabs.setCurrentIndex(selected_tab)
 
         edit_paper_button.clicked.connect(edit_paper)
 
-        layout.addWidget(tabs) 
-
+        layout.addWidget(reading_splitter, 1)
+        
         def delete_paper():
             if has_unsaved_changes():
                 QMessageBox.warning(

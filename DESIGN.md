@@ -41,7 +41,7 @@ the library or a second implementation of matching and validation rules.
 
 ## Milestone G roadmap
 
-**Next: G4 notebook and adaptive focus modes.** Keep the current interface usable while changing one area at a time.
+**Next: G4 adaptive focus modes.** Keep the current interface usable while changing one area at a time.
 The 17 decisions below set direction. G7 is the release check, not a reason
 to delay packaging for every optional enhancement.
 
@@ -50,7 +50,7 @@ to delay packaging for every optional enhancement.
 | G1 | **Complete.** Shared themes cover the desktop workflows. The sidebar selector saves the appearance in QSettings for reuse in G5. | Light and dark checked offscreen. Live System Default switching confirmed on Windows. |
 | G2 | **Complete.** Branded sidebar with a full wordmark, compact D1 symbol, Lucide icons, and remembered layout. | Both layouts tested, including the 949/950 px boundary. Owner approved the visual result. |
 | G3 | **Complete.** Adaptive dashboard, journal activity, and optional read-only My Library preview. | Checked resizing, selection after sorting and editing, and clearing after deletion or restore. |
-| G4 | Add the full notebook beside the PDF and adaptive focus modes. | Change modes without losing a draft, page, or zoom level. |
+| G4 | **In progress.** Full notebook beside the PDF complete. Reading, Writing, and Research Focus remain planned. | Change modes without losing a draft, page, or zoom level. |
 | G5 | Build Settings and About, scaling, keyboard access, and accessibility controls. | Check keyboard-only use, high contrast, and saved preferences. |
 | G6 | Address failed-save cleanup, draft recovery, stable paper IDs, and backup retention. | Simulate failures on disposable data and verify recovery before enabling any pruning. |
 | G7 | Run the release checks below in complete research sessions. | Record blockers and defer nonessential refinements before Windows packaging. |
@@ -117,11 +117,17 @@ is planned for G4.
 
 ### Paper workspace
 
-Keep title, author, status, and Open PDF above the tabs. Offer Overview,
-Discovery, Notes, Reading Journal, Final Review, and PDF Text. On first open, start
-at Discovery for unread papers, Reading Journal for active papers, and Final
-Review for completed papers. Let users revisit any tab without changing status.
-Optionally remember the last tab on later visits.
+**Implemented:** Paper Details keeps the title, author, status, and PDF toggle
+above a horizontal splitter. One viewer sits on the left and one notebook on
+the right. Overview, Discovery, Notes, Reading Journal, Final Review, and PDF
+Text stay together. Hiding the viewer gives the notebook the full width.
+Keep the current toolbar and proportions; the owner approved the layout.
+
+Normal opens start with the PDF hidden and select Discovery for unread papers,
+Reading Journal for active papers, or Final Review for completed papers.
+Read PDF shows the viewer with Notes selected. View Journal opens the journal
+regardless of status. A missing or unreadable attachment disables the PDF
+toggle, not the notebook. Remembering the last tab is a future option.
 
 **Notes** is one continuous, freeform editor per paper. Read and write the
 existing `paper["notes"]` field, treating a missing value as empty. Overview
@@ -141,6 +147,9 @@ Keep Quick Add short, with optional details and overridable duplicate warnings.
 
 ### Adaptive focus modes
 
+**Planned:** Build on the existing splitter and editors. Show PDF and Hide PDF
+currently change pane visibility without entering a focus mode.
+
 | Mode | Workspace | Main controls |
 | --- | --- | --- |
 | Reading | PDF only | Page navigation, search, zoom, external reader |
@@ -154,9 +163,9 @@ Keep Quick Add short, with optional details and overridable duplicate warnings.
 - Default to Research Focus when opening an attached PDF inside the app.
   Show the original pages, figures, and tables on the left and all six tabs
   on the right. Changing tabs must not close the PDF or reset its page or zoom.
-  Remember the last page per paper and the divider position locally.
-- Evaluate PySide6's `QPdfDocument`, `QPdfView`, and `QSplitter` for the viewer
-  and draggable divider. Keep PDF Text separate for searching extracted text.
+  Preserve the existing local PDF-path bookmarks and divider preference.
+- Reuse `QPdfDocument`, `QPdfView`, and `QSplitter`. Keep PDF Text separate
+  for searching extracted text.
 - If the PDF is missing or unreadable, keep the notebook available in Writing
   Focus and offer to locate the file. Do not require a PDF to take notes.
 

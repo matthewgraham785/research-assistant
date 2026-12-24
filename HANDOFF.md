@@ -4,8 +4,8 @@
 edits and commits, and the README attribution and private journal conventions.
 These instructions apply even if your assistant does not load AGENTS.md automatically.
 
-**Baseline:** Version 1.8 desktop preview, G3 complete after `f304ae6`.
-**Resume at G4: full notebook beside the PDF, then adaptive focus modes.**
+**Baseline:** Version 1.8 desktop preview, G4 notebook checkpoint after `c1c1d99`.
+**Resume at G4: Reading, Writing, and Research Focus.**
 This is a public snapshot, not a release certification. Check `git status` and
 `git log --oneline -8` for changes since this baseline.
 
@@ -58,7 +58,7 @@ which paths were exercised and which still need testing.
 - **Research:** status-based opening tabs, Discovery, freeform Notes with
   three-second idle autosave and manual save, dated Reading Journal, Final
   Review, and draft warnings. Other editors do not all autosave.
-- **Reading:** embedded PDF and Notes, draggable splitter, navigation, zoom,
+- **Reading:** embedded PDF and full six-tab notebook, draggable splitter, navigation, zoom,
   bookmarks, external viewer, and separate extraction and search in PDF Text.
 - **Library:** live matching across metadata, responses, notes, journal, and
   saved PDF text; match context, counts, combined filters, and sortable columns.
@@ -73,8 +73,9 @@ which paths were exercised and which still need testing.
 G1 covers the dashboard, library, forms, research tabs, PDF controls and search,
 export, backups, and message boxes. G2 adds a branded, collapsible sidebar
 with Workspace and Tools sections. G3 includes the adaptive dashboard, journal
-activity, and a resizable, read-only My Library preview. The PDF Reader currently
-shares the Notes editor, not the full notebook. G4 extends that workspace.
+activity, and a resizable, read-only My Library preview. G4 now shows the full
+notebook alongside the PDF. Show PDF and Hide PDF are ordinary pane controls;
+dedicated focus modes and their shortcuts are not implemented.
 
 ## Known bugs and limitations
 
@@ -96,6 +97,20 @@ shares the Notes editor, not the full notebook. G4 extends that workspace.
   but there is no multi-process locking guarantee.
 
 ## Verified functionality and tests performed
+
+**G4 notebook checkpoint:** The owner approved the toolbar and available
+notebook space. Offscreen tests with disposable data and isolated settings
+opened a multipage PDF from the dashboard, switched through all six tabs,
+and hid and showed the PDF without losing the page, custom zoom, divider,
+or Discovery draft. Reopening restored the page and divider. Notes autosaved
+on another tab, and cancelling the draft warning kept Paper Details open.
+An unreadable PDF and a simulated attachment change to an unreadable file
+left the notebook available. The attachment test stubbed the edit form.
+
+Library preview, double-click, and Read PDF routing passed in Light and Dark.
+Dashboard journal routing after sorting and saving a new entry also passed.
+These checks did not simulate a G4 save failure, test every attachment change,
+or verify focus modes. Zoom persistence across restarts was not tested.
 
 **G3 dashboard checkpoint:** The owner tested and approved the adaptive
 dashboard and activity feed. Offscreen checks with disposable data and
@@ -205,7 +220,8 @@ verified features. Use [release checks](DESIGN.md#checks-before-release).
 
 | Commit | Change |
 | --- | --- |
-| G3 library checkpoint | Interactive library preview and selection protection on reload and restore. |
+| G4 notebook checkpoint | One viewer beside all six notebook tabs, independent PDF visibility. |
+| `c1c1d99` | Interactive library preview and selection protection on reload and restore. |
 | `f304ae6` | Adaptive layout, count shortcuts, and Recent Research Activity. |
 | `022085a` | Documented G2 results and G3 plan. |
 | `ddb1e91` | Bundled local assets, integrated D1, and added responsive sidebar navigation. |
@@ -219,7 +235,7 @@ verified features. Use [release checks](DESIGN.md#checks-before-release).
 
 ## Planned features
 
-Remaining: G4 full notebook beside the PDF and focus modes; G5 settings,
+Remaining: G4 adaptive focus modes; G5 settings,
 About, keyboard access, and scaling; G6 data protection and cleanup; G7
 end-to-end release testing. Contact and voluntary feedback links are planned
 before public release. Version 2.0 targets Windows packaging. See DESIGN.md
@@ -227,11 +243,17 @@ for scope and deferrals; not every enhancement is a 1.8 release requirement.
 
 ## Recommended next development task
 
-**G4: full notebook beside the PDF.** First inspect `open_paper_details()`,
-`reading_splitter`, its nested `update_notes_location()`, and `create_notes_tab()`.
-Keep one PDF viewer and one set of notebook editors. Make the six notebook
-tabs available beside the PDF before adding the focus controls described in
-[DESIGN.md](DESIGN.md#adaptive-focus-modes). Do not duplicate draft state.
+**G4: adaptive focus modes.** In `open_paper_details()`, inspect
+`reading_splitter`, `update_pdf_visibility()`, `restore_splitter_position()`,
+and the draft guards before implementing the [focus controls](DESIGN.md#adaptive-focus-modes).
+Capture the ordinary layout before entering focus and restore it on exit.
+Keep focus preferences separate from the normal `reading/splitter` setting.
+
+The splitter owns the viewer pane at index 0 and the notebook at index 1.
+Do not recreate the viewer or editors when changing modes. Attachment edits
+can replace the viewer, so recheck availability afterward. Read PDF selects
+Notes and shows the PDF; ordinary opens and View Journal start with it hidden.
+The old PDF Reader tab and Notes reparenting logic are gone.
 
 ### Preserve G3 library behavior
 
@@ -273,14 +295,15 @@ the existing resize handler if adding new layout logic.
 
 ## Acceptance criteria for the next task
 
-- Keep the PDF visible while switching among Overview, Discovery, Notes,
-  Reading Journal, Final Review, and PDF Text. Preserve page, zoom, and divider.
-- Preserve drafts, Notes autosave, manual saves, and unsaved-change warnings.
-  Test switching tabs with unsaved edits and with a simulated save failure.
-- Keep the notebook usable without a readable attachment. Check normal opens,
-  Read PDF, and View Journal from the dashboard and applicable library actions.
-- Recheck both themes, resizing, and return to the selected library paper.
-  Full focus-mode controls and shortcuts are a later part of G4.
+- Reading shows the PDF, Writing the notebook, and Research both. Keep Writing
+  usable with no readable PDF. Retain a visible title, save state, and exit.
+- Test F11 and Escape, including nested dialogs. Exiting focus must not close
+  Paper Details or bypass draft protection. Restore the previous layout.
+- Switch modes with an unfinished response and pending Notes autosave. Verify
+  manual save, simulated failure feedback, retry, and close warnings.
+- Check page, zoom, divider, active tab, and drafts across mode changes. Test
+  both themes, resizing, dashboard and library entry points, and return to
+  the selected library paper.
 
 ## Components to leave alone unless required
 
