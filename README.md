@@ -294,9 +294,9 @@ The desktop preview lets you search and sort your library, read a PDF beside you
 | D. Library navigation | **Complete.** Search, see where matches occur, sort columns, and combine status, tag, and year filters. |
 | E. Dashboard | **Complete.** Resume reading, open papers, and add journal entries from the dashboard. |
 | F. Export and recovery | **Complete.** Export selected papers to Markdown, create and preview backups, and restore the library. |
-| G. Design and testing | **In progress.** G5.1–G5.4 added small-screen layouts, centralized Settings, independent interface and notebook scaling, and an About dialog. |
+| G. Design and testing | **In progress.** G5.1–G5.5 added small-screen layouts, centralized Settings, independent interface and notebook scaling, an About dialog, and keyboard navigation with a shortcut reference. |
 
-### Next: Keyboard access and accessibility
+### Next: Accessibility and keyboard customization
 
 The [design roadmap](DESIGN.md#milestone-g-roadmap) also covers preferences, accessibility, data protection, and release testing. Contact and feedback links are planned before public release. Windows packaging remains the Version 2.0 goal.
 
@@ -332,6 +332,20 @@ At larger interface sizes, dashboard actions and library filters can wrap into f
 **Save** applies your choices and remembers them on this computer. **Cancel** discards changes made in the dialog. To reset the preferences in this dialog, choose **Restore Defaults**, confirm, then choose **Save**. This leaves your papers, PDFs, notes, backups, bookmarks, and divider positions alone.
 
 The sidebar can still collapse automatically in a narrow window. A paper without a readable PDF still opens in Writing Focus when you enter focus. Neither fallback replaces your preference.
+
+### Keyboard shortcuts
+
+Choose **Shortcuts** (the keyboard icon) or press **F1** in the main window to see the reference. Press **Esc** to close it.
+
+| Keys | Main window action |
+| --- | --- |
+| Ctrl+N | Add a paper |
+| Ctrl+K | Open My Library and select the current search text |
+| Ctrl+E | Export for ChatGPT |
+| Ctrl+B | Toggle the sidebar when the window is wide enough |
+| Ctrl+, | Open Settings |
+
+Ctrl+N, Ctrl+E, and Ctrl+B pause while you type in an editable field. In the library table, use **Up/Down** to select a paper, **Enter** to open it, and **Tab** or **Shift+Tab** to leave the table. Double-click still works.
 
 ### About Noetic Margins
 

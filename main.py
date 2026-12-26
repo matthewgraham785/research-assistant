@@ -56,7 +56,6 @@ from PySide6.QtWidgets import (
     QHeaderView,
     QAbstractItemView,
     QTabWidget,
-    QStyle,
     QScrollArea,
     QSplitter,
     QStackedWidget,
@@ -991,6 +990,15 @@ class MainWindow(QMainWindow):
             self.settings_button
         )
 
+        self.shortcuts_button = QPushButton("Shortcuts")
+        self.shortcuts_button.setMinimumHeight(42)
+
+        self.shortcuts_button.clicked.connect(
+            self.open_shortcuts
+        )
+
+        self.sidebar_layout.addWidget(self.shortcuts_button)
+
         self.about_button = QPushButton("About")
         self.about_button.setMinimumHeight(42)
 
@@ -999,15 +1007,6 @@ class MainWindow(QMainWindow):
         )
 
         self.sidebar_layout.addWidget(self.about_button)
-
-        self.settings_shortcut = QShortcut(
-            QKeySequence("Ctrl+,"),
-            self
-        )
-
-        self.settings_shortcut.activated.connect(
-            self.open_settings_dialog
-        )
 
         self.main_layout.addWidget(self.sidebar)
 
@@ -1157,7 +1156,9 @@ class MainWindow(QMainWindow):
         header.setSortIndicatorShown(False)
         header.sectionClicked.connect(self.sort_library)
 
-        self.library_table.cellDoubleClicked.connect(
+        self.library_table.setTabKeyNavigation(False)
+
+        self.library_table.cellActivated.connect(
             self.open_paper_details
         )
         self.papers = []
@@ -1178,6 +1179,55 @@ class MainWindow(QMainWindow):
         self.setup_theme_selector()
         self.refresh_library()
         self.show_dashboard()
+
+        self.setup_shortcuts()
+
+    def setup_shortcuts(self):
+        bindings = [
+            ("Ctrl+N", self.open_paper_form, True, "Add Paper"),
+            ("Ctrl+E", self.open_export_dialog, True, "Export for ChatGPT"),
+            ("Ctrl+B", self.toggle_sidebar, True, "Toggle Sidebar"),
+            ("Ctrl+K", self.focus_library_search, False, "Search My Library"),
+            ("Ctrl+,", self.open_settings_dialog, False, "Settings"),
+            ("F1", self.open_shortcuts, False, "Keyboard Shortcuts"),
+        ]
+
+        self.main_shortcuts = {}
+        self.editing_shortcuts = []
+
+        for keys, action, protect, label in bindings:
+            sequence = QKeySequence(keys)
+            name = sequence.toString()
+
+            if sequence.isEmpty() or name in self.main_shortcuts:
+                raise ValueError(f"Invalid or duplicate shortcut: {keys}")
+
+            shortcut = QShortcut(sequence, self)
+            shortcut.setContext(Qt.ShortcutContext.WindowShortcut)
+            shortcut.activated.connect(action)
+            shortcut.setWhatsThis(label)
+
+            self.main_shortcuts[name] = shortcut
+
+            if protect:
+                self.editing_shortcuts.append(shortcut)
+
+        app = QApplication.instance()
+        app.focusChanged.connect(self.update_shortcuts)
+        self.update_shortcuts(None, app.focusWidget())
+
+    def update_shortcuts(self, previous, current):
+        editing = isinstance(
+            current, (QLineEdit, QTextEdit, QPlainTextEdit, QSpinBox)
+        ) and not current.isReadOnly()
+
+        for shortcut in self.editing_shortcuts:
+            shortcut.setEnabled(not editing)
+
+    def focus_library_search(self):
+        self.show_library()
+        self.library_search.setFocus()
+        self.library_search.selectAll()
 
     def setup_theme_selector(self):
         self.settings = QSettings("MG Design", "Noetic Margins")
@@ -1230,10 +1280,6 @@ class MainWindow(QMainWindow):
                 QFontDatabase.addApplicationFont(str(font_path))
 
     def get_sidebar_icon(self, name, color="#F2F4F5"):
-        if name == "info":
-            return self.style().standardIcon(
-                QStyle.StandardPixmap.SP_MessageBoxInformation
-            )
 
         icon_path = (
             Path(__file__).parent
@@ -1278,6 +1324,7 @@ class MainWindow(QMainWindow):
             (self.export_button, "Export for ChatGPT", "file-output"),
             (self.backup_button, "Backup && Restore", "database-backup"),
             (self.settings_button, "Settings", "settings"),
+            (self.shortcuts_button, "Shortcuts", "keyboard"),
             (self.about_button, "About", "info")
         ]
 
@@ -1332,15 +1379,6 @@ class MainWindow(QMainWindow):
         )
 
         self.sidebar_layout.addWidget(self.appearance_button)
-
-        self.sidebar_shortcut = QShortcut(
-            QKeySequence("Ctrl+B"),
-            self
-        )
-
-        self.sidebar_shortcut.activated.connect(
-            self.toggle_sidebar
-        )
 
     def open_appearance_menu(self):
         menu = QMenu(self.sidebar)
@@ -1592,6 +1630,76 @@ class MainWindow(QMainWindow):
     def system_theme_changed(self):
         if self.theme_selector.currentData() == "system":
             self.apply_theme()
+
+    def open_shortcuts(self):
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Keyboard Shortcuts")
+
+        screen = self.screen().availableGeometry()
+
+        dialog.resize(
+            min(620, int(screen.width() * 0.9)),
+            min(580, int(screen.height() * 0.9))
+        )
+
+        theme = get_theme(self.theme_selector.currentData())
+
+        dialog.setStyleSheet(
+            get_tool_dialog_stylesheet(theme)
+            + get_interface_typography(self.interface_scale)
+        )
+
+        layout = QVBoxLayout(dialog)
+
+        heading = QLabel("Keyboard Shortcuts")
+        heading.setObjectName("toolHeading")
+        layout.addWidget(heading)
+
+        guide = QTextEdit()
+
+        size = scaled_size(14, self.interface_scale)
+        guide.setStyleSheet(f"font-size: {size}px;")
+
+        guide.setReadOnly(True)
+        guide.setTabChangesFocus(True)
+        guide.setAccessibleName("Shortcut reference")
+
+        layout.addWidget(guide)
+
+        guide.append("<b>Main window</b>")
+
+        for shortcut in self.main_shortcuts.values():
+            keys = shortcut.key().toString()
+            label = shortcut.whatsThis()
+            guide.append(f"<b>{keys}</b> : {label}")
+
+        guide.append(
+            "Add Paper, Export and Toggle Sidebar are paused while typing. "
+            "Narrow windows keep the sidebar compact."
+        )
+
+        guide.append("<br><b>My Library</b>")
+        guide.append("Up / Down : Select a paper")
+        guide.append("Enter : Open the selected paper")
+        guide.append("Tab / Shift+Tab : Move between controls")
+
+        guide.append("<br><b>Paper Details</b>")
+        guide.append("F11 : Toggle focus mode")
+        guide.append("Esc : Leave focus mode")
+
+        guide.append("<br><b>PDF Text</b>")
+        guide.append("Ctrl+F : Find in extracted text")
+        guide.append("Enter / Shift+Enter : Next / previous match")
+        guide.append("Esc in search : Clear the search")
+
+        guide.moveCursor(guide.textCursor().MoveOperation.Start)
+
+        close = QPushButton("Close")
+        close.clicked.connect(dialog.accept)
+        layout.addWidget(close)
+
+        guide.setFocus()
+        dialog.exec()
 
     def open_about_dialog(self, parent):
         dialog = QDialog(parent)

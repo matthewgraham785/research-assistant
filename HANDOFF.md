@@ -4,8 +4,8 @@
 edits and commits, and the README attribution and private journal conventions.
 These instructions apply even if your assistant does not load AGENTS.md automatically.
 
-**Baseline:** Version 1.8 desktop preview, G5.4 checkpoint after `8f9fccb`.
-**Recommended next: keyboard navigation and focus return.** Native PDF search remains deferred.
+**Baseline:** Version 1.8 desktop preview, G5.5 checkpoint after `e62a09f`.
+**Recommended next: keyboard accessibility review.** Native PDF search remains deferred.
 This is a public snapshot, not a release certification. Check `git status` and
 `git log --oneline -8` for changes since this baseline.
 
@@ -79,6 +79,8 @@ Focus or F11 enters full-screen Reading, Writing, or Research mode.
 G5.1 adapts Paper Details to smaller displays. G5.2 adds Settings in both
 sidebar layouts and via Ctrl+comma. G5.3 adds independent interface and notebook
 scaling. G5.4 adds one About dialog shared by the sidebar and Settings.
+G5.5 adds main-window shortcuts and an F1 reference. The main list comes from
+`setup_shortcuts()`; contextual help in `open_shortcuts()` is maintained manually.
 
 ## Known bugs and limitations
 
@@ -106,6 +108,16 @@ scaling. G5.4 adds one About dialog shared by the sidebar and Settings.
   but there is no multi-process locking guarantee.
 
 ## Verified functionality and tests performed
+
+**G5.5 checkpoint:** The owner reported the shortcuts worked and approved the
+Lucide icons. Offscreen tests on saved code with isolated data checked both
+icons and the read-only six-binding list via F1 and the sidebar at Light 100%
+(expanded) and Dark 200% (compact). Tab reached Close. Ctrl+K selected search
+text; protected shortcuts were disabled in search. From the table, Ctrl+B
+toggled the sidebar and Ctrl+N, Ctrl+E and Ctrl+, opened the expected dialogs.
+Arrow keys, Tab out and Shift+Tab back, both Enter keys, single and double
+click, and Escape were exercised with two temporary papers. The intended
+paper opened. Native focus return remains unverified.
 
 **G5.4 checkpoint:** Offscreen Qt tests on the saved code used disposable
 papers and isolated settings. All 36 checks passed across Light and Dark at
@@ -289,7 +301,8 @@ verified features. Use [release checks](DESIGN.md#checks-before-release).
 
 | Commit | Change |
 | --- | --- |
-| G5.4 checkpoint | Shared About dialog, privacy and export details, Codex disclosure, and acknowledgments. |
+| G5.5 checkpoint | Keyboard table navigation, shortcut registry, F1 reference, and Lucide Keyboard and Info icons. |
+| `e62a09f` | Shared About dialog, privacy and export details, Codex disclosure, and acknowledgments. |
 | `8f9fccb` | Independent scaling, adaptive control grids, and scrollable library preview. |
 | `bef50d3` | Centralized Settings, gear icon, Ctrl+comma, and synchronized library appearance. |
 | `6454882` | Adaptive PDF and focus toolbars, screen-aware initial dialog size, and manual zoom page correction. |
@@ -309,7 +322,7 @@ verified features. Use [release checks](DESIGN.md#checks-before-release).
 
 ## Planned features
 
-Remaining on the roadmap: G5 keyboard access, and accessibility;
+Remaining on the roadmap: G5 keyboard customization and accessibility;
 G6 data protection and cleanup; G7
 end-to-end release testing. Contact and voluntary feedback links are planned
 before public release. Version 2.0 targets Windows packaging. See DESIGN.md
@@ -317,11 +330,10 @@ for scope and deferrals; not every enhancement is a 1.8 release requirement.
 
 ## Recommended next development task
 
-**Keyboard navigation and focus return:** Start with the sidebar, Settings,
-and About. Inspect `MainWindow.open_about_dialog(parent)` and
-`open_settings_dialog()` before changing focus handling. The offscreen result
-alone does not establish a Windows bug. Compare current bindings against
-[proposed shortcuts](DESIGN.md#proposed-shortcuts) before adding any.
+**Keyboard accessibility review:** On Windows, check return to the launcher
+after Shortcuts, About and Settings close. Check focus visibility in both
+themes. Keep existing editor behavior and distinguish main-window duplicate
+detection from future user remapping. See [shortcut design](DESIGN.md#g55-keyboard-shortcuts).
 
 ### Preserve G5.3 behavior
 
@@ -404,7 +416,7 @@ the existing resize handler if adding new layout logic.
 
 ## Acceptance criteria for the next task
 
-- Verify keyboard-only access in both sidebar layouts and through Settings.
+- Verify keyboard-only access through both sidebar layouts, Settings, and F1.
 - Check Tab and Shift+Tab order, visible focus, scrolling, and Escape dismissal
   one dialog at a time. Confirm the next Tab resumes from the launcher on Windows.
 - Preserve unsaved Settings values, existing shortcuts, and editor key behavior.

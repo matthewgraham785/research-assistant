@@ -41,7 +41,7 @@ the library or a second implementation of matching and validation rules.
 
 ## Milestone G roadmap
 
-**Recommended next: keyboard navigation and focus return.** Check existing behavior before adding shortcuts.
+**Recommended next: keyboard accessibility review.** Check native focus return and visible focus before adding more bindings.
 The 17 decisions below set direction. G7 is the release check, not a reason
 to delay packaging for every optional enhancement.
 
@@ -51,7 +51,7 @@ to delay packaging for every optional enhancement.
 | G2 | **Complete.** Branded sidebar with a full wordmark, compact D1 symbol, Lucide icons, and remembered layout. | Both layouts tested, including the 949/950 px boundary. Owner approved the visual result. |
 | G3 | **Complete.** Adaptive dashboard, journal activity, and optional read-only My Library preview. | Checked resizing, selection after sorting and editing, and clearing after deletion or restore. |
 | G4 | **Core complete.** Full notebook beside the PDF and three focus modes. | Preserve drafts, page, zoom, and layout when changing modes. |
-| G5 | **In progress.** G5.1 small-screen layout, G5.2 Settings, G5.3 scaling, and G5.4 About are complete. Keyboard customization and accessibility controls remain planned. | Check keyboard-only use, high contrast, and saved preferences. |
+| G5 | **In progress.** G5.1 small-screen layout, G5.2 Settings, G5.3 scaling, G5.4 About, and G5.5 shortcut defaults and reference are complete. Keyboard customization and accessibility controls remain planned. | Check keyboard-only use, high contrast, and saved preferences. |
 | G6 | Address failed-save cleanup, draft recovery, stable paper IDs, and backup retention. | Simulate failures on disposable data and verify recovery before enabling any pruning. |
 | G7 | Run the release checks below in complete research sessions. | Record blockers and defer nonessential refinements before Windows packaging. |
 
@@ -267,18 +267,23 @@ first and group advanced controls by task, including Data & Backups and Accessib
 - Make essential tasks possible without a mouse. Provide a shortcut reference,
   remapping, conflict detection, defaults, and focus-accessible tooltips.
 
+### G5.5: Keyboard shortcuts
+
+The [main-window shortcuts](README.md#keyboard-shortcuts) share one registry.
+Reject duplicate sequences there. Pause Add Paper, Export, and Toggle Sidebar
+in editable fields. Keep PDF Text search and focus mode local to Paper Details.
+Use arrow keys within the library table and Tab to leave it.
+
+F1 and the sidebar keyboard icon open one read-only reference. Generate the
+main list from registered keys and labels. Update the contextual sections
+manually when those bindings change. Use Lucide Keyboard and Info for
+Shortcuts and About to match the rest of the sidebar.
+
 ### Proposed shortcuts
 
-| Keys | Action |
-| --- | --- |
-| Ctrl+N / Ctrl+S | Add paper / save immediately |
-| Ctrl+K / Ctrl+F | Global search / find in current content |
-| Ctrl+E / Ctrl+B | Export / toggle sidebar when not reserved by an editor |
-| Ctrl+, | Settings |
-| Ctrl+Plus / Ctrl+Minus / Ctrl+0 | Increase, decrease, or reset active view scaling |
-| F11 / Esc | Toggle focus / dismiss the active layer |
-
-Preserve standard editing shortcuts, including undo and redo.
+Context-aware Ctrl+S and active-view scaling with Ctrl+Plus, Ctrl+Minus,
+and Ctrl+0 remain proposals. Preserve standard editing shortcuts, including
+undo and redo, when adding remapping or new bindings.
 
 ## About, support, and feedback
 
