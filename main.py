@@ -56,6 +56,7 @@ from PySide6.QtWidgets import (
     QHeaderView,
     QAbstractItemView,
     QTabWidget,
+    QStyle,
     QScrollArea,
     QSplitter,
     QStackedWidget,
@@ -990,6 +991,15 @@ class MainWindow(QMainWindow):
             self.settings_button
         )
 
+        self.about_button = QPushButton("About")
+        self.about_button.setMinimumHeight(42)
+
+        self.about_button.clicked.connect(
+            lambda: self.open_about_dialog(self)
+        )
+
+        self.sidebar_layout.addWidget(self.about_button)
+
         self.settings_shortcut = QShortcut(
             QKeySequence("Ctrl+,"),
             self
@@ -1220,6 +1230,11 @@ class MainWindow(QMainWindow):
                 QFontDatabase.addApplicationFont(str(font_path))
 
     def get_sidebar_icon(self, name, color="#F2F4F5"):
+        if name == "info":
+            return self.style().standardIcon(
+                QStyle.StandardPixmap.SP_MessageBoxInformation
+            )
+
         icon_path = (
             Path(__file__).parent
             / "assets"
@@ -1262,7 +1277,8 @@ class MainWindow(QMainWindow):
             (self.library_button, "My Library", "library"),
             (self.export_button, "Export for ChatGPT", "file-output"),
             (self.backup_button, "Backup && Restore", "database-backup"),
-            (self.settings_button, "Settings", "settings")
+            (self.settings_button, "Settings", "settings"),
+            (self.about_button, "About", "info")
         ]
 
         for button, label, icon_name in self.sidebar_buttons:
@@ -1577,6 +1593,107 @@ class MainWindow(QMainWindow):
         if self.theme_selector.currentData() == "system":
             self.apply_theme()
 
+    def open_about_dialog(self, parent):
+        dialog = QDialog(parent)
+        dialog.setWindowTitle("About Noetic Margins")
+        dialog.setWindowIcon(self.brand_icon)
+
+        screen = parent.screen().availableGeometry()
+
+        dialog.resize(
+            min(560, int(screen.width() * 0.9)),
+            min(540, int(screen.height() * 0.9))
+        )
+
+        theme = get_theme(self.theme_selector.currentData())
+
+        dialog.setStyleSheet(
+            get_tool_dialog_stylesheet(theme)
+            + get_interface_typography(self.interface_scale)
+            + f'QWidget#aboutContent {{background: {theme["workspace"]};}}'
+        )
+
+        layout = QVBoxLayout(dialog)
+
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setAccessibleName("About Noetic Margins")
+        scroll.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+
+        layout.addWidget(scroll, 1)
+
+        content = QWidget()
+        content.setObjectName("aboutContent")
+
+        body = QVBoxLayout(content)
+        body.setSpacing(14)
+
+        logo = QLabel()
+        logo.setPixmap(self.brand_icon.pixmap(72, 72))
+        body.addWidget(logo)
+
+        def add_text(text, heading=False):
+            label = QLabel(text)
+            label.setWordWrap(True)
+
+            if heading:
+                label.setObjectName("toolHeading")
+
+            body.addWidget(label)
+
+        add_text("Noetic Margins", True)
+        add_text("Version 1.8 desktop preview | MG Designs")
+
+        add_text(
+            "A personal research notebook for reading papers, "
+            "recording questions and developing your own ideas."
+        )
+
+        add_text("Privacy and sharing", True)
+
+        add_text(
+            "Your library, notes and backups are stored locally. "
+            "Attached PDFs stay at their original locations. "
+            "Export for ChatGPT creates a Markdown file. "
+            "Nothing is sent to ChatGPT automatically. "
+            "Review the file before sharing it."
+        )
+
+        add_text("Development Transparency", True)
+
+        add_text(
+            "Noetic Margins is a personal research and Python "
+            "learning project developed by MG Designs with "
+            "assistance from OpenAI Codex for programming "
+            "guidance, code examples, debugging, testing, "
+            "and documentation."
+        )
+
+        add_text(
+            "Noetic Margins does not use built-in AI services. "
+            "Your research remains local unless you choose "
+            "to share it."
+        )
+
+        add_text("Acknowledgments", True)
+
+        add_text(
+            "Built with Python, PySide6 (Qt) and pypdf. "
+            "Icons by Lucide. Fonts: Orbitron and Source Serif 4. "
+            "Icon and font licenses are in assets/licenses."
+        )
+
+        body.addStretch()
+        scroll.setWidget(content)
+
+        close_button = QPushButton("Close")
+        close_button.clicked.connect(dialog.accept)
+        layout.addWidget(close_button)
+
+        scroll.setFocus()
+        dialog.exec()
+
     def open_settings_dialog(self):
         dialog = QDialog(self)
         dialog.setWindowTitle("Settings")
@@ -1780,6 +1897,13 @@ class MainWindow(QMainWindow):
             "Research Text Size",
             "focus/research_text_size"
         )
+
+        about_button = QPushButton("About Noetic Margins")
+        about_button.setAutoDefault(False)
+        about_button.clicked.connect(
+            lambda: self.open_about_dialog(dialog)
+        )
+        content_layout.addWidget(about_button)
 
         content_layout.addStretch()
 

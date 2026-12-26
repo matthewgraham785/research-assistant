@@ -47,7 +47,7 @@
   in DESIGN.md; do not turn brainstorming into commitments.
 - **README.md:** Write clear, practical instructions for users. Separate working
   features from plans. Preserve the first-person "How I'm Learning Python"
-  section and its AI disclosure. It currently credits OpenAI Codex and Claude.
+  section and its AI disclosure. It currently credits OpenAI Codex.
   Keep the owner's decisions, coding, testing, and review distinct from AI
   guidance, examples, debugging, testing, and documentation assistance.
   Credit AI-supplied code accurately, including code the owner pastes into

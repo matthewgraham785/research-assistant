@@ -41,7 +41,7 @@ the library or a second implementation of matching and validation rules.
 
 ## Milestone G roadmap
 
-**Recommended next: About.** Keep contact and feedback links separate until public release preparations.
+**Recommended next: keyboard navigation and focus return.** Check existing behavior before adding shortcuts.
 The 17 decisions below set direction. G7 is the release check, not a reason
 to delay packaging for every optional enhancement.
 
@@ -51,7 +51,7 @@ to delay packaging for every optional enhancement.
 | G2 | **Complete.** Branded sidebar with a full wordmark, compact D1 symbol, Lucide icons, and remembered layout. | Both layouts tested, including the 949/950 px boundary. Owner approved the visual result. |
 | G3 | **Complete.** Adaptive dashboard, journal activity, and optional read-only My Library preview. | Checked resizing, selection after sorting and editing, and clearing after deletion or restore. |
 | G4 | **Core complete.** Full notebook beside the PDF and three focus modes. | Preserve drafts, page, zoom, and layout when changing modes. |
-| G5 | **In progress.** G5.1 small-screen layout, G5.2 Settings, and G5.3 scaling are complete. About, keyboard customization, and accessibility controls remain planned. | Check keyboard-only use, high contrast, and saved preferences. |
+| G5 | **In progress.** G5.1 small-screen layout, G5.2 Settings, G5.3 scaling, and G5.4 About are complete. Keyboard customization and accessibility controls remain planned. | Check keyboard-only use, high contrast, and saved preferences. |
 | G6 | Address failed-save cleanup, draft recovery, stable paper IDs, and backup retention. | Simulate failures on disposable data and verify recovery before enabling any pruning. |
 | G7 | Run the release checks below in complete research sessions. | Record blockers and defer nonessential refinements before Windows packaging. |
 
@@ -107,7 +107,7 @@ to delay packaging for every optional enhancement.
 
 G2 keeps the navy sidebar and cyan selection marker in both themes. Workspace
 and Tools group the current actions. Settings sits near the bottom of the sidebar.
-Research navigation and About remain planned. The compact palette menu and
+Research navigation remains planned. About sits below Settings. The compact palette menu and
 Settings share the sidebar's theme preference.
 
 The sidebar is 250 px expanded or 64 px compact. Below 950 px window width,
@@ -282,9 +282,14 @@ Preserve standard editing shortcuts, including undo and redo.
 
 ## About, support, and feedback
 
-- **Version 1.8:** Place About at the bottom of the sidebar and link to it
-  from Settings. Include the logo, version, mission, MG Designs credit,
-  local data and sharing practices, and open-source acknowledgments.
+- **G5.4 implemented:** The sidebar, compact information icon, and Settings
+  open one scrollable About dialog. The window that launched it is the parent
+  so Settings can stay open with its unsaved choices intact. Use the existing
+  logo, theme, and interface scale. Show the preview version, mission, MG Designs
+  credit, local storage and sharing practices, and open-source acknowledgments.
+  Place **Development Transparency** between privacy and acknowledgments.
+  Credit OpenAI Codex for development assistance and distinguish that help
+  from the app's local file export, which does not call an AI service.
 - **Before public release:** Add verified repository and support links for bug
   reports, feature requests, general feedback, and developer contact. Consider
   GitHub Issues and a dedicated email address. Label public channels clearly.

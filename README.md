@@ -14,7 +14,7 @@ The guiding principle is: think first, let AI assist second.
 
 I started this project as a Python beginner because I wanted to learn by building a tool I'd actually use. I decide what I want the app to do, write the Python in VS Code, and try each feature myself.
 
-I use OpenAI Codex as a guide along the way. It explains concepts, suggests code examples, reviews what I've written, helps me debug, and runs tests. I also ask Codex to draft and update this README and my private development log. I use Claude as a backup for the same kind of help, including reviews and documentation. I review those updates and handle the Git commits myself.
+I use OpenAI Codex as a guide. It explains Python concepts, provides code that I paste into VS Code, reviews my changes, helps me debug, and runs tests. I also ask Codex to draft and update this README and my private development log. I review those updates and handle the Git commits myself.
 
 My goal is to be able to explain how the code works, why I made each decision, and what I learned when something went wrong.
 
@@ -294,11 +294,11 @@ The desktop preview lets you search and sort your library, read a PDF beside you
 | D. Library navigation | **Complete.** Search, see where matches occur, sort columns, and combine status, tag, and year filters. |
 | E. Dashboard | **Complete.** Resume reading, open papers, and add journal entries from the dashboard. |
 | F. Export and recovery | **Complete.** Export selected papers to Markdown, create and preview backups, and restore the library. |
-| G. Design and testing | **In progress.** G5.1–G5.3 added small-screen layouts, centralized Settings, and independent interface and notebook scaling. |
+| G. Design and testing | **In progress.** G5.1–G5.4 added small-screen layouts, centralized Settings, independent interface and notebook scaling, and an About dialog. |
 
-### Next: About and accessibility
+### Next: Keyboard access and accessibility
 
-The [design roadmap](DESIGN.md#milestone-g-roadmap) also covers preferences, accessibility, data protection, and release testing. Version 1.8 will include an About page with version and privacy information. Contact and feedback links are planned before public release. Windows packaging remains the Version 2.0 goal.
+The [design roadmap](DESIGN.md#milestone-g-roadmap) also covers preferences, accessibility, data protection, and release testing. Contact and feedback links are planned before public release. Windows packaging remains the Version 2.0 goal.
 
 ## Noetic Margins GUI Preview
 
@@ -332,6 +332,14 @@ At larger interface sizes, dashboard actions and library filters can wrap into f
 **Save** applies your choices and remembers them on this computer. **Cancel** discards changes made in the dialog. To reset the preferences in this dialog, choose **Restore Defaults**, confirm, then choose **Save**. This leaves your papers, PDFs, notes, backups, bookmarks, and divider positions alone.
 
 The sidebar can still collapse automatically in a narrow window. A paper without a readable PDF still opens in Writing Focus when you enter focus. Neither fallback replaces your preference.
+
+### About Noetic Margins
+
+Choose **About** below Settings in the sidebar, use the information icon in compact mode, or scroll to **About Noetic Margins** in Settings. The dialog shows the preview version, MG Designs credit, how the app handles local data and exports, and open-source acknowledgments.
+
+**Development Transparency** explains how OpenAI Codex helped me build Noetic Margins. The app itself has no built-in AI service. **Export for ChatGPT** creates a local Markdown file for you to review and share yourself.
+
+Use **Page Down** to read more at larger text sizes. Choose **Close** or press **Esc** to return. Opening About from Settings leaves your unsaved choices in place.
 
 ### Choose an appearance
 

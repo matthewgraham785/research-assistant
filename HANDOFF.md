@@ -4,8 +4,8 @@
 edits and commits, and the README attribution and private journal conventions.
 These instructions apply even if your assistant does not load AGENTS.md automatically.
 
-**Baseline:** Version 1.8 desktop preview, G5.3 checkpoint after `bef50d3`.
-**Recommended next: About.** Native PDF search remains deferred.
+**Baseline:** Version 1.8 desktop preview, G5.4 checkpoint after `8f9fccb`.
+**Recommended next: keyboard navigation and focus return.** Native PDF search remains deferred.
 This is a public snapshot, not a release certification. Check `git status` and
 `git log --oneline -8` for changes since this baseline.
 
@@ -78,7 +78,7 @@ notebook alongside the PDF. Show PDF and Hide PDF are ordinary pane controls;
 Focus or F11 enters full-screen Reading, Writing, or Research mode.
 G5.1 adapts Paper Details to smaller displays. G5.2 adds Settings in both
 sidebar layouts and via Ctrl+comma. G5.3 adds independent interface and notebook
-scaling. About is not built.
+scaling. G5.4 adds one About dialog shared by the sidebar and Settings.
 
 ## Known bugs and limitations
 
@@ -106,6 +106,22 @@ scaling. About is not built.
   but there is no multi-process locking guarantee.
 
 ## Verified functionality and tests performed
+
+**G5.4 checkpoint:** Offscreen Qt tests on the saved code used disposable
+papers and isolated settings. All 36 checks passed across Light and Dark at
+100% (expanded sidebar) and 200% (compact). Both launch paths opened About
+with a loaded logo and focused scroll area. Page Down reached the end without
+horizontal overflow. Escape from the sidebar path and Close from Settings
+dismissed About. Unsaved theme selection survived; canceling left the stored
+theme unchanged. Test papers, backup, and PDF were unchanged.
+
+The rerun included 16 checks across eight dialog openings for section order,
+OpenAI Codex attribution, and the statement that the app has no built-in AI
+service. These checks verify the displayed disclosure, not network behavior.
+
+The parent retained the launching button as its focus widget, but the offscreen
+platform reported no active window after dismissal. Native Windows focus return
+and visual appearance still need a manual check.
 
 **G5.3 checkpoint:** Offscreen Qt tests with temporary data and isolated settings
 exercised both themes at requested widths of 800, 1200, and 1920 px, height 760,
@@ -273,7 +289,8 @@ verified features. Use [release checks](DESIGN.md#checks-before-release).
 
 | Commit | Change |
 | --- | --- |
-| G5.3 checkpoint | Independent scaling, adaptive control grids, and scrollable library preview. |
+| G5.4 checkpoint | Shared About dialog, privacy and export details, Codex disclosure, and acknowledgments. |
+| `8f9fccb` | Independent scaling, adaptive control grids, and scrollable library preview. |
 | `bef50d3` | Centralized Settings, gear icon, Ctrl+comma, and synchronized library appearance. |
 | `6454882` | Adaptive PDF and focus toolbars, screen-aware initial dialog size, and manual zoom page correction. |
 | `a24b041` | Three focus modes, workspace restoration, and PDF page preservation. |
@@ -292,7 +309,7 @@ verified features. Use [release checks](DESIGN.md#checks-before-release).
 
 ## Planned features
 
-Remaining on the roadmap: G5 About, keyboard access, and accessibility;
+Remaining on the roadmap: G5 keyboard access, and accessibility;
 G6 data protection and cleanup; G7
 end-to-end release testing. Contact and voluntary feedback links are planned
 before public release. Version 2.0 targets Windows packaging. See DESIGN.md
@@ -300,9 +317,11 @@ for scope and deferrals; not every enhancement is a 1.8 release requirement.
 
 ## Recommended next development task
 
-**About:** Reuse the sidebar and Settings dialog patterns in `main.py`, the
-existing logo, and shared theme styles. Confirm credits against the repository.
-See [About, support, and feedback](DESIGN.md#about-support-and-feedback).
+**Keyboard navigation and focus return:** Start with the sidebar, Settings,
+and About. Inspect `MainWindow.open_about_dialog(parent)` and
+`open_settings_dialog()` before changing focus handling. The offscreen result
+alone does not establish a Windows bug. Compare current bindings against
+[proposed shortcuts](DESIGN.md#proposed-shortcuts) before adding any.
 
 ### Preserve G5.3 behavior
 
@@ -385,13 +404,12 @@ the existing resize handler if adding new layout logic.
 
 ## Acceptance criteria for the next task
 
-- Open the same About view from both sidebar layouts and from Settings.
-- Show the logo, version 1.8 preview, mission, MG Designs credit, and verified
-  open-source acknowledgments. Explain local storage and manual export.
-- Do not send data or add unverified support links. Opening and closing About
-  must preserve unsaved Settings choices without applying them.
-- Test keyboard opening and dismissal, focus return, both themes, and scrolling
-  at 100% and 200% with isolated preferences. Record native checks separately.
+- Verify keyboard-only access in both sidebar layouts and through Settings.
+- Check Tab and Shift+Tab order, visible focus, scrolling, and Escape dismissal
+  one dialog at a time. Confirm the next Tab resumes from the launcher on Windows.
+- Preserve unsaved Settings values, existing shortcuts, and editor key behavior.
+- Test both themes at 100% and 200% with isolated preferences. Distinguish
+  native Windows observations from offscreen checks and document any gaps.
 
 ## Components to leave alone unless required
 
