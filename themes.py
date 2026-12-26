@@ -74,6 +74,12 @@ def get_theme(preference="system"):
 
     return LIGHT_THEME
 
+def get_scroll_focus_stylesheet(theme):
+    return f"""
+        QScrollArea#previewScroll:focus {{
+            border: 1px solid {theme["focus"]};
+        }}
+    """
 def get_library_stylesheet(theme):
     return f"""
         QFrame#libraryWorkspace {{
@@ -146,6 +152,8 @@ def get_library_stylesheet(theme):
         {get_form_controls_stylesheet(theme)}
 
         {get_button_stylesheet(theme)}
+
+        {get_scroll_focus_stylesheet(theme)}
 
         {get_table_stylesheet(theme)}
     """
@@ -414,6 +422,10 @@ def get_research_stylesheet(theme):
     return f"""
         {get_form_stylesheet(theme)}
 
+        QTabBar, QTabBar::tab, QPushButton {{
+            outline: none;
+        }}
+
         QTabWidget::pane {{
             background-color: {theme["panel"]};
             border: 1px solid {theme["border"]};
@@ -525,6 +537,8 @@ def get_research_stylesheet(theme):
 def get_tool_dialog_stylesheet(theme):
     return f"""
         {get_form_stylesheet(theme)}
+
+        {get_scroll_focus_stylesheet(theme)}
 
         {get_table_stylesheet(theme)}
 

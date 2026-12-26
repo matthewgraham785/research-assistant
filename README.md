@@ -333,6 +333,12 @@ At larger interface sizes, dashboard actions and library filters can wrap into f
 
 The sidebar can still collapse automatically in a narrow window. A paper without a readable PDF still opens in Writing Focus when you enter focus. Neither fallback replaces your preference.
 
+### Keyboard accessibility
+
+My Library gives assistive technology names for search, all three filters, the paper table, and the preview. Paper Details uses themed focus borders instead of the extra Windows outline that overlapped tab and button text.
+
+Known limitation: keyboard focus can be hard to see in the library preview and About scroll areas.
+
 ### Keyboard shortcuts
 
 Choose **Shortcuts** (the keyboard icon) or press **F1** in the main window to see the reference. Press **Esc** to close it.

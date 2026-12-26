@@ -4,8 +4,8 @@
 edits and commits, and the README attribution and private journal conventions.
 These instructions apply even if your assistant does not load AGENTS.md automatically.
 
-**Baseline:** Version 1.8 desktop preview, G5.5 checkpoint after `e62a09f`.
-**Recommended next: keyboard accessibility review.** Native PDF search remains deferred.
+**Baseline:** Version 1.8 desktop preview, G5.6A checkpoint after `0e8624c`.
+**Next: finish scroll focus indicators**, then G5.6B forms and dialogs.
 This is a public snapshot, not a release certification. Check `git status` and
 `git log --oneline -8` for changes since this baseline.
 
@@ -109,6 +109,16 @@ G5.5 adds main-window shortcuts and an F1 reference. The main list comes from
 
 ## Verified functionality and tests performed
 
+**G5.6A checkpoint:** The Windows audit before the styling edits verified
+focus return and subsequent Tab navigation for Shortcuts, F1, About and
+Settings at Light 100% expanded and Dark 200% compact. Nested About preserved
+the Settings selection. The owner confirmed improved Paper Details rendering.
+
+Saved-code offscreen checks found names on all 20 library Tab stops in the
+test setup. Focused and unfocused images matched for About at both settings
+and for the preview at Light 100%, but not Dark 200%. Screen reader speech
+and contrast compliance were not tested.
+
 **G5.5 checkpoint:** The owner reported the shortcuts worked and approved the
 Lucide icons. Offscreen tests on saved code with isolated data checked both
 icons and the read-only six-binding list via F1 and the sidebar at Light 100%
@@ -117,7 +127,7 @@ text; protected shortcuts were disabled in search. From the table, Ctrl+B
 toggled the sidebar and Ctrl+N, Ctrl+E and Ctrl+, opened the expected dialogs.
 Arrow keys, Tab out and Shift+Tab back, both Enter keys, single and double
 click, and Escape were exercised with two temporary papers. The intended
-paper opened. Native focus return remains unverified.
+paper opened. See G5.6A for subsequent native focus checks.
 
 **G5.4 checkpoint:** Offscreen Qt tests on the saved code used disposable
 papers and isolated settings. All 36 checks passed across Light and Dark at
@@ -132,8 +142,7 @@ OpenAI Codex attribution, and the statement that the app has no built-in AI
 service. These checks verify the displayed disclosure, not network behavior.
 
 The parent retained the launching button as its focus widget, but the offscreen
-platform reported no active window after dismissal. Native Windows focus return
-and visual appearance still need a manual check.
+platform reported no active window after dismissal. See G5.6A for native results.
 
 **G5.3 checkpoint:** Offscreen Qt tests with temporary data and isolated settings
 exercised both themes at requested widths of 800, 1200, and 1920 px, height 760,
@@ -301,7 +310,8 @@ verified features. Use [release checks](DESIGN.md#checks-before-release).
 
 | Commit | Change |
 | --- | --- |
-| G5.5 checkpoint | Keyboard table navigation, shortcut registry, F1 reference, and Lucide Keyboard and Info icons. |
+| G5.6A checkpoint | Six library accessibility names and Paper Details outline fix. Scroll focus remains open. |
+| `0e8624c` | Keyboard table navigation, shortcut registry, F1 reference, and Lucide Keyboard and Info icons. |
 | `e62a09f` | Shared About dialog, privacy and export details, Codex disclosure, and acknowledgments. |
 | `8f9fccb` | Independent scaling, adaptive control grids, and scrollable library preview. |
 | `bef50d3` | Centralized Settings, gear icon, Ctrl+comma, and synchronized library appearance. |
@@ -330,10 +340,9 @@ for scope and deferrals; not every enhancement is a 1.8 release requirement.
 
 ## Recommended next development task
 
-**Keyboard accessibility review:** On Windows, check return to the launcher
-after Shortcuts, About and Settings close. Check focus visibility in both
-themes. Keep existing editor behavior and distinguish main-window duplicate
-detection from future user remapping. See [shortcut design](DESIGN.md#g55-keyboard-shortcuts).
+In `themes.py`, finish `get_scroll_focus_stylesheet()` for both named scroll
+areas. The saved rule adds a 1 px border only to focused preview. The earlier
+two-selector experiment was not the saved implementation.
 
 ### Preserve G5.3 behavior
 
@@ -416,12 +425,10 @@ the existing resize handler if adding new layout logic.
 
 ## Acceptance criteria for the next task
 
-- Verify keyboard-only access through both sidebar layouts, Settings, and F1.
-- Check Tab and Shift+Tab order, visible focus, scrolling, and Escape dismissal
-  one dialog at a time. Confirm the next Tab resumes from the launcher on Windows.
-- Preserve unsaved Settings values, existing shortcuts, and editor key behavior.
-- Test both themes at 100% and 200% with isolated preferences. Distinguish
-  native Windows observations from offscreen checks and document any gaps.
+- Reserve equal border space with and without focus. Check preview and About
+  at 100% and 200% in both themes, with no text shift or clipping.
+- Check Tab, Shift+Tab, scrolling, Escape and visible focus on Paper Details
+  tabs and buttons. Keep native and offscreen evidence separate.
 
 ## Components to leave alone unless required
 

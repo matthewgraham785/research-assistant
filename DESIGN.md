@@ -41,7 +41,7 @@ the library or a second implementation of matching and validation rules.
 
 ## Milestone G roadmap
 
-**Recommended next: keyboard accessibility review.** Check native focus return and visible focus before adding more bindings.
+**Next: finish G5.6A scroll focus indicators**, then review research forms and dialogs in G5.6B.
 The 17 decisions below set direction. G7 is the release check, not a reason
 to delay packaging for every optional enhancement.
 
@@ -266,6 +266,16 @@ first and group advanced controls by task, including Data & Backups and Accessib
   accessible names, screen reader output, and logical keyboard order in actual widgets.
 - Make essential tasks possible without a mouse. Provide a shortcut reference,
   remapping, conflict detection, defaults, and focus-accessible tooltips.
+
+### G5.6A: Accessible names and keyboard focus
+
+Use accessible names for the library controls and object names for styling.
+Paper Details suppresses the native inner outline on tabs and buttons because
+it crossed the labels on Windows. Keep a visible themed focus cue on each.
+
+The current scroll rule targets only the preview. Reserve a transparent border
+on both `previewScroll` and `aboutScroll` and change only its color on focus
+so layout stays stable. Verify both themes before closing this item.
 
 ### G5.5: Keyboard shortcuts
 

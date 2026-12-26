@@ -1056,6 +1056,11 @@ class MainWindow(QMainWindow):
         self.year_filter = QComboBox()
         self.year_filter.addItem("All Years", None)
 
+        self.library_search.setAccessibleName("Search papers")
+        self.status_filter.setAccessibleName("Filter by reading status")
+        self.tag_filter.setAccessibleName("Filter by tag")
+        self.year_filter.setAccessibleName("Filter by publication year")
+
         self.clear_filters_button = QPushButton("Clear All")
         self.clear_filters_button.setMinimumHeight(36)
 
@@ -1097,6 +1102,7 @@ class MainWindow(QMainWindow):
         self.workspace_layout.addWidget(self.search_result_count)
 
         self.library_table = QTableWidget()
+        self.library_table.setAccessibleName("Paper library")
         self.library_table.setColumnCount(5)
 
         self.library_table.setAlternatingRowColors(True)
@@ -1726,6 +1732,7 @@ class MainWindow(QMainWindow):
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setObjectName("aboutScroll")
         scroll.setAccessibleName("About Noetic Margins")
         scroll.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
 
@@ -3322,6 +3329,8 @@ class MainWindow(QMainWindow):
 
         self.library_splitter.addWidget(self.library_table)
         self.preview_scroll = QScrollArea()
+        self.preview_scroll.setObjectName("previewScroll")
+        self.preview_scroll.setAccessibleName("Paper preview")
         self.preview_scroll.setWidgetResizable(True)
         self.preview_scroll.setFrameShape(
             QFrame.Shape.NoFrame
