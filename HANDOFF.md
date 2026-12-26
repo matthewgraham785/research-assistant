@@ -4,8 +4,8 @@
 edits and commits, and the README attribution and private journal conventions.
 These instructions apply even if your assistant does not load AGENTS.md automatically.
 
-**Baseline:** Version 1.8 desktop preview, G5.1 checkpoint after `a24b041`.
-**Resume at G5.2: centralized Settings.** The owner chose G5 before native PDF search.
+**Baseline:** Version 1.8 desktop preview, G5.2 checkpoint after `6454882`.
+**Resume at G5.3: typography and interface scaling.** Native PDF search remains deferred.
 This is a public snapshot, not a release certification. Check `git status` and
 `git log --oneline -8` for changes since this baseline.
 
@@ -23,7 +23,7 @@ is no automatic upload, AI API, account system, hosting, or shared database.
 
 The Version 1.7 CLI remains usable alongside the PySide6 preview. The core
 workflows for A through F are implemented. The broader design still includes
-unfinished work, notably Settings, persistent paper IDs, and crash recovery.
+unfinished work, notably independent scaling, persistent paper IDs, and crash recovery.
 Version 1.8 is not a packaged release. See the [milestones](README.md#version-18-milestones)
 and [approved design decisions](DESIGN.md#milestone-g-roadmap).
 
@@ -76,6 +76,8 @@ with Workspace and Tools sections. G3 includes the adaptive dashboard, journal
 activity, and a resizable, read-only My Library preview. G4 now shows the full
 notebook alongside the PDF. Show PDF and Hide PDF are ordinary pane controls;
 Focus or F11 enters full-screen Reading, Writing, or Research mode.
+G5.1 adapts Paper Details to smaller displays. G5.2 adds Settings in both
+sidebar layouts and via Ctrl+comma. About and broader scaling are not built.
 
 ## Known bugs and limitations
 
@@ -103,6 +105,16 @@ Focus or F11 enters full-screen Reading, Writing, or Research mode.
   but there is no multi-process locking guarantee.
 
 ## Verified functionality and tests performed
+
+**G5.2 checkpoint:** The owner approved the Settings layout. Offscreen checks
+used disposable papers, a PDF, a backup, and isolated INI settings across fresh
+processes. Verified sidebar and shortcut access, Tab order through six fields,
+Save, Cancel, declining a reset, cancelling a confirmed reset, saving defaults,
+and restart persistence. Checked sidebar theme synchronization, library search,
+tag filter and selection, and Writing/Research editor sizes in focus. Sampled
+the form background in light and dark after the scoped style fix. Test library,
+PDF, backup, and unrelated preference values were unchanged. Native Windows
+settings write failures and screen-reader behavior were not tested.
 
 **G5.1 checkpoint:** Offscreen PySide6 checks on the saved code used temporary
 source copies, isolated settings, and a generated multipage PDF at 800 × 800,
@@ -233,8 +245,8 @@ verified features. Use [release checks](DESIGN.md#checks-before-release).
   `search_library()` hides rows. Map display rows back to original indexes
   before editing. Never use titles as unique keys or enable independent table
   sorting. Dashboard actions rely on references to the same paper objects.
-- `QStackedWidget` preserves library state. Move one Notes editor between its
-  tab and `QSplitter` to keep one draft and timer. `QSettings` holds local
+- `QStackedWidget` preserves library state. The PDF and full notebook share
+  one splitter, with one Notes editor and timer. `QSettings` holds local
   preferences, not research records.
 - `save_papers()` stages JSON, backs up the existing library, then calls
   `os.replace()`. Validate before restore, confirm replacement, check for
@@ -247,7 +259,8 @@ verified features. Use [release checks](DESIGN.md#checks-before-release).
 
 | Commit | Change |
 | --- | --- |
-| G5.1 checkpoint | Adaptive PDF and focus toolbars, screen-aware initial dialog size, and manual zoom page correction. |
+| G5.2 checkpoint | Centralized Settings, gear icon, Ctrl+comma, and synchronized library appearance. |
+| `6454882` | Adaptive PDF and focus toolbars, screen-aware initial dialog size, and manual zoom page correction. |
 | `a24b041` | Three focus modes, workspace restoration, and PDF page preservation. |
 | `519331e` | One viewer beside all six notebook tabs, independent PDF visibility. |
 | `c1c1d99` | Interactive library preview and selection protection on reload and restore. |
@@ -264,20 +277,29 @@ verified features. Use [release checks](DESIGN.md#checks-before-release).
 
 ## Planned features
 
-Remaining on the roadmap: G5 settings,
-About, keyboard access, and scaling; G6 data protection and cleanup; G7
+Remaining on the roadmap: G5 scaling, About, keyboard access, and accessibility;
+G6 data protection and cleanup; G7
 end-to-end release testing. Contact and voluntary feedback links are planned
 before public release. Version 2.0 targets Windows packaging. See DESIGN.md
 for scope and deferrals; not every enhancement is a 1.8 release requirement.
 
 ## Recommended next development task
 
-**G5.2: centralized Settings.** Start with the existing preference readers and
-writers in `MainWindow.setup_theme_selector()`, `change_theme()`, the sidebar,
-library preview, and `FocusDialog`. Reuse the current QSettings namespace and
-keys. A practical first slice is a Settings entry in both sidebar layouts and
-an Appearance control synchronized with the existing sidebar selector.
-Keep later options out of the UI until they work.
+**G5.3: typography and interface scaling.** Inspect `open_settings_dialog()`,
+`apply_theme()`, `themes.py`, fixed control sizes, and `FocusDialog.apply_notebook_font()`.
+Plan how notebook scaling interacts with existing 12–28 px focus preferences
+before coding. Avoid applying two multipliers or silently changing saved sizes.
+Keep PDF zoom independent.
+
+### Preserve G5.2 behavior
+
+- Extend the existing dialog. It reads `appearance/theme`, `sidebar/collapsed`,
+  `library/preview_visible`, `focus/preferred_mode`, `focus/writing_text_size`,
+  and `focus/research_text_size`. Use the same namespace as the quick controls.
+- Keep changes in the form until Save, including confirmed defaults. Never call
+  `QSettings.clear()` to reset preferences. Preserve unrelated keys and data.
+- Keep the scoped `settingsContent` background and library stylesheet. The
+  settings save path checks `QSettings.Status`; use a subclass for test isolation.
 
 ### Preserve G5.1 behavior
 
@@ -342,15 +364,14 @@ the existing resize handler if adding new layout logic.
 
 ## Acceptance criteria for the next task
 
-- Open Settings by mouse and keyboard from expanded and compact navigation.
-  Return to the previous workspace without losing library selection or filters.
-- Read existing preferences. Check Light, Dark, and System Default in both
-  directions between Settings and the sidebar, including after restarting.
-- With isolated QSettings, test first launch and existing preferences. Ensure
-  any defaults action resets only its intended preferences, never research
-  data, backups, or unrelated settings.
-- Check compact and wide displays, visible keyboard focus, and readable
-  controls. Distinguish offscreen tests from native Windows checks.
+- Offer independent interface and notebook presets from 100% to 200% in
+  25-point steps. Verify changing one does not change the other or PDF zoom.
+- Test first launch, existing focus preferences, Save, Cancel, defaults, and
+  restart with isolated settings. Check that repeated changes do not compound.
+- Check both themes, small and wide displays, keyboard access, and scrolling
+  at the largest size. Keep Save, Cancel, and Exit Focus reachable.
+- Preserve drafts, selection, filters, bookmarks, and divider preferences.
+  Report native Windows scaling checks separately from offscreen tests.
 
 ## Components to leave alone unless required
 
@@ -396,7 +417,11 @@ import main, paper_library
 from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QApplication
 assert Path(paper_library.PROJECT_DIR).resolve() == Path.cwd().resolve()
-main.QSettings = lambda *args: QSettings(str(Path.cwd() / 'test.ini'), QSettings.IniFormat)
+class LocalSettings(QSettings):
+    def __init__(self, *args):
+        super().__init__(str(Path.cwd() / 'test.ini'), QSettings.IniFormat)
+
+main.QSettings = LocalSettings
 app = QApplication([])
 window = main.MainWindow()
 window.show()

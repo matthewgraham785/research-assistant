@@ -294,11 +294,11 @@ The desktop preview lets you search and sort your library, read a PDF beside you
 | D. Library navigation | **Complete.** Search, see where matches occur, sort columns, and combine status, tag, and year filters. |
 | E. Dashboard | **Complete.** Resume reading, open papers, and add journal entries from the dashboard. |
 | F. Export and recovery | **Complete.** Export selected papers to Markdown, create and preview backups, and restore the library. |
-| G. Design and testing | **In progress.** G1 through G4 introduced themes, sidebar navigation, the dashboard, library preview, and focus modes. G5.1 improves Paper Details on smaller screens. |
+| G. Design and testing | **In progress.** G5.1 improved Paper Details on smaller screens. G5.2 brought six existing preferences together in Settings. |
 
-### Next: G5.2 centralized Settings
+### Next: G5.3 typography and interface scaling
 
-The next step is to bring existing preferences together in Settings. An About page, keyboard customization, and additional scaling and accessibility options are planned for later in G5.
+G5.3 will add separate scaling controls for the interface and notebook. The existing text sizes in Settings apply to focus editors, not the entire app.
 
 The [design roadmap](DESIGN.md#milestone-g-roadmap) also covers preferences, accessibility, data protection, and release testing. Version 1.8 will include an About page with version and privacy information. Contact and feedback links are planned before public release. Windows packaging remains the Version 2.0 goal.
 
@@ -311,6 +311,23 @@ Choose **Collapse Sidebar** or press **Ctrl+B** to switch between labels and ico
 The app remembers your choice. Below 950 pixels wide, the window automatically switches to icons and disables expansion. Widen the window to restore your preferred layout.
 
 The MG Designs identity pairs the Noetic Margins wordmark with an open-page N and bookmark. Orbitron, Source Serif 4, and Lucide icons are bundled for offline use. Keep the `assets` folder beside `main.py`. See the [asset licenses](assets/licenses).
+
+### Manage local settings
+
+Choose **Settings** near the bottom of the sidebar, click the gear in compact mode, or press **Ctrl+,** (Control and comma) in the main window.
+
+| Setting | Choices | Default |
+| --- | --- | --- |
+| Theme | System Default, Light, Dark | System Default |
+| Sidebar | Expanded or Compact | Expanded |
+| Library Preview | Visible or Hidden | Visible |
+| Preferred Focus | Research, Reading, or Writing | Research |
+| Writing Text Size | 12–28 px | 16 px |
+| Research Text Size | 12–28 px | 16 px |
+
+**Save** applies your choices and remembers them on this computer. **Cancel** discards changes made in the dialog. To reset just these six preferences, choose **Restore Defaults**, confirm, then choose **Save**. This leaves your papers, PDFs, notes, backups, bookmarks, and divider positions alone.
+
+The sidebar can still collapse automatically in a narrow window. A paper without a readable PDF still opens in Writing Focus when you enter focus. Neither fallback replaces your preference.
 
 ### Choose an appearance
 

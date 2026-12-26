@@ -846,6 +846,26 @@ class MainWindow(QMainWindow):
         self.sidebar_layout.addWidget(self.backup_button)
         self.sidebar_layout.addStretch()
 
+        self.settings_button = QPushButton("Settings")
+        self.settings_button.setMinimumHeight(42)
+
+        self.settings_button.clicked.connect(
+            self.open_settings_dialog
+        )
+
+        self.sidebar_layout.addWidget(
+            self.settings_button
+        )
+
+        self.settings_shortcut = QShortcut(
+            QKeySequence("Ctrl+,"),
+            self
+        )
+
+        self.settings_shortcut.activated.connect(
+            self.open_settings_dialog
+        )
+
         self.main_layout.addWidget(self.sidebar)
 
         self.workspace = QFrame()
@@ -1102,7 +1122,8 @@ class MainWindow(QMainWindow):
             (self.dashboard_button, "Dashboard", "layout-dashboard"),
             (self.library_button, "My Library", "library"),
             (self.export_button, "Export for ChatGPT", "file-output"),
-            (self.backup_button, "Backup && Restore", "database-backup")
+            (self.backup_button, "Backup && Restore", "database-backup"),
+            (self.settings_button, "Settings", "settings")
         ]
 
         for button, label, icon_name in self.sidebar_buttons:
@@ -1323,6 +1344,9 @@ class MainWindow(QMainWindow):
 
         self.update_sidebar_layout()
 
+        self.workspace.setStyleSheet(
+            get_library_stylesheet(theme)
+        )
 
         self.theme_selector.setStyleSheet(
             get_library_stylesheet(theme)
@@ -1344,6 +1368,290 @@ class MainWindow(QMainWindow):
     def system_theme_changed(self):
         if self.theme_selector.currentData() == "system":
             self.apply_theme()
+
+    def open_settings_dialog(self):
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Settings")
+
+        screen_size = self.screen().availableGeometry()
+
+        dialog.resize(
+            min(600, int(screen_size.width() * 0.9)),
+            min(600, int(screen_size.height() * 0.9))
+        )
+
+        theme = get_theme(self.theme_selector.currentData())
+
+        dialog.setStyleSheet(
+            get_tool_dialog_stylesheet(theme)
+        )
+
+        layout = QVBoxLayout(dialog)
+        layout.setContentsMargins(24, 24, 24, 24)
+        layout.setSpacing(18)
+
+        heading = QLabel("Settings")
+        heading.setObjectName("toolHeading")
+        layout.addWidget(heading)
+
+        scroll_area = QScrollArea()
+        scroll_area.setWidgetResizable(True)
+        scroll_area.setFrameShape(QFrame.Shape.NoFrame)
+
+        content = QWidget()
+        content.setObjectName("settingsContent")
+
+        content.setStyleSheet(
+            f"""
+            QWidget#settingsContent {{
+                background-color: {theme["workspace"]};
+            }}
+            """
+        )
+
+        content_layout = QVBoxLayout(content)
+        content_layout.setContentsMargins(4, 4, 12, 4)
+        content_layout.setSpacing(20)
+
+        scroll_area.setWidget(content)
+        layout.addWidget(scroll_area, 1)
+
+        def add_section(title):
+            label = QLabel(title)
+
+            label.setStyleSheet(
+                f"""
+                font-size: 17px;
+                font-weight: 600;
+                color: {theme["text"]};
+                border-bottom: 2px solid {theme["accent"]};
+                padding-bottom: 6px;
+                """
+            )
+
+            content_layout.addWidget(label)
+
+            form = QFormLayout()
+            form.setSpacing(14)
+
+            form.setFieldGrowthPolicy(
+                QFormLayout.FieldGrowthPolicy
+                .AllNonFixedFieldsGrow
+            )
+
+            content_layout.addLayout(form)
+
+            return form
+
+        def add_dropdown(form, label, choices, current):
+            dropdown = QComboBox()
+            dropdown.setMinimumHeight(38)
+            dropdown.setAccessibleName(label)
+
+            for text, value in choices:
+                dropdown.addItem(text, value)
+
+            index = dropdown.findData(current)
+
+            dropdown.setCurrentIndex(max(0, index))
+
+            form.addRow(label, dropdown)
+
+            return dropdown
+
+        def add_text_size(form, label, setting_key):
+            size_input = QSpinBox()
+
+            size_input.setRange(12, 28)
+            size_input.setSuffix(" px")
+            size_input.setMinimumHeight(38)
+            size_input.setAccessibleName(label)
+
+            size_input.setValue(
+                self.settings.value(
+                    setting_key,
+                    16,
+                    type=int
+                )
+            )
+
+            form.addRow(label, size_input)
+
+            return size_input
+
+        appearance_form = add_section("Appearance")
+
+        theme_input = add_dropdown(
+            appearance_form,
+            "Theme",
+            [
+                ("System Default", "system"),
+                ("Light", "light"),
+                ("Dark", "dark")
+            ],
+            self.theme_selector.currentData()
+        )
+
+        sidebar_input = add_dropdown(
+            appearance_form,
+            "Sidebar",
+            [
+                ("Expanded", False),
+                ("Compact", True)
+            ],
+            self.sidebar_collapsed
+        )
+
+        preview_input = add_dropdown(
+            appearance_form,
+            "Library Preview",
+            [
+                ("Visible", True),
+                ("Hidden", False)
+            ],
+            self.preview_visible
+        )
+
+        reading_form = add_section(
+            "Reading & Research"
+        )
+
+        focus_input = add_dropdown(
+            reading_form,
+            "Preferred Focus",
+            [
+                ("Research Focus", "research"),
+                ("Reading Focus", "reading"),
+                ("Writing Focus", "writing")
+            ],
+            self.settings.value(
+                "focus/preferred_mode",
+                "research",
+                type=str
+            )
+        )
+
+        writing_size = add_text_size(
+            reading_form,
+            "Writing Text Size",
+            "focus/writing_text_size"
+        )
+
+        research_size = add_text_size(
+            reading_form,
+            "Research Text Size",
+            "focus/research_text_size"
+        )
+
+        content_layout.addStretch()
+
+        button_layout = QHBoxLayout()
+
+        defaults_button = QPushButton("Restore Defaults")
+        defaults_button.setMinimumHeight(38)
+        defaults_button.setAutoDefault(False)
+
+        button_layout.addWidget(defaults_button)
+        button_layout.addStretch()
+
+        button_box = QDialogButtonBox(
+            QDialogButtonBox.StandardButton.Save |
+            QDialogButtonBox.StandardButton.Cancel
+        )
+
+        button_layout.addWidget(button_box)
+
+        layout.addLayout(button_layout)
+
+        def restore_defaults():
+            answer = QMessageBox.question(
+                dialog,
+                "Restore Defaults",
+                "Reset these preferences to their defaults?\n\n"
+                "Your papers, notes, PDFs, and backups will "
+                "not be affected.\n\n"
+                "Choose Save to apply the changes.",
+                QMessageBox.StandardButton.Yes |
+                QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No
+            )
+
+            if answer != QMessageBox.StandardButton.Yes:
+                return
+
+            theme_input.setCurrentIndex(
+                theme_input.findData("system")
+            )
+
+            sidebar_input.setCurrentIndex(
+                sidebar_input.findData(False)
+            )
+
+            preview_input.setCurrentIndex(
+                preview_input.findData(True)
+            )
+
+            focus_input.setCurrentIndex(
+                focus_input.findData("research")
+            )
+
+            writing_size.setValue(16)
+            research_size.setValue(16)
+
+        def save_settings():
+            preferences = {
+                "appearance/theme": theme_input.currentData(),
+                "sidebar/collapsed": sidebar_input.currentData(),
+                "library/preview_visible": preview_input.currentData(),
+                "focus/preferred_mode": focus_input.currentData(),
+                "focus/writing_text_size": writing_size.value(),
+                "focus/research_text_size": research_size.value()
+            }
+
+            for key, value in preferences.items():
+                self.settings.setValue(key, value)
+
+            self.settings.sync()
+
+            if self.settings.status() != QSettings.Status.NoError:
+                QMessageBox.critical(
+                    dialog,
+                    "Unable to Save Settings",
+                    "Your preferences could not be saved."
+                )
+                return
+
+            with QSignalBlocker(self.theme_selector):
+                self.theme_selector.setCurrentIndex(
+                    self.theme_selector.findData(
+                        preferences["appearance/theme"]
+                    )
+                )
+
+            self.sidebar_collapsed = preferences[
+                "sidebar/collapsed"
+            ]
+
+            self.preview_visible = preferences[
+                "library/preview_visible"
+            ]
+
+            self.apply_theme()
+            self.apply_preview_visibility()
+
+            dialog.accept()
+
+        defaults_button.clicked.connect(
+            restore_defaults
+        )
+
+        button_box.accepted.connect(save_settings)
+        button_box.rejected.connect(dialog.reject)
+
+        theme_input.setFocus()
+
+        dialog.exec()
+        dialog.deleteLater()
 
     def open_backup_dialog(self):
         dialog = QDialog(self)

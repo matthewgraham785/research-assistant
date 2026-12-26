@@ -41,7 +41,7 @@ the library or a second implementation of matching and validation rules.
 
 ## Milestone G roadmap
 
-**Next: G5.2 centralized Settings.** Keep the current interface usable while changing one area at a time.
+**Next: G5.3 typography and interface scaling.** Keep the current interface usable while changing one area at a time.
 The 17 decisions below set direction. G7 is the release check, not a reason
 to delay packaging for every optional enhancement.
 
@@ -51,7 +51,7 @@ to delay packaging for every optional enhancement.
 | G2 | **Complete.** Branded sidebar with a full wordmark, compact D1 symbol, Lucide icons, and remembered layout. | Both layouts tested, including the 949/950 px boundary. Owner approved the visual result. |
 | G3 | **Complete.** Adaptive dashboard, journal activity, and optional read-only My Library preview. | Checked resizing, selection after sorting and editing, and clearing after deletion or restore. |
 | G4 | **Core complete.** Full notebook beside the PDF and three focus modes. | Preserve drafts, page, zoom, and layout when changing modes. |
-| G5 | **In progress.** G5.1 small-screen layout complete. G5.2 Settings is next, followed by About, scaling, keyboard access, and accessibility controls. | Check keyboard-only use, high contrast, and saved preferences. |
+| G5 | **In progress.** G5.1 small-screen layout and G5.2 Settings are complete. G5.3 scaling is next. About, keyboard customization, and accessibility controls remain planned. | Check keyboard-only use, high contrast, and saved preferences. |
 | G6 | Address failed-save cleanup, draft recovery, stable paper IDs, and backup retention. | Simulate failures on disposable data and verify recovery before enabling any pruning. |
 | G7 | Run the release checks below in complete research sessions. | Record blockers and defer nonessential refinements before Windows packaging. |
 
@@ -106,8 +106,9 @@ to delay packaging for every optional enhancement.
   at the bottom of the sidebar.
 
 G2 keeps the navy sidebar and cyan selection marker in both themes. Workspace
-and Tools group the current actions. Research navigation, Settings, and About
-remain planned. The compact palette menu uses the same Appearance selector.
+and Tools group the current actions. Settings sits near the bottom of the sidebar.
+Research navigation and About remain planned. The compact palette menu and
+Settings share the sidebar's theme preference.
 
 The sidebar is 250 px expanded or 64 px compact. Below 950 px window width,
 force compact mode without changing the saved preference. At 950 px and above,
@@ -226,9 +227,21 @@ Use meaningful status labels and icons, never color alone.
 
 ## Preferences and accessibility
 
-Show everyday settings first, with advanced options under Appearance, Reading,
-Research, Data & Backups, and Accessibility. Store preferences locally.
-Restore Defaults resets preferences only, never research data or backups.
+### G5.2: Centralized Settings
+
+The sidebar gear and `Ctrl+,` open the same scrollable dialog. Appearance
+groups theme, sidebar layout, and library preview visibility. Reading & Research
+groups preferred focus mode and independent Writing and Research editor sizes.
+Reuse existing local preferences so Settings and quick controls stay in sync.
+
+Edits stay in the form until Save. Restore Defaults requires confirmation and
+changes only the six form values. Cancel can still discard the reset. Never
+clear the entire settings store: bookmarks and divider positions live there too.
+
+### Planned preferences and accessibility
+
+Extend the current dialog as features become available. Keep everyday choices
+first and group advanced controls by task, including Data & Backups and Accessibility.
 
 - Start on the dashboard by default. Offer Resume Previous Workspace or Ask
   Each Time. Remember sidebar state, density, panel sizes, and collapsed sections.
