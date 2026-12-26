@@ -4,8 +4,8 @@
 edits and commits, and the README attribution and private journal conventions.
 These instructions apply even if your assistant does not load AGENTS.md automatically.
 
-**Baseline:** Version 1.8 desktop preview, G4 focus checkpoint after `519331e`.
-**Resume:** Confirm whether to proceed to G5 or prioritize native PDF search.
+**Baseline:** Version 1.8 desktop preview, G5.1 checkpoint after `a24b041`.
+**Resume at G5.2: centralized Settings.** The owner chose G5 before native PDF search.
 This is a public snapshot, not a release certification. Check `git status` and
 `git log --oneline -8` for changes since this baseline.
 
@@ -79,8 +79,9 @@ Focus or F11 enters full-screen Reading, Writing, or Research mode.
 
 ## Known bugs and limitations
 
-- At a simulated 800 × 800, minimum widths interfered with full-screen
-  behavior. This remains open for G5. Do not generalize the larger-screen results.
+- The 800 × 800 focus regression passed after G5.1. Toolbar orientation is
+  chosen at creation, not recomputed on monitor changes. Mixed-DPI behavior,
+  Windows scaling, and other dialogs are not covered by those tests.
 - PDF Text searches extracted text only. Native rendered-page search has not
   been implemented or approved as the next task.
 
@@ -102,6 +103,16 @@ Focus or F11 enters full-screen Reading, Writing, or Research mode.
   but there is no multi-process locking guarantee.
 
 ## Verified functionality and tests performed
+
+**G5.1 checkpoint:** Offscreen PySide6 checks on the saved code used temporary
+source copies, isolated settings, and a generated multipage PDF at 800 × 800,
+1024 × 768, 1280 × 720, and 1920 × 1080. The earlier zoom test reproduced
+a jump from page two to page one at the two larger sizes. After the fix,
+zoom in, out, and in again kept page two at all four sizes. F11 entry,
+Research, Writing, Reading, return to Research, and Escape exit passed.
+Checked focus toolbar direction, key control bounds, notebook and viewer
+visibility, and restoration of window dimensions, PDF page, and zoom.
+These were ad hoc simulations, not a native multi-monitor accessibility audit.
 
 **G4 focus checkpoint:** The owner reported the layout looked fine. Offscreen
 tests with disposable records and isolated settings reproduced a page jump at
@@ -236,7 +247,8 @@ verified features. Use [release checks](DESIGN.md#checks-before-release).
 
 | Commit | Change |
 | --- | --- |
-| G4 focus checkpoint | Three focus modes, workspace restoration, and PDF page preservation. |
+| G5.1 checkpoint | Adaptive PDF and focus toolbars, screen-aware initial dialog size, and manual zoom page correction. |
+| `a24b041` | Three focus modes, workspace restoration, and PDF page preservation. |
 | `519331e` | One viewer beside all six notebook tabs, independent PDF visibility. |
 | `c1c1d99` | Interactive library preview and selection protection on reload and restore. |
 | `f304ae6` | Adaptive layout, count shortcuts, and Recent Research Activity. |
@@ -260,10 +272,20 @@ for scope and deferrals; not every enhancement is a 1.8 release requirement.
 
 ## Recommended next development task
 
-**Recommended G5 starting point:** Resolve the small-display issue before adding
-more controls. Inspect `FocusDialog.setup_focus_workspace()`, the PDF toolbar,
-notebook tab minimum widths, and `update_writing_margins()`. Preserve the
-approved larger-screen layout. Confirm sequencing with the owner first.
+**G5.2: centralized Settings.** Start with the existing preference readers and
+writers in `MainWindow.setup_theme_selector()`, `change_theme()`, the sidebar,
+library preview, and `FocusDialog`. Reuse the current QSettings namespace and
+keys. A practical first slice is a Settings entry in both sidebar layouts and
+an Appearance control synchronized with the existing sidebar selector.
+Keep later options out of the UI until they work.
+
+### Preserve G5.1 behavior
+
+`create_adaptive_toolbar()` uses available screen width below 1100 logical
+pixels to stack control groups. Paper Details caps its initial request at
+1200 × 750. The nested `change_zoom()` in `create_pdf_reader_tab()` schedules
+a page check via `QTimer.singleShot` after zoom. This fixes a separate jump
+from the one handled by `FocusDialog.preserve_pdf_page()`. Keep both paths.
 
 ### Preserve G4 focus behavior
 
@@ -320,20 +342,19 @@ the existing resize handler if adding new layout logic.
 
 ## Acceptance criteria for the next task
 
-- Reproduce at 800 × 800 and test larger displays and scaling. Keep the title,
-  save state, mode selector, and exit reachable without clipping. Verify all
-  three modes and Writing fallback without a readable PDF.
-- Test F11 and Escape, including nested dialogs. Exiting focus must not close
-  Paper Details or bypass draft protection. Restore the previous layout.
-- Switch modes with an unfinished response and pending Notes autosave. Verify
-  manual save, simulated failure feedback, retry, and close warnings.
-- Check page, zoom, divider, active tab, and drafts across mode changes. Test
-  both themes, resizing, dashboard and library entry points, and return to
-  the selected library paper.
+- Open Settings by mouse and keyboard from expanded and compact navigation.
+  Return to the previous workspace without losing library selection or filters.
+- Read existing preferences. Check Light, Dark, and System Default in both
+  directions between Settings and the sidebar, including after restarting.
+- With isolated QSettings, test first launch and existing preferences. Ensure
+  any defaults action resets only its intended preferences, never research
+  data, backups, or unrelated settings.
+- Check compact and wide displays, visible keyboard focus, and readable
+  controls. Distinguish offscreen tests from native Windows checks.
 
 ## Components to leave alone unless required
 
-G5 layout work should not require edits to `paper_library.py`, data migrations, validation,
+G5 Settings should not require edits to `paper_library.py`, data migrations, validation,
 backup or export formats, PDF paths, bookmark keys, or sort/index mapping.
 Do not replace the user's environment settings or edit private records.
 Keep changes focused; check before introducing dependencies or broad refactors.

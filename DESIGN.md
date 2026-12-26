@@ -41,7 +41,7 @@ the library or a second implementation of matching and validation rules.
 
 ## Milestone G roadmap
 
-**Next on the roadmap: G5 settings and accessibility.** Keep the current interface usable while changing one area at a time.
+**Next: G5.2 centralized Settings.** Keep the current interface usable while changing one area at a time.
 The 17 decisions below set direction. G7 is the release check, not a reason
 to delay packaging for every optional enhancement.
 
@@ -50,8 +50,8 @@ to delay packaging for every optional enhancement.
 | G1 | **Complete.** Shared themes cover the desktop workflows. The sidebar selector saves the appearance in QSettings for reuse in G5. | Light and dark checked offscreen. Live System Default switching confirmed on Windows. |
 | G2 | **Complete.** Branded sidebar with a full wordmark, compact D1 symbol, Lucide icons, and remembered layout. | Both layouts tested, including the 949/950 px boundary. Owner approved the visual result. |
 | G3 | **Complete.** Adaptive dashboard, journal activity, and optional read-only My Library preview. | Checked resizing, selection after sorting and editing, and clearing after deletion or restore. |
-| G4 | **Core complete.** Full notebook beside the PDF and three focus modes. | Page and zoom checks passed at 1280 × 720 and 1920 × 1080. Revisit very small displays in G5. |
-| G5 | Build Settings and About, scaling, keyboard access, and accessibility controls. | Check keyboard-only use, high contrast, and saved preferences. |
+| G4 | **Core complete.** Full notebook beside the PDF and three focus modes. | Preserve drafts, page, zoom, and layout when changing modes. |
+| G5 | **In progress.** G5.1 small-screen layout complete. G5.2 Settings is next, followed by About, scaling, keyboard access, and accessibility controls. | Check keyboard-only use, high contrast, and saved preferences. |
 | G6 | Address failed-save cleanup, draft recovery, stable paper IDs, and backup retention. | Simulate failures on disposable data and verify recovery before enabling any pruning. |
 | G7 | Run the release checks below in complete research sessions. | Record blockers and defer nonessential refinements before Windows packaging. |
 
@@ -169,8 +169,18 @@ Show PDF and Hide PDF still work independently in ordinary Paper Details.
   the user's preferred mode. Attachment changes are made outside focus.
 - **Open decision:** Native search on rendered pages is separate from PDF Text
   search. Its scope and scheduling are not settled.
-- **G5 follow-up:** At 800 × 800 the workspace can exceed the screen width.
-  Check toolbar reflow and minimum sizes before treating small displays as supported.
+
+### G5.1: Smaller displays
+
+Paper Details requests 95% of available desktop width and 90% of height,
+capped at 1200 × 750 logical pixels. Below 1100 px of available screen width,
+stack page navigation above zoom and focus selection above workspace controls.
+At 1100 px or more, keep each toolbar on one row. Choose the layout when the
+toolbar is created, not on each window resize.
+
+Manual zoom should preserve the page, not necessarily the exact position
+within it. The four simulated display sizes passed the G5.1 checks. Live
+monitor changes and Windows scaling still need separate verification.
 
 ## Visual identity
 

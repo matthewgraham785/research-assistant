@@ -169,6 +169,27 @@ class ProtectedDialog(QDialog):
 
         super().reject()
 
+def create_adaptive_toolbar(
+    primary_controls,
+    secondary_controls,
+    screen
+):
+    available_width = screen.availableGeometry().width()
+
+    if available_width < 1100:
+        toolbar = QVBoxLayout()
+        toolbar.setSpacing(6)
+    else:
+        toolbar = QHBoxLayout()
+        toolbar.setSpacing(12)
+
+    toolbar.setContentsMargins(0, 0, 0, 0)
+
+    toolbar.addLayout(primary_controls)
+    toolbar.addLayout(secondary_controls)
+
+    return toolbar
+
 class FocusDialog(ProtectedDialog):
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -256,15 +277,21 @@ class FocusDialog(ProtectedDialog):
             "Research Focus", "research"
         )
 
-        toolbar_layout.addWidget(self.focus_selector)
+        focus_controls = QHBoxLayout()
+        focus_controls.setSpacing(12)
+
+        focus_controls.addWidget(self.focus_selector)
 
         self.focus_save_status = QLabel()
         self.focus_save_status.setAccessibleName(
             "Research save status"
         )
 
-        toolbar_layout.addWidget(self.focus_save_status)
-        toolbar_layout.addStretch()
+        focus_controls.addWidget(self.focus_save_status)
+        focus_controls.addStretch()
+
+        workspace_controls = QHBoxLayout()
+        workspace_controls.setSpacing(12)
 
         self.external_pdf_button = QPushButton(
             "Open Externally"
@@ -277,11 +304,15 @@ class FocusDialog(ProtectedDialog):
             lambda: self.external_reader(self.paper)
         )
 
-        toolbar_layout.addWidget(self.external_pdf_button)
+        workspace_controls.addWidget(
+            self.external_pdf_button
+        )
 
         self.text_size_label = QLabel("Text Size")
 
-        toolbar_layout.addWidget(self.text_size_label)
+        workspace_controls.addWidget(
+            self.text_size_label
+        )
 
         self.focus_text_size = QSpinBox()
         self.focus_text_size.setRange(12, 28)
@@ -291,7 +322,9 @@ class FocusDialog(ProtectedDialog):
             "Notebook text size"
         )
 
-        toolbar_layout.addWidget(self.focus_text_size)
+        workspace_controls.addWidget(
+            self.focus_text_size
+        )
 
         self.exit_focus_button = QPushButton("Exit Focus")
         self.exit_focus_button.setMinimumHeight(36)
@@ -305,7 +338,17 @@ class FocusDialog(ProtectedDialog):
             self.exit_focus
         )
 
-        toolbar_layout.addWidget(self.exit_focus_button)
+        workspace_controls.addWidget(
+            self.exit_focus_button
+        )
+
+        adaptive_controls = create_adaptive_toolbar(
+            focus_controls,
+            workspace_controls,
+            self.screen()
+        )
+
+        toolbar_layout.addLayout(adaptive_controls)
 
         layout.insertWidget(2, self.focus_toolbar)
 
@@ -3398,13 +3441,21 @@ class MainWindow(QMainWindow):
         zoom_out_button.setToolTip("Zoom Out")
         zoom_in_button.setToolTip("Zoom In")
 
-        navigation_layout.addWidget(zoom_out_button)
-        navigation_layout.addWidget(zoom_label)
-        navigation_layout.addWidget(zoom_in_button)
-        navigation_layout.addWidget(fit_width_button)
-        navigation_layout.addWidget(fit_page_button)
+        zoom_layout = QHBoxLayout()
 
-        layout.addLayout(navigation_layout)
+        zoom_layout.addWidget(zoom_out_button)
+        zoom_layout.addWidget(zoom_label)
+        zoom_layout.addWidget(zoom_in_button)
+        zoom_layout.addWidget(fit_width_button)
+        zoom_layout.addWidget(fit_page_button)
+
+        pdf_toolbar = create_adaptive_toolbar(
+            navigation_layout,
+            zoom_layout,
+            self.screen()
+        )
+
+        layout.addLayout(pdf_toolbar)
 
         def get_current_zoom():
             if viewer.zoomMode() == QPdfView.ZoomMode.Custom:
@@ -3444,11 +3495,19 @@ class MainWindow(QMainWindow):
             zoom_in_button.setEnabled(zoom < 4.0)
 
         def change_zoom(multiplier):
+            page = navigator.currentPage()
+
             zoom = get_current_zoom() * multiplier
             zoom = max(0.25, min(zoom, 4.0))
 
             viewer.setZoomMode(QPdfView.ZoomMode.Custom)
             viewer.setZoomFactor(zoom)
+
+            def restore_zoom_page():
+                if navigator.currentPage() != page:
+                    navigator.jump(page, QPointF())
+
+            QTimer.singleShot(0, viewer, restore_zoom_page)
 
             update_zoom_label()
 
@@ -4004,7 +4063,19 @@ class MainWindow(QMainWindow):
 
         dialog = FocusDialog(self)
         dialog.setWindowTitle("Paper Details")
-        dialog.resize(1200, 750)
+        available_screen = self.screen().availableGeometry()
+
+        initial_width = min(
+            1200,
+            int(available_screen.width() * 0.95)
+        )
+
+        initial_height = min(
+            750,
+            int(available_screen.height() * 0.90)
+        )
+
+        dialog.resize(initial_width, initial_height)
         theme = get_theme(self.theme_selector.currentData())
 
         dialog.setStyleSheet(

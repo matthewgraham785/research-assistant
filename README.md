@@ -294,11 +294,11 @@ The desktop preview lets you search and sort your library, read a PDF beside you
 | D. Library navigation | **Complete.** Search, see where matches occur, sort columns, and combine status, tag, and year filters. |
 | E. Dashboard | **Complete.** Resume reading, open papers, and add journal entries from the dashboard. |
 | F. Export and recovery | **Complete.** Export selected papers to Markdown, create and preview backups, and restore the library. |
-| G. Design and testing | **In progress.** G1 through G4 now include themes, sidebar navigation, an adaptive dashboard, a library preview, and three full-screen focus modes. |
+| G. Design and testing | **In progress.** G1 through G4 introduced themes, sidebar navigation, the dashboard, library preview, and focus modes. G5.1 improves Paper Details on smaller screens. |
 
-### Next on the roadmap: G5 settings and accessibility
+### Next: G5.2 centralized Settings
 
-G5 will bring preferences together in Settings, add an About page, and improve keyboard access and scaling. On very small displays, the focus workspace can still exceed the available width.
+The next step is to bring existing preferences together in Settings. An About page, keyboard customization, and additional scaling and accessibility options are planned for later in G5.
 
 The [design roadmap](DESIGN.md#milestone-g-roadmap) also covers preferences, accessibility, data protection, and release testing. Version 1.8 will include an About page with version and privacy information. Contact and feedback links are planned before public release. Windows packaging remains the Version 2.0 goal.
 
@@ -377,6 +377,8 @@ Click a row or use the up and down arrow keys in the table. **Paper Preview** sh
 
 Double-click any cell in a paper's row to open **Paper Details**. The title, author, and reading status stay visible above the tabs.
 
+Paper Details opens at a size based on the available desktop space. On narrower screens, the PDF and focus toolbars use two rows so you can reach the controls without widening the window.
+
 The opening tab follows the paper's reading status: **To Read** opens Discovery, **Reading** opens Reading Journal, and **Completed** opens Final Review. Papers with missing or unfamiliar statuses open Overview. Switching tabs doesn't change the status.
 
 **Overview** shows the publication year, date added, DOI, source URL, tags, PDF path, and personal notes. Scroll to read long notes or select and copy text. Missing details appear as "Not provided" and empty notes as "No notes yet."
@@ -419,7 +421,7 @@ In **Paper Details**, choose **Show PDF** to see the original pages, figures, an
 - Choose **Hide PDF** for a full-width notebook. **Show PDF** brings the document back. Notes continue to autosave when you switch tabs.
 - Drag the divider to give either side more space. The app remembers the layout across papers and restarts.
 - Scroll or use **Previous Page** and **Next Page**. The counter shows the current page and total pages.
-- Use **+** and **-** to zoom manually from 25% to 400%.
+- Use **+** and **-** to zoom from 25% to 400% while staying on the current page.
 - Choose **Fit Width** to fill the reader horizontally or **Fit Page** to see a whole page. In either mode, the zoom percentage updates as you resize the window.
 
 When you reopen the PDF, the app returns to the last page you viewed, not the exact spot on that page. Bookmarks use the PDF's file path. Two papers linked to the same file share a bookmark. Moving or renaming the file gives it a new path, so reading starts on page one.
