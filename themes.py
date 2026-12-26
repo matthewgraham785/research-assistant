@@ -742,3 +742,82 @@ def get_sidebar_wordmark(compact=False):
         'font-size: 20px; font-style: italic; '
         'color: #F2F4F5;">Margins</span>'
     )
+
+def scaled_size(base_size, percentage):
+    return round(base_size * percentage / 100)
+
+
+def get_interface_typography(percentage):
+    control_size = scaled_size(14, percentage)
+    heading_size = scaled_size(22, percentage)
+    section_size = scaled_size(18, percentage)
+    metadata_size = scaled_size(13, percentage)
+    stat_size = scaled_size(16, percentage)
+
+    return f"""
+        QLabel,
+        QPushButton,
+        QLineEdit,
+        QComboBox,
+        QSpinBox,
+        QTableWidget,
+        QHeaderView::section,
+        QListWidget,
+        QComboBox QAbstractItemView {{
+            font-size: {control_size}px;
+        }}
+
+        QLabel#dashboardHeading,
+        QLabel#libraryHeading,
+        QLabel#toolHeading {{
+            font-size: {heading_size}px;
+        }}
+
+        QLabel#dashboardSection,
+        QLabel#previewHeading {{
+            font-size: {section_size}px;
+        }}
+
+        QLabel#searchResultCount,
+        QLabel#previewMetadata {{
+            font-size: {metadata_size}px;
+        }}
+
+        QLabel#readingDetails,
+        QLabel#recentPaper,
+        QLabel#dashboardEmpty {{
+            font-size: {control_size}px;
+        }}
+
+        QLabel#previewTitle {{
+            font-size: {section_size}px;
+        }}
+
+        QPushButton#dashboardStat {{
+            font-size: {stat_size}px;
+        }}
+
+        QTextEdit#previewContent {{
+            font-size: {control_size}px;
+        }}
+    """
+
+
+def get_notebook_typography(percentage):
+    prose_size = scaled_size(17, percentage)
+    question_size = scaled_size(16, percentage)
+
+    return f"""
+        QPlainTextEdit#personalNotes,
+        QTextEdit#researchResponse,
+        QLabel#researchProse {{
+            font-family: "Source Serif 4";
+            font-size: {prose_size}px;
+        }}
+
+        QLabel#researchQuestion {{
+            font-family: "Segoe UI";
+            font-size: {question_size}px;
+            font-weight: 600;
+        }}
+    """

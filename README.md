@@ -294,11 +294,9 @@ The desktop preview lets you search and sort your library, read a PDF beside you
 | D. Library navigation | **Complete.** Search, see where matches occur, sort columns, and combine status, tag, and year filters. |
 | E. Dashboard | **Complete.** Resume reading, open papers, and add journal entries from the dashboard. |
 | F. Export and recovery | **Complete.** Export selected papers to Markdown, create and preview backups, and restore the library. |
-| G. Design and testing | **In progress.** G5.1 improved Paper Details on smaller screens. G5.2 brought six existing preferences together in Settings. |
+| G. Design and testing | **In progress.** G5.1–G5.3 added small-screen layouts, centralized Settings, and independent interface and notebook scaling. |
 
-### Next: G5.3 typography and interface scaling
-
-G5.3 will add separate scaling controls for the interface and notebook. The existing text sizes in Settings apply to focus editors, not the entire app.
+### Next: About and accessibility
 
 The [design roadmap](DESIGN.md#milestone-g-roadmap) also covers preferences, accessibility, data protection, and release testing. Version 1.8 will include an About page with version and privacy information. Contact and feedback links are planned before public release. Windows packaging remains the Version 2.0 goal.
 
@@ -321,11 +319,17 @@ Choose **Settings** near the bottom of the sidebar, click the gear in compact mo
 | Theme | System Default, Light, Dark | System Default |
 | Sidebar | Expanded or Compact | Expanded |
 | Library Preview | Visible or Hidden | Visible |
+| Interface Scale | 100%, 125%, 150%, 175%, 200% | 100% |
+| Notebook Scale | 100%, 125%, 150%, 175%, 200% | 100% |
 | Preferred Focus | Research, Reading, or Writing | Research |
 | Writing Text Size | 12–28 px | 16 px |
 | Research Text Size | 12–28 px | 16 px |
 
-**Save** applies your choices and remembers them on this computer. **Cancel** discards changes made in the dialog. To reset just these six preferences, choose **Restore Defaults**, confirm, then choose **Save**. This leaves your papers, PDFs, notes, backups, bookmarks, and divider positions alone.
+To make your notes easier to read without enlarging buttons, raise **Notebook Scale** and leave **Interface Scale** at 100%. Writing and Research Focus use their own editor sizes. Leaving focus restores the notebook size. PDF zoom is separate.
+
+At larger interface sizes, dashboard actions and library filters can wrap into fewer columns. The library preview scrolls independently. Choose **Hide Preview** for more table space.
+
+**Save** applies your choices and remembers them on this computer. **Cancel** discards changes made in the dialog. To reset the preferences in this dialog, choose **Restore Defaults**, confirm, then choose **Save**. This leaves your papers, PDFs, notes, backups, bookmarks, and divider positions alone.
 
 The sidebar can still collapse automatically in a narrow window. A paper without a readable PDF still opens in Writing Focus when you enter focus. Neither fallback replaces your preference.
 

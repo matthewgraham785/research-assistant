@@ -4,8 +4,8 @@
 edits and commits, and the README attribution and private journal conventions.
 These instructions apply even if your assistant does not load AGENTS.md automatically.
 
-**Baseline:** Version 1.8 desktop preview, G5.2 checkpoint after `6454882`.
-**Resume at G5.3: typography and interface scaling.** Native PDF search remains deferred.
+**Baseline:** Version 1.8 desktop preview, G5.3 checkpoint after `bef50d3`.
+**Recommended next: About.** Native PDF search remains deferred.
 This is a public snapshot, not a release certification. Check `git status` and
 `git log --oneline -8` for changes since this baseline.
 
@@ -23,7 +23,7 @@ is no automatic upload, AI API, account system, hosting, or shared database.
 
 The Version 1.7 CLI remains usable alongside the PySide6 preview. The core
 workflows for A through F are implemented. The broader design still includes
-unfinished work, notably independent scaling, persistent paper IDs, and crash recovery.
+unfinished work, notably keyboard customization, persistent paper IDs, and crash recovery.
 Version 1.8 is not a packaged release. See the [milestones](README.md#version-18-milestones)
 and [approved design decisions](DESIGN.md#milestone-g-roadmap).
 
@@ -77,7 +77,8 @@ activity, and a resizable, read-only My Library preview. G4 now shows the full
 notebook alongside the PDF. Show PDF and Hide PDF are ordinary pane controls;
 Focus or F11 enters full-screen Reading, Writing, or Research mode.
 G5.1 adapts Paper Details to smaller displays. G5.2 adds Settings in both
-sidebar layouts and via Ctrl+comma. About and broader scaling are not built.
+sidebar layouts and via Ctrl+comma. G5.3 adds independent interface and notebook
+scaling. About is not built.
 
 ## Known bugs and limitations
 
@@ -105,6 +106,19 @@ sidebar layouts and via Ctrl+comma. About and broader scaling are not built.
   but there is no multi-process locking guarantee.
 
 ## Verified functionality and tests performed
+
+**G5.3 checkpoint:** Offscreen Qt tests with temporary data and isolated settings
+exercised both themes at requested widths of 800, 1200, and 1920 px, height 760,
+at 100%, 125%, 150%, 175%, 200%, then back to 100%. Dashboard horizontal
+overflow was zero. Visible adaptive controls fit without overlap. Preview
+hide/show passed. At 1200 × 760 and 200%, the table viewport increased from
+9 to 166 px with the test paper. Requested widths are not guaranteed: at
+200% the minimum window width reached 818 px in a separate run.
+
+Separate checks passed for independent notebook and interface sizes, PDF
+Fit to Width, focus editor overrides and restoration, Save, Cancel, defaults,
+restart, and preservation of unrelated preferences and disposable data.
+These were not native Windows DPI or multi-monitor tests.
 
 **G5.2 checkpoint:** The owner approved the Settings layout. Offscreen checks
 used disposable papers, a PDF, a backup, and isolated INI settings across fresh
@@ -231,7 +245,7 @@ was tested in this review.
 
 No tracked automated test suite or CI results establish full coverage. Offscreen
 checks do not certify native Windows dialogs, Explorer, visual contrast, screen
-readers, high contrast, 200% scaling, or real long-running sessions. Do not
+readers, high contrast, Windows display scaling at 200%, or real long-running sessions. Do not
 assume compatibility with every legacy record, malformed PDF, or simultaneous
 writer. Crash recovery and packaged installation are not
 verified features. Use [release checks](DESIGN.md#checks-before-release).
@@ -259,7 +273,8 @@ verified features. Use [release checks](DESIGN.md#checks-before-release).
 
 | Commit | Change |
 | --- | --- |
-| G5.2 checkpoint | Centralized Settings, gear icon, Ctrl+comma, and synchronized library appearance. |
+| G5.3 checkpoint | Independent scaling, adaptive control grids, and scrollable library preview. |
+| `bef50d3` | Centralized Settings, gear icon, Ctrl+comma, and synchronized library appearance. |
 | `6454882` | Adaptive PDF and focus toolbars, screen-aware initial dialog size, and manual zoom page correction. |
 | `a24b041` | Three focus modes, workspace restoration, and PDF page preservation. |
 | `519331e` | One viewer beside all six notebook tabs, independent PDF visibility. |
@@ -277,7 +292,7 @@ verified features. Use [release checks](DESIGN.md#checks-before-release).
 
 ## Planned features
 
-Remaining on the roadmap: G5 scaling, About, keyboard access, and accessibility;
+Remaining on the roadmap: G5 About, keyboard access, and accessibility;
 G6 data protection and cleanup; G7
 end-to-end release testing. Contact and voluntary feedback links are planned
 before public release. Version 2.0 targets Windows packaging. See DESIGN.md
@@ -285,11 +300,17 @@ for scope and deferrals; not every enhancement is a 1.8 release requirement.
 
 ## Recommended next development task
 
-**G5.3: typography and interface scaling.** Inspect `open_settings_dialog()`,
-`apply_theme()`, `themes.py`, fixed control sizes, and `FocusDialog.apply_notebook_font()`.
-Plan how notebook scaling interacts with existing 12–28 px focus preferences
-before coding. Avoid applying two multipliers or silently changing saved sizes.
-Keep PDF zoom independent.
+**About:** Reuse the sidebar and Settings dialog patterns in `main.py`, the
+existing logo, and shared theme styles. Confirm credits against the repository.
+See [About, support, and feedback](DESIGN.md#about-support-and-feedback).
+
+### Preserve G5.3 behavior
+
+Keep `appearance/interface_scale` and `appearance/notebook_scale` independent
+(100–200% in 25-point steps). Focus editor sizes override notebook scaling
+temporarily. Keep PDF zoom separate. Preserve adaptive grids and the scrollable
+preview. Check small windows at large presets without assuming Qt honored a
+requested width below the minimum.
 
 ### Preserve G5.2 behavior
 
@@ -364,14 +385,13 @@ the existing resize handler if adding new layout logic.
 
 ## Acceptance criteria for the next task
 
-- Offer independent interface and notebook presets from 100% to 200% in
-  25-point steps. Verify changing one does not change the other or PDF zoom.
-- Test first launch, existing focus preferences, Save, Cancel, defaults, and
-  restart with isolated settings. Check that repeated changes do not compound.
-- Check both themes, small and wide displays, keyboard access, and scrolling
-  at the largest size. Keep Save, Cancel, and Exit Focus reachable.
-- Preserve drafts, selection, filters, bookmarks, and divider preferences.
-  Report native Windows scaling checks separately from offscreen tests.
+- Open the same About view from both sidebar layouts and from Settings.
+- Show the logo, version 1.8 preview, mission, MG Designs credit, and verified
+  open-source acknowledgments. Explain local storage and manual export.
+- Do not send data or add unverified support links. Opening and closing About
+  must preserve unsaved Settings choices without applying them.
+- Test keyboard opening and dismissal, focus return, both themes, and scrolling
+  at 100% and 200% with isolated preferences. Record native checks separately.
 
 ## Components to leave alone unless required
 

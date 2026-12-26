@@ -33,6 +33,8 @@ from PySide6.QtWidgets import (
     QMainWindow,
     QWidget,
     QHBoxLayout,
+    QGridLayout,
+    QSizePolicy,
     QVBoxLayout,
     QFrame,
     QLabel,
@@ -68,6 +70,9 @@ from themes import (
     get_message_box_stylesheet,
     get_sidebar_stylesheet,
     get_sidebar_wordmark,
+    scaled_size,
+    get_interface_typography,
+    get_notebook_typography,
 )
 
 from paper_library import (
@@ -716,11 +721,124 @@ class PdfViewer(QPdfView):
         super().resizeEvent(event)
         self.resized.emit()
 
+class AdaptiveControlGrid(QWidget):
+    def __init__(
+        self,
+        controls,
+        preferred_columns=4,
+        spacing=10
+    ):
+        super().__init__()
+
+        self.controls = controls
+        self.preferred_columns = preferred_columns
+        self.spacing = spacing
+        self.current_columns = 0
+
+        self.grid = QGridLayout(self)
+        self.grid.setContentsMargins(0, 0, 0, 0)
+        self.grid.setSpacing(spacing)
+
+        self.setSizePolicy(
+            QSizePolicy.Policy.Ignored,
+            QSizePolicy.Policy.Preferred
+        )
+
+        self.refresh_layout()
+
+    def minimumSizeHint(self):
+        return QSize(
+            0,
+            self.grid.minimumSize().height()
+        )
+
+    def calculate_columns(self):
+        available_width = self.width()
+
+        if available_width <= 0:
+            return 1
+
+        widths = [
+            max(
+                control.minimumWidth(),
+                control.minimumSizeHint().width(),
+                control.sizeHint().width()
+            )
+            for control in self.controls
+        ]
+
+        if not widths:
+            return 1
+
+        if self.preferred_columns == 4:
+            choices = [4, 2, 1]
+        elif self.preferred_columns == 3:
+            choices = [3, 1]
+        else:
+            choices = [2, 1]
+
+        for columns in choices:
+            required_width = (
+                max(widths) * columns
+                + self.spacing * (columns - 1)
+            )
+
+            if available_width >= required_width:
+                return columns
+
+        return 1
+
+    def refresh_layout(self):
+        for control in self.controls:
+            control.setMinimumHeight(
+                control.minimumSizeHint().height()
+            )
+
+        columns = self.calculate_columns()
+
+        if columns == self.current_columns:
+            self.updateGeometry()
+            return
+
+        self.current_columns = columns
+
+        while self.grid.count():
+            self.grid.takeAt(0)
+
+        for column in range(self.preferred_columns):
+            self.grid.setColumnStretch(column, 0)
+
+        for index, control in enumerate(self.controls):
+            row = index // columns
+            column = index % columns
+
+            self.grid.addWidget(
+                control,
+                row,
+                column
+            )
+
+        for column in range(columns):
+            self.grid.setColumnStretch(column, 1)
+
+        self.grid.invalidate()
+        self.updateGeometry()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self.refresh_layout()
+
+    def showEvent(self, event):
+        super().showEvent(event)
+        self.refresh_layout()
+
+
 class DashboardScrollArea(QScrollArea):
     def __init__(self):
         super().__init__()
 
         self.dashboard_columns = None
+        self.interface_scale = 100
 
     def resizeEvent(self, event):
         super().resizeEvent(event)
@@ -732,7 +850,12 @@ class DashboardScrollArea(QScrollArea):
 
         available_width = self.viewport().width()
 
-        if available_width < 850:
+        minimum_width = scaled_size(
+            850,
+            self.interface_scale
+        )
+
+        if available_width < minimum_width:
             direction = QHBoxLayout.Direction.TopToBottom
             reading_stretch = 0
             recent_stretch = 0
@@ -751,14 +874,24 @@ class DashboardScrollArea(QScrollArea):
             1, recent_stretch
         )
 
+
 class LibrarySplitter(QSplitter):
     def __init__(self):
         super().__init__(Qt.Orientation.Horizontal)
 
+        self.interface_scale = 100
+
     def resizeEvent(self, event):
         super().resizeEvent(event)
+        self.update_orientation()
 
-        if self.width() < 850:
+    def update_orientation(self):
+        minimum_width = scaled_size(
+            850,
+            self.interface_scale
+        )
+
+        if self.width() < minimum_width:
             direction = Qt.Orientation.Vertical
         else:
             direction = Qt.Orientation.Horizontal
@@ -902,9 +1035,6 @@ class MainWindow(QMainWindow):
 
         self.workspace_layout.addWidget(self.library_search)
 
-        filter_layout = QHBoxLayout()
-        filter_layout.setSpacing(10)
-
         self.status_filter = QComboBox()
         self.status_filter.addItem("All Statuses", None)
 
@@ -932,15 +1062,24 @@ class MainWindow(QMainWindow):
                 self.search_library
             )
 
-            filter_layout.addWidget(dropdown, 1)
-
         self.clear_filters_button.clicked.connect(
             self.clear_library_filters
         )
 
-        filter_layout.addWidget(self.clear_filters_button)
+        self.library_filter_grid = AdaptiveControlGrid(
+            [
+                self.status_filter,
+                self.tag_filter,
+                self.year_filter,
+                self.clear_filters_button
+            ],
+            preferred_columns=4,
+            spacing=10
+        )
 
-        self.workspace_layout.addLayout(filter_layout)
+        self.workspace_layout.addWidget(
+            self.library_filter_grid
+        )
 
         self.search_result_count = QLabel()
 
@@ -1334,6 +1473,30 @@ class MainWindow(QMainWindow):
         preference = self.theme_selector.currentData()
         theme = get_theme(preference)
 
+        self.interface_scale = self.settings.value(
+            "appearance/interface_scale",
+            100,
+            type=int
+        )
+
+        self.notebook_scale = self.settings.value(
+            "appearance/notebook_scale",
+            100,
+            type=int
+        )
+
+        valid_scales = [100, 125, 150, 175, 200]
+
+        if self.interface_scale not in valid_scales:
+            self.interface_scale = 100
+
+        if self.notebook_scale not in valid_scales:
+            self.notebook_scale = 100
+
+        interface_style = get_interface_typography(
+            self.interface_scale
+        )
+
         QApplication.instance().setStyleSheet(
             get_message_box_stylesheet(theme)
         )
@@ -1346,13 +1509,58 @@ class MainWindow(QMainWindow):
 
         self.workspace.setStyleSheet(
             get_library_stylesheet(theme)
+            + interface_style
         )
 
         self.theme_selector.setStyleSheet(
             get_library_stylesheet(theme)
         )
+
         self.dashboard_page.setStyleSheet(
             get_dashboard_stylesheet(theme)
+            + interface_style
+        )
+
+        self.update_library_dimensions()
+
+        self.library_splitter.interface_scale = (
+            self.interface_scale
+        )
+
+        self.library_splitter.update_orientation()
+
+        self.dashboard_page.interface_scale = (
+            self.interface_scale
+        )
+
+        self.dashboard_page.update_dashboard_layout()
+
+        for grid in self.findChildren(AdaptiveControlGrid):
+            grid.refresh_layout()
+
+    def update_library_dimensions(self):
+        scale = self.interface_scale
+
+        row_height = scaled_size(32, scale)
+
+        self.library_table.verticalHeader().setDefaultSectionSize(
+            row_height
+        )
+
+        status_width = (
+            self.library_table.fontMetrics()
+            .horizontalAdvance("Completed")
+            + scaled_size(32, scale)
+        )
+
+        self.library_table.setColumnWidth(
+            3,
+            status_width
+        )
+
+        self.library_table.setColumnWidth(
+            4,
+            scaled_size(200, scale)
         )
 
     def change_theme(self):
@@ -1384,6 +1592,9 @@ class MainWindow(QMainWindow):
 
         dialog.setStyleSheet(
             get_tool_dialog_stylesheet(theme)
+            + get_interface_typography(
+                self.interface_scale
+            )
         )
 
         layout = QVBoxLayout(dialog)
@@ -1433,6 +1644,10 @@ class MainWindow(QMainWindow):
 
             form = QFormLayout()
             form.setSpacing(14)
+
+            form.setRowWrapPolicy(
+                QFormLayout.RowWrapPolicy.WrapLongRows
+            )
 
             form.setFieldGrowthPolicy(
                 QFormLayout.FieldGrowthPolicy
@@ -1510,6 +1725,29 @@ class MainWindow(QMainWindow):
                 ("Hidden", False)
             ],
             self.preview_visible
+        )
+
+        typography_form = add_section(
+            "Typography & Scaling"
+        )
+
+        scale_choices = [
+            (f"{percentage}%", percentage)
+            for percentage in range(100, 201, 25)
+        ]
+
+        interface_scale_input = add_dropdown(
+            typography_form,
+            "Interface Scale",
+            scale_choices,
+            self.interface_scale
+        )
+
+        notebook_scale_input = add_dropdown(
+            typography_form,
+            "Notebook Scale",
+            scale_choices,
+            self.notebook_scale
         )
 
         reading_form = add_section(
@@ -1598,9 +1836,23 @@ class MainWindow(QMainWindow):
             writing_size.setValue(16)
             research_size.setValue(16)
 
+            interface_scale_input.setCurrentIndex(
+                interface_scale_input.findData(100)
+            )
+
+            notebook_scale_input.setCurrentIndex(
+                notebook_scale_input.findData(100)
+            )
+
         def save_settings():
             preferences = {
                 "appearance/theme": theme_input.currentData(),
+                "appearance/interface_scale": (
+                    interface_scale_input.currentData()
+                ),
+                "appearance/notebook_scale": (
+                    notebook_scale_input.currentData()
+                ),
                 "sidebar/collapsed": sidebar_input.currentData(),
                 "library/preview_visible": preview_input.currentData(),
                 "focus/preferred_mode": focus_input.currentData(),
@@ -2324,10 +2576,11 @@ class MainWindow(QMainWindow):
             self.display_library()
             self.refresh_dashboard()
 
-    def create_dashboard_actions(self, paper, include_journal=False):
-        actions = QHBoxLayout()
-        actions.setSpacing(10)
-
+    def create_dashboard_actions(
+        self,
+        paper,
+        include_journal=False
+    ):
         open_button = QPushButton("Open Paper")
         pdf_button = QPushButton("Read PDF")
 
@@ -2357,10 +2610,14 @@ class MainWindow(QMainWindow):
             pdf_button.setToolTip("No PDF file available")
 
         if include_journal:
-            journal_button = QPushButton("Add Journal Entry")
+            journal_button = QPushButton(
+                "Add Journal Entry"
+            )
 
             journal_button.clicked.connect(
-                lambda: self.add_dashboard_journal_entry(paper)
+                lambda: self.add_dashboard_journal_entry(
+                    paper
+                )
             )
 
             buttons.append(journal_button)
@@ -2368,11 +2625,11 @@ class MainWindow(QMainWindow):
         for button in buttons:
             button.setMinimumHeight(36)
 
-            actions.addWidget(button)
-
-        actions.addStretch()
-
-        return actions
+        return AdaptiveControlGrid(
+            buttons,
+            preferred_columns=len(buttons),
+            spacing=10
+        )
 
     def open_dashboard_filter(self, status):
         self.clear_library_filters()
@@ -2391,8 +2648,7 @@ class MainWindow(QMainWindow):
             for paper in self.papers
         ])
 
-        stats_layout = QHBoxLayout()
-        stats_layout.setSpacing(12)
+        buttons = []
 
         for label, key, status in [
             ("Total Papers", "total", None),
@@ -2406,6 +2662,7 @@ class MainWindow(QMainWindow):
 
             button.setObjectName("dashboardStat")
             button.setMinimumHeight(85)
+
             button.setAccessibleName(
                 f"{label}: {stats[key]} papers"
             )
@@ -2419,9 +2676,13 @@ class MainWindow(QMainWindow):
                     self.open_dashboard_filter(value)
             )
 
-            stats_layout.addWidget(button, 1)
+            buttons.append(button)
 
-        return stats_layout
+        return AdaptiveControlGrid(
+            buttons,
+            preferred_columns=4,
+            spacing=12
+        )
 
     def create_reading_section(self):
         section = QVBoxLayout()
@@ -2482,7 +2743,7 @@ class MainWindow(QMainWindow):
 
             section.addWidget(details)
 
-            section.addLayout(
+            section.addWidget(
                 self.create_dashboard_actions(
                     paper,
                     include_journal=True
@@ -2649,7 +2910,7 @@ class MainWindow(QMainWindow):
 
             section.addWidget(recent)
 
-            section.addLayout(
+            section.addWidget(
                 self.create_dashboard_actions(paper)
             )
 
@@ -2676,7 +2937,7 @@ class MainWindow(QMainWindow):
         heading.setObjectName("dashboardHeading")
         layout.addWidget(heading)
 
-        layout.addLayout(
+        layout.addWidget(
             self.create_dashboard_stats()
         )
 
@@ -2798,9 +3059,6 @@ class MainWindow(QMainWindow):
 
         preview_layout.addWidget(self.preview_content, 1)
 
-        actions = QHBoxLayout()
-        actions.setSpacing(8)
-
         self.preview_open_button = QPushButton("Open Paper")
         self.preview_pdf_button = QPushButton("Read PDF")
 
@@ -2815,10 +3073,15 @@ class MainWindow(QMainWindow):
             lambda: self.open_preview_paper(open_pdf=True)
         )
 
-        actions.addWidget(self.preview_open_button)
-        actions.addWidget(self.preview_pdf_button)
+        preview_actions = AdaptiveControlGrid(
+            [
+                self.preview_open_button,
+                self.preview_pdf_button
+            ],
+            preferred_columns=2
+        )
 
-        preview_layout.addLayout(actions)
+        preview_layout.addWidget(preview_actions)
 
         self.library_splitter = LibrarySplitter()
         self.library_splitter.setObjectName("librarySplitter")
@@ -2826,7 +3089,17 @@ class MainWindow(QMainWindow):
         self.library_splitter.setHandleWidth(6)
 
         self.library_splitter.addWidget(self.library_table)
-        self.library_splitter.addWidget(self.preview_panel)
+        self.preview_scroll = QScrollArea()
+        self.preview_scroll.setWidgetResizable(True)
+        self.preview_scroll.setFrameShape(
+            QFrame.Shape.NoFrame
+        )
+        self.preview_scroll.setMinimumHeight(110)
+        self.preview_scroll.setWidget(self.preview_panel)
+
+        self.library_table.setMinimumHeight(160)
+
+        self.library_splitter.addWidget(self.preview_scroll)
 
         self.library_splitter.setStretchFactor(0, 65)
         self.library_splitter.setStretchFactor(1, 35)
@@ -2859,7 +3132,7 @@ class MainWindow(QMainWindow):
         self.apply_preview_visibility()
 
     def apply_preview_visibility(self):
-        self.preview_panel.setVisible(self.preview_visible)
+        self.preview_scroll.setVisible(self.preview_visible)
 
         if self.preview_visible:
             self.preview_toggle.setText("Hide Preview")
@@ -3224,6 +3497,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(notes_heading)
 
         notes = QLabel(paper.get("notes") or "No notes yet.")
+        notes.setObjectName("researchProse")
         notes.setTextFormat(Qt.TextFormat.PlainText)
         notes.setWordWrap(True)
         notes.setTextInteractionFlags(
@@ -3259,16 +3533,14 @@ class MainWindow(QMainWindow):
             question_label = QLabel(question_text)
             question_label.setWordWrap(True)
 
-            question_label.setStyleSheet("""
-                font-size: 16px;
-                font-weight: bold;
-            """)
+            question_label.setObjectName("researchQuestion")
 
             layout.addWidget(question_label)
 
             answer = paper.get(field_key) or "Not answered yet."
 
             answer_label = QLabel(answer)
+            answer_label.setObjectName("researchProse")
             answer_label.setTextFormat(Qt.TextFormat.PlainText)
             answer_label.setWordWrap(True)
 
@@ -3309,14 +3581,12 @@ class MainWindow(QMainWindow):
             question_label = QLabel(question_text)
             question_label.setWordWrap(True)
 
-            question_label.setStyleSheet("""
-                font-size: 15px;
-                font-weight: bold;
-            """)
+            question_label.setObjectName("researchQuestion")
 
             edit_layout.addWidget(question_label)
 
             answer_input = QTextEdit()
+            answer_input.setObjectName("researchResponse")
             answer_input.setAcceptRichText(False)
             answer_input.setTabChangesFocus(True)
             answer_input.setFixedHeight(100)
@@ -3500,6 +3770,7 @@ class MainWindow(QMainWindow):
                 layout.addWidget(field_label)
 
                 answer_label = QLabel(answer)
+                answer_label.setObjectName("researchProse")
                 answer_label.setTextFormat(Qt.TextFormat.PlainText)
                 answer_label.setWordWrap(True)
 
@@ -3527,6 +3798,9 @@ class MainWindow(QMainWindow):
 
         dialog.setStyleSheet(
             get_research_stylesheet(theme)
+            + get_notebook_typography(
+                self.notebook_scale
+            )
         )
 
         layout = QVBoxLayout(dialog)
@@ -3545,14 +3819,12 @@ class MainWindow(QMainWindow):
             question_label = QLabel(question.strip())
             question_label.setWordWrap(True)
 
-            question_label.setStyleSheet("""
-                font-size: 15px;
-                font-weight: bold;
-            """)
+            question_label.setObjectName("researchQuestion")
 
             form_layout.addWidget(question_label)
 
             answer_input = QTextEdit()
+            answer_input.setObjectName("researchResponse")
             answer_input.setAcceptRichText(False)
             answer_input.setTabChangesFocus(True)
             answer_input.setFixedHeight(100)
@@ -4388,6 +4660,9 @@ class MainWindow(QMainWindow):
 
         dialog.setStyleSheet(
             get_research_stylesheet(theme)
+            + get_notebook_typography(
+                self.notebook_scale
+            )
         )
 
         layout = QVBoxLayout(dialog)

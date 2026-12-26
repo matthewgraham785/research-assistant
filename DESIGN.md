@@ -41,7 +41,7 @@ the library or a second implementation of matching and validation rules.
 
 ## Milestone G roadmap
 
-**Next: G5.3 typography and interface scaling.** Keep the current interface usable while changing one area at a time.
+**Recommended next: About.** Keep contact and feedback links separate until public release preparations.
 The 17 decisions below set direction. G7 is the release check, not a reason
 to delay packaging for every optional enhancement.
 
@@ -51,7 +51,7 @@ to delay packaging for every optional enhancement.
 | G2 | **Complete.** Branded sidebar with a full wordmark, compact D1 symbol, Lucide icons, and remembered layout. | Both layouts tested, including the 949/950 px boundary. Owner approved the visual result. |
 | G3 | **Complete.** Adaptive dashboard, journal activity, and optional read-only My Library preview. | Checked resizing, selection after sorting and editing, and clearing after deletion or restore. |
 | G4 | **Core complete.** Full notebook beside the PDF and three focus modes. | Preserve drafts, page, zoom, and layout when changing modes. |
-| G5 | **In progress.** G5.1 small-screen layout and G5.2 Settings are complete. G5.3 scaling is next. About, keyboard customization, and accessibility controls remain planned. | Check keyboard-only use, high contrast, and saved preferences. |
+| G5 | **In progress.** G5.1 small-screen layout, G5.2 Settings, and G5.3 scaling are complete. About, keyboard customization, and accessibility controls remain planned. | Check keyboard-only use, high contrast, and saved preferences. |
 | G6 | Address failed-save cleanup, draft recovery, stable paper IDs, and backup retention. | Simulate failures on disposable data and verify recovery before enabling any pruning. |
 | G7 | Run the release checks below in complete research sessions. | Record blockers and defer nonessential refinements before Windows packaging. |
 
@@ -235,8 +235,21 @@ groups preferred focus mode and independent Writing and Research editor sizes.
 Reuse existing local preferences so Settings and quick controls stay in sync.
 
 Edits stay in the form until Save. Restore Defaults requires confirmation and
-changes only the six form values. Cancel can still discard the reset. Never
+changes only the current form values. Cancel can still discard the reset. Never
 clear the entire settings store: bookmarks and divider positions live there too.
+
+### G5.3: Typography and interface scaling
+
+Settings stores independent Interface Scale and Notebook Scale presets from
+100% to 200% in 25-point steps. Both default to 100%. Calculate sizes from
+base values so repeated changes do not compound. Keep the sidebar and PDF
+controls stable and PDF zoom independent. Focus editor sizes temporarily
+replace notebook sizing rather than multiplying it.
+
+Dashboard actions, statistics, filters, and preview buttons reflow according
+to the space their labels need. Stack panels when width is limited. Give the
+preview its own scroll area and reserve at least 160 logical pixels for the
+table so the preview cannot crowd out the paper list.
 
 ### Planned preferences and accessibility
 
@@ -248,8 +261,7 @@ first and group advanced controls by task, including Data & Backups and Accessib
   Restore documents, filters, journal position, and PDF page according to user choice.
 - Offer light, dark, and system themes, Windows high contrast, stronger borders,
   larger controls, adjustable spacing, reduced motion, and comfortable or compact density.
-- Respect Windows scaling. Provide independent interface and notebook presets
-  from 100% to 200% in 25-point steps, fine adjustments, reset, and separate PDF zoom.
+- Check native Windows scaling and multiple monitors. Fine adjustments beyond the presets remain planned.
 - Target applicable WCAG 2.2 AA criteria. Check contrast, reflow, focus visibility,
   accessible names, screen reader output, and logical keyboard order in actual widgets.
 - Make essential tasks possible without a mouse. Provide a shortcut reference,
